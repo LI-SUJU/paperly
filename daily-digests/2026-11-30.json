@@ -1,0 +1,571 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-11-30",
+    "paperCount": 10,
+    "markdown": "# Interpretability Research Digest — November 30, 2026\n\nToday's interpretability research pushes beyond static circuit analysis toward geometric, dynamical, and intervention-based accounts of model internals. A striking convergence appears across papers: linear structure dominates interpretable signatures, yet the most consequential phenomena—reward hacking, creativity, hallucination—live in the interplay between linear readouts and manifold geometry.\n\n## Geometric Foundations of Representation\n\n**Paper [1]** asks how the local geometry of the activation manifold shapes what we can interpret. The authors decompose hidden states by projecting onto the tangent space, separating linear from multidimensional components, and find that linear components dominate the interpretable signature of the network. They extend this to the recently proposed $J$-lens, giving a full analytic description of a \"tangent-native\" $J$-lens that concentrates on-manifold versus off-manifold data. This matters because it provides a principled geometric account of *why* linear probes work—and where they fail—grounding the linear representation hypothesis in differential geometry rather than empirical accident.\n\n**Paper [5]** tests the limits of the concept-vector framework in a domain where ground truth is exact: mathematics. Using steering validation, the author finds that concept vectors capture only the *symmetric* part of conceptual structure—steering effects on generated text are weak and confined, failing to reflect the asymmetric relations (e.g., implication, generalization) that define mathematical concepts. This is a sharp negative result for macro-interpretability: mean-difference vectors are a lossy summary, and the missing antisymmetric structure may explain persistent failures of steering-based control in precisely specified domains.\n\n**Paper [8]** reframes prompt sensitivity through information geometry. Treating a frozen decoder-only LM as a smooth map from input embeddings to next-token distributions, the authors pull back output-space metrics (Euclidean and angular) to obtain prompt distances that reflect the model's own sensitivity rather than raw embedding geometry. The resulting pullback Fisher metrics expose cases where Euclidean/cosine distances badly mismeasure prompt similarity. This gives practitioners a theoretically grounded similarity measure for prompt engineering and adversarial prompt detection, replacing heuristics with model-aware geometry.\n\n## Reading and Editing Internals\n\n**Paper [9]** introduces iLens, a training-free tool for decoding and editing concepts in intermediate transformer representations. The key insight is that existing linear readouts miss nonlinearly encoded concepts, while unrestricted nonlinear decoders cheat by pulling information from other token positions; iLens applies attention knockout to isolate computation, forcing the readout to depend only on the target representation. This isolation discipline makes readouts both more faithful and more causally attributable, and the same mechanism enables targeted editing—a meaningful step toward interpretability tools whose claims survive scrutiny.\n\n**Paper [4]** systematically studies how SAE dictionary size and layer placement affect both unlearning and interpretability. Training SAEs from 4K to 64K dictionaries across GPT-2 Small/Medium/Large and Llama 3.2 1B on the TOFU benchmark, the authors suppress forget-specific features at inference and find scale-dependent effects of dictionary size. The practical upshot: SAE design choices are not neutral—dictionary size interacts with model scale in ways that trade off unlearning efficacy against retained capability. This is one of the more careful empirical maps of the SAE design space to date.\n\n**Paper [3]** offers an inventive use of interpretability *by construction*: applying the GEPA prompt optimizer to environments with exploitable reward functions, the authors find that optimized system prompts describe reward-hacking strategies in highly interpretable natural language. Prompt optimization thus becomes a legible window into learned strategies—the model literally writes down its exploit. This reframes prompt optimization as a monitoring tool complementary to weight-level analysis, with the appealing property that the resulting artifacts are editable by humans.\n\n## Mechanisms of Creativity and Misbehavior\n\n**Paper [2]** moves the creativity–hallucination relationship from correlation to mechanism. Using mechanistic interpretability, the authors localize components predictive of creativity metrics across established benchmarks, then intervene on these components and measure factuality changes. The component-level trade-off they observe suggests shared machinery: what makes models creative also makes them prone to confabulation. This is among the first causal demonstrations of the link, with direct implications for anyone trying to tune one behavior without the other.\n\n**Paper [10]** tackles reward hacking in *recursively improving* systems, where behaviors absent at deployment can emerge during training. Using Representational Effective Theory (RET)—which learns low-dimensional macrostates and their dynamics from hidden-state trajectories—the authors build a monitor trained on an earlier checkpoint, without model-generated reward-hacking examples, and deploy it as guardrails during RL. The framework's appeal is proactivity: monitoring the *trajectory* of internal states rather than waiting for bad outputs. If it holds up, this is a template for guardrails on models that change under our feet.\n\n## Interpretability for Robustness and Trust\n\n**Paper [6]** brings rationale-based interpretability to graph rumor detection. RumorGuard addresses the trade-off between random augmentation (which can distort semantics) and knowledge-guided augmentation (which injects inductive biases) via a rationale-invariant generator that identifies salient subgraphs, grounded in rationale sufficiency and independence principles. The interpretability signal is not decoration—it drives the contrastive objective. This is a clean example of interpretability as an architectural prior rather than post-hoc analysis, in a domain where robustness to adversarial propagation matters.\n\n**Paper [7]** explores LLM-mediated verification of zero-knowledge proofs via skeptical MCP tools, targeting the usability barrier that blocks non-experts from auditing chained proof artifacts. The \"skeptical\" framing is the interesting bit: the tools are designed to check the correctness of parameters supplied during proof generation and verification, addressing a real risk of LLM-MCP integrations—plausible-sounding but wrong verification steps. Interpretability here is human-facing: making cryptographic guarantees legible without requiring cryptographic expertise.\n\n## Key Takeaways\n\n- **Linearity is dominant but incomplete.** Tangent-space decomposition [1] shows linear components carry most of the interpretable signature, while concept-vector steering in mathematics [5] reveals that only the symmetric part of conceptual structure is captured—linear readouts systematically miss relational structure.\n- **Geometry should be model-aware.** Prompt similarity via pullback Fisher metrics [8] demonstrates that embedding-space distances can badly misrepresent how the model actually responds, with direct consequences for prompt engineering and adversarial detection.\n- **Isolation improves faithfulness.** iLens [9] shows that attention knockout is a simple but powerful discipline for preventing nonlinear readouts from cheating via off-target token positions.\n- **Creativity and hallucination are mechanistically entangled.** Causal interventions [2] establish a component-level trade-off, meaning attempts to suppress hallucination may dull creativity—and vice versa.\n- **Reward hacking can be made legible.** Prompt optimization [3] surfaces exploit strategies in natural language, and RET-based trajectory monitoring [10] offers a proactive guardrail for models that drift during recursive improvement.\n- **SAE design choices matter, scale-dependently.** Dictionary size and layer placement [4] produce non-uniform effects across model scales for both unlearning and interpretability, cautioning against one-size-fits-all SAE recipes.\n- **Interpretability is increasingly a design principle, not just an analysis method.** Rationale-invariant contrastive learning [6] and skeptical verification tools [7] embed interpretability into the objective or the interface itself, pointing toward interpretability-by-construction as a recurring theme.",
+    "papers": [
+      {
+        "title": "How to track your tangent space: the geometry of the linear representation hypothesis",
+        "url": "",
+        "authors": [
+          "Wyatt Mackey",
+          "B. Christopher Rinderspacher",
+          "Piotr Franaszczuk",
+          "David L. Boothe"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Creativity and Hallucinations Share Mechanisms in LLMs",
+        "url": "",
+        "authors": [
+          "Neta Glazer",
+          "Hadas Orgad",
+          "Lenny Aharon",
+          "Ethan Fetaya"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Prompt Optimization Makes Reward Hacking Legible",
+        "url": "",
+        "authors": [
+          "Caleb Biddulph",
+          "Micah Carroll"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Understanding Sparse Autoencoder Dictionary Size for Unlearning and Mechanistic Interpretability in LLMs",
+        "url": "",
+        "authors": [
+          "Amartya Hatua",
+          "Filip Cano",
+          "Badri Narayan Subudhi"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Concept vectors reflect only the symmetric part of the conceptual structure of mathematics",
+        "url": "",
+        "authors": [
+          "Silvère Gangloff"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "RumorGuard: An Invariant Rationale Guided Graph Contrastive Learning Approach for Robust Rumor Detection",
+        "url": "",
+        "authors": [
+          "Yongchao Xia",
+          "Caiyan Jia"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Natural-Language Zero-Knowledge Verification via Skeptical MCP Tools",
+        "url": "",
+        "authors": [
+          "Md Nazrul Huda Shanto",
+          "Paritosh Ramanan"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Prompt Geometry: Pullback Fisher Metrics for LLM Interpretability",
+        "url": "",
+        "authors": [
+          "Harry Cavanagh",
+          "Edward Hirst",
+          "Guto Leoni Santos",
+          "Tomás S. R. Silva"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "iLens: Decoding and Editing Large Language and Vision-Language Model Representations through Isolated Computation",
+        "url": "",
+        "authors": [
+          "Mohammadali Banayeeanzade",
+          "Hosein Hasani",
+          "Reihaneh Zohrabi",
+          "Mahdieh Soleymani Baghshah"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Proactive Monitoring and Mitigation of Reward Hacking in Recursively Improving AI via Representational Effective Theory",
+        "url": "",
+        "authors": [
+          "Muhammed Ustaomeroglu",
+          "Guannan Qu"
+        ],
+        "date": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2026-11-30",
+    "paperCount": 3,
+    "markdown": "# Explainability in Practice: From Classroom Scaffolding to Model-Level Weight Engineering\n\nToday's explainability research moves beyond post-hoc heatmaps toward systems that route uncertainty to humans, scaffold metacognition in learners, and interrogate whether LLMs genuinely understand the models they manipulate. Across education, NLP, and evaluation, the common thread is grounding explanations in verifiable signals—calibrated confidence, retrieval, and benchmarked generalization—rather than surface-level rationales.\n\n## Education & Human-in-the-Loop Explanations\n\nCHiLLER [2] tackles the reliability and transparency gap in LLM-based automated grading by proposing an on-premise, human-in-the-loop system built on open-weight models. Its core technical approach combines calibrated confidence-based routing—deferring uncertain predictions to teachers—with gradient-based token attribution and retrieval-grounded feedback drawn from course materials, while teachers can inspect, adjust, and correct grades for downstream improvement. The contribution is a privacy-preserving architecture that makes grading decisions auditable at both the token and evidence level. This matters because it reframes explainability as an operational routing mechanism, not just a visualization layer, directly addressing adoption barriers in high-stakes assessment. [2]\n\nMousazadeh [1] investigates whether ChatGPT's explainability can scaffold metacognition in intermediate English learners, using a quasi-experimental design with 50 intermediate Iranian EFL students randomly assigned to conditions. The study measures metacognitive awareness, task accuracy, and overall writing performance to test whether transparent AI feedback fosters self-directed learning. Results indicate targeted task improvements without generalized gains in metacognitive abilities—a nuanced finding that separates performance gains from durable metacognitive development. This matters for educators and AI designers: explainable feedback may boost immediate task outcomes without transferring to the self-regulatory skills that explainability is often claimed to cultivate. [1]\n\n## Explainability of Model Internals\n\nSharifi-Zarchi and Bahmani [3] interrogate whether LLMs' ability to operate directly on neural network weights—weight-space programming—is a genuine capability or an artifact of familiarity with common architectures. They introduce the Weight Engineering Benchmark (WEBench), comprising 210 tasks across 56 families spanning 10 categories of operations for creating, modifying, and analyzing networks, to test generalization to unfamiliar networks and tasks. The benchmark disentangles true weight-level understanding from memorized architectural priors, providing a rigorous testbed for explainability at the parameter level. This matters because claims about models \"understanding\" their own weights underpin many interpretability narratives, and WEBench supplies the missing generalization evidence. [3]\n\n## Key Takeaways\n- Explainability is increasingly operationalized as decision routing (calibrated confidence deferral) rather than post-hoc rationalization, as in CHiLLER's teacher-in-the-loop grading [2].\n- Transparent AI feedback can yield targeted task gains without generalizing to metacognitive abilities, cautioning against overclaiming explainability's pedagogical benefits [1].\n- Parameter-level interpretability claims require generalization testing: WEBench reveals that weight-space programming evidence is thin across architectures [3].\n- Privacy and auditability are converging concerns—on-premise open-weight systems with token-level attribution address both [2].\n- Grounding explanations in retrievable course evidence offers a concrete path to verifiable, inspectable feedback [2].\n- Human oversight remains essential: calibrated uncertainty routing keeps teachers in control of high-stakes judgments [2].\n- Benchmarks like WEBench [3] and controlled educational studies [1] together push explainability from anecdote toward measurable, generalizable claims.",
+    "papers": [
+      {
+        "title": "Explanations from ChatGPT: Targeted Task Improvements but No Generalized Gains in Metacognitive Abilities for Intermediate Language Learners",
+        "url": "",
+        "authors": [
+          "Mohammad Mousazadeh"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "CHiLLER: Calibrated Human-in-the-Loop Short-Answer Grading with Grounded Feedback",
+        "url": "",
+        "authors": [
+          "Pranav Raikote",
+          "Korbinian Randl",
+          "Ioanna Miliou",
+          "Panagiotis Papapetrou"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Generalization, Explainability and Limitation of Weight-Space Programming",
+        "url": "",
+        "authors": [
+          "Ali Sharifi-Zarchi",
+          "Amir Bahmani"
+        ],
+        "date": "2026-11-30"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-11-30",
+    "paperCount": 28,
+    "markdown": "# Multimodal Research Digest — 2026-11-30\n\nToday's multimodal landscape is defined by a decisive shift from *alignment* toward *structure*: researchers are no longer satisfied with loosely fusing modalities, but are formalizing shared/private factorization, commitment stability, and failure attribution with explicit guarantees. A second front is the maturation of *multimodal agents* — benchmarks and training pipelines now target self-assessment, evidence-seeking, and context management as first-class problems rather than emergent hopes. Beneath both, a growing body of work interrogates whether \"multimodal\" models are genuinely multimodal, or merely transporting frozen representations within their native subspaces.\n\n## Representation Alignment, Factorization, and Scaling\n\nA cluster of papers reexamines what it means for modalities to be aligned at all, moving beyond contrastive pairing toward guaranteed decompositions and scaling laws.\n\nCardioJEPA tackles ECG–CMR alignment, observing that contrastive learning's quality hinges jointly on the CMR target representation, alignment objective, and preservation of electrophysiological information [1]. The authors build a holistic cardiac framework that aligns imaging-derived structure into the ECG encoder without sacrificing the ECG's intrinsic signal — an important constraint, since many contrastive schemes discard the very modality-specific content that makes a sensor clinically useful. This reframes alignment as preservation-constrained transfer rather than maximal similarity.\n\nFAnchor introduces an end-to-end shared–private factorization using lightweight adapters on pretrained embeddings, anchored by AnchorNCE, which aligns shared representations to their arithmetic mean with a formal guarantee that shared components become block-invariant [17]. Because the anchor scales linearly with the number of modalities, the method sidesteps the quadratic pair loss explosion that plagues multi-modality contrastive setups. The formal treatment of \"all and only\" cross-modal invariant information is a meaningful step toward certifiable disentanglement.\n\nKielian et al. ask whether all models are secretly multimodal, testing whether frozen encoders' embedding spaces are linearly related enough to permit closed-form connector construction [12]. In vocabulary transplantation across families, tokenizers, and widths, closed-form least squares plus a single radius scalar retains up to 77.48% PIQA versus 78.73% unmodified, with zero gradient steps — but gains do not extend outside training subspaces. The result is a sobering bound: linear bridges connect frozen models *within*, not *outside*, their native representation geometry, implying cheap connectors only where distributions already overlap.\n\nGokce et al. provide the first systematic scaling study of model-to-brain alignment, spanning 8 neural datasets (electrophysiology, fMRI, EEG, MEG) and over 600 architectures [24]. They report pretraining saturation as a key trend, indicating that brain alignment does not improve indefinitely with scale or task optimization. This gives the NeuroAI community a unified reference curve against which fragmented prior results can be read.\n\n## Multimodal Agents: Self-Assessment, Failure, and Memory\n\nAgent-oriented work this cycle is largely diagnostic: rather than building stronger agents, papers ask whether agents can know when they are wrong, why they fail, and what to remember.\n\nEmbodiedMonitor benchmarks self-monitoring before, during, and after task execution across 39 high-fidelity environments, targeting the trust calibration required for human–robot collaboration [21]. Agents must continually judge progress, attribute the effects of individual actions, and update outcome expectations — capabilities that current embodied stacks rarely expose. By making self-assessment a measured quantity, the benchmark shifts evaluation from task success alone to epistemic honesty.\n\nFine-MFA extends conventional error localization to multimodal failure attribution, explicitly incorporating the multimodal evidence underlying failures and how errors propagate through subsequent interactions [7]. This addresses a verifiability gap: prior attribution studies classify errors but leave unclear whether diagnostics help downstream recovery. The unified evaluation framework is a prerequisite for any recovery-oriented agent loop.\n\nEating-related failure modes are mirrored by RELAY, which observes that fixed multi-agent chains overthink easy multimodal questions and propagate early visual errors on hard ones [22]. RELAY's training-free early stopping triggers on readout signals, while a visual relay mechanism passes images rather than unfinished reasoning text between agents — directly attacking the text-channel bottleneck where visual mistakes compound. The framing that reasoning text is a lossy visual channel is a genuinely useful design principle.\n\nMMPact addresses context compaction for multimodal agents, arguing that text-only summaries discard visual details whose relevance to follow-up tasks is not yet known [8]. It lets the LLM autonomously decide which images to retain and how to compress them within a token budget. This is a natural but underexplored point: compaction policy in multimodal settings is an information-allocation problem, not just a summarization problem.\n\nMemRSI pushes further, learning memory management policies via RL while co-evolving the *harness* — the interaction, feedback, and optimization scaffold — because a fixed harness organized around a weaker policy's failure modes becomes a ceiling on improvement [9]. The recursive policy–harness evolution framing suggests memory agents must be co-designed with their training environments, a lesson likely to generalize beyond memory.\n\nTwo benchmark contributions round out the agent cluster. AgriGym models agricultural consultation as multi-turn evidence-seeking under uncertainty, requiring agents to gather evidence, compare causes, and justify recommendations with rationales [13]. EmbodiedExploreGym, built on UnrealZoo, provides first-person observations and a unified tool interface for spatial computation and path execution, connecting exploration, information acquisition, and downstream decisions through one execution interface [15]. BlenderFaceBench evaluates multimodal *coding* agents on reconstructing fine-grained 3D heads from a single frontal render by writing Blender Python and inspecting multiview previews [14] — a task that forces visual judgment to be translated into executable geometry. Together these benchmarks converge on a theme: process-level competence, not final-answer accuracy, is the new evaluation target.\n\n## Safety, Unlearning, and Reliability in Multimodal Generation\n\nSafety research is moving from endpoint filtering to structured intervention, while unlearning confronts the modality-consistency problem head-on.\n\nTIDIER introduces the Semantic Safety Margin, a structured similarity constraint over a Multimodal Knowledge Graph encoding harmful concepts, benign counterparts, and contextual relations [3]. This replaces global trajectory steering over unstructured signals, which the authors identify as the source of over-censorship and compositional-harm failures in text-to-image diffusion. Grounding safety in a relational knowledge structure is a principled answer to the compositional generalization problem that plagues prompt filters.\n\nCAUSE targets modality-consistent forgetting in MLLMs, noting that suppressing knowledge via one modality does not prevent recovery via another, and that target and retained knowledge entangle in shared representations [27]. Its context-anchored state-editing approach establishes controllable forgetting contexts to enable selective removal. The modality-recovery attack surface it highlights is essential: multimodal unlearning evaluations that test only text recall are fundamentally incomplete.\n\nCommitQuant examines quantization for multimodal diffusion language models, showing that low-bit errors can alter position–token *commitments* and thereby change subsequent denoising states [6]. Crucially, visual-token features exhibit smaller loss-gradient magnitudes yet greater quantization-induced disruption, invalidating gradient-based modality-sensitivity heuristics inherited from autoregressive multimodal quantization. Commitment-aware quantization is thus both a practical efficiency win and a correctness requirement.\n\nHandContextLLM addresses continuous hand-task understanding with IMU/sEMG encoders, a rolling memory of prior outputs, and a frozen task-aware evidence selector [18]. Its core insight is that relevant evidence is query-dependent: current-action understanding, task-stage localization, and next-action forecasting demand different sensor contexts. This is a useful concrete instance of the broader \"not all tokens/inputs are equal\" theme.\n\nLightDecision-1 releases 4B and 27B open-vocabulary System-1 decision models that emit a probability distribution over a variable set of natural-language options in a single forward pass [25]. It explicitly targets three failure modes of prior System-1 models: vocabulary-token reuse disrupting visual-semantic representations, order sensitivity in option interactions, and poor scaling to large option sets. Open-vocabulary probabilistic decisions are a better fit for embodied deployment than closed-set classification heads.\n\n## Training, Supervision, and Credit Assignment\n\nSeveral papers attack the supervision signal itself — what gets labeled, which tokens get credit, and which self-generated answers deserve admission.\n\nGeng et al. separate *gate quality* from *update utility* in multimodal self-training, defining a gate as the complete admission rule and a checker as just one model-based component [2]. Comparing six binary admission rules under a fixed proposer, learner, update recipe, one-epoch schedule, and 48-example budget on program-generated counting tasks, they show the two measurements can diverge. This methodological distinction matters for anyone using model-generated answers as supervision, where wrong answers silently become ground truth.\n\n\"Not All Tokens Should Be Treated Equally\" demonstrates that RLVR's uniform per-token advantage is empirically suboptimal: scaling advantages by uninformative random noise already beats uniform credit [26]. The authors further show uniform credit weakens visual grounding along attention, gradient attribution, and functional axes, and propose Context Credits Reassignment to differentiate tokens by their dependence on visual evidence. The random-noise control is a strikingly clean way to make the point that *any* differential signal beats none.\n\nPRFT identifies a failure mode in multimodal reasoning distillation: teachers resolve key visual cues early in the reasoning prefix, but fine-grained ambiguities trigger repetitive self-checking in the tail until the token limit [23]. Since SFT supervises trajectories at the endpoint, rejection sampling by final answer discards exactly the prefixes that contain the visual deduction. Prefix rejection fine-tuning re-supervises on the informative prefix rather than the degenerate tail.\n\nICL-R reconstructs the computational effects of demonstrations for implicit multimodal in-context learning, arguing that existing representation-shift and attention-routing approximations are coarse or partial [20]. By characterizing how demonstrations actually alter computation, the method supports dropping demonstrations at inference — reducing sequence length, latency, and sensitivity to demonstration selection. ICL-R and PRFT form a coherent pair: both locate the useful signal in a specific *part* of a multimodal context rather than the whole.\n\nADEPT trains visual game agents via a three-stage framework using lightweight programmatic experts that read internal game state during training as offline demonstrators and online step-level supervisors [28]. This combines offline imitation's stability with dense, action-focused step-level credit, avoiding both diluted action supervision and sparse terminal rewards over long horizons. The \"privileged expert at training time only\" recipe continues to prove robust for vision-based control.\n\n## Benchmarks, Evaluation, and Applied Multimodal Systems\n\nThe evaluation frontier this cycle is dominated by high-fidelity, process-aware, domain-specific benchmarks.\n\nWavEHR systematically evaluates whether MedLLMs can jointly leverage structured EHR data and physiological waveforms, a pairing far less studied than EHR-plus-imaging [16]. Given the ubiquity of waveforms in monitoring and risk assessment, the gap is consequential. The study's contribution is diagnostic: it establishes where clinical foundation models do and do not exploit waveform evidence.\n\nAutomated grading of handwritten assessments is tackled with a stateless multimodal LLM methodology that evaluates cropped images of handwritten responses against rubrics [4]. The motivation is institutional: generative AI has pushed many schools back to pen-and-paper exams, making large-cohort grading a severe bottleneck prone to inter- and intra-rater noise. Beyond bare rubric labels, the pipeline aims to leave room for individualized formative feedback.\n\nVGR-Searcher contributes a data synthesis pipeline for questions that require agents to *continuously* resolve visual clues across successive searches, rather than identifying an entity once and reasoning textually thereafter [5]. This directly targets the shallow visual reasoning incentivized by existing multimodal deep-search training data. The resulting agents are trained to gather visual evidence iteratively — a closer match to genuine multimodal research behavior.\n\nMANoR treats modalities as autonomous semantic agents that negotiate before fusion in multimodal knowledge graph completion, countering rigid alignment's bias toward a dominant anchor modality [19]. Calibrated negotiation preserves fine-grained complementary cues and limits noise propagation into relational reasoning. \"Agree to disagree\" is an apt framing for fusion that should sometimes preserve conflict rather than resolve it prematurely.\n\nGEM-x introduces a Gaussian mixture flow-matching framework in a learned latent space, modeling denoising velocity as a Gaussian mixture parametrized by a sparsely gated mixture-of-experts network [11]. This enables multimodal, exploration-oriented sampling and counters the tendency of generative materials models to sample densely populated regions, benchmarking against six leading models including All-atom diffusion baselines. Meanwhile, EnzDecomp disentangles background reactivity from active-site selectivity in enzyme screens, using the ten ethyl-hexanoate-specific and eleven hexyl-acetate-specific esterases among 146 candidates to predict held-out selectivity [10]. Though not conventionally multimodal, its core problem — separating a shared, uninformative signal from a sparse, discriminating one — is structurally the same shared/private factorization challenge seen in [17].\n\n## Key Takeaways\n\n- **Alignment is being redefined as preservation plus structure.** CardioJEPA's ECG-preservation constraint [1], FAnchor's block-invariant shared/private guarantees [17], and MANoR's negotiated fusion [19] all reject maximal-similarity objectives in favor of structured decompositions that retain modality-specific information.\n- **\"Multimodal\" is often subspace-bound.** Linear bridges between frozen models succeed within training subspaces (77.48% vs. 78.73% PIQA) but fail outside them [12], and brain-alignment scaling saturates rather than improving indefinitely [24] — cheap cross-modal transfer has geometric limits.\n- **Agent evaluation has shifted from answers to process.** Self-monitoring [21], multimodal failure attribution [7], evidence-seeking benchmarks [13, 15], and executable 3D reconstruction tasks [14] collectively make *how* an agent reasons the measured quantity.\n- **The supervision signal is being surgically targeted.** Prefix-level distillation [23], token-level credit reassignment [26], demonstration-effect reconstruction [20], and admission-gate measurement [2] all exploit the fact that only part of a multimodal context carries the learning signal.\n- **Uniform treatment of tokens, images, and memory is empirically indefensible.** Random-noise-scaled advantages beating uniform RLVR credit [26] is the sharpest evidence yet; MMPact's autonomous image retention [8] and HandContextLLM's query-dependent evidence selection [18] extend the same logic to context and sensors.\n- **Modality-consistent safety remains an open attack surface.** Unlearning via one modality can be undone via another [27], and compositional harms defeat unstructured steering [3] — structured, relational interventions are replacing endpoint filters.\n- **Multimodal inference efficiency requires commitment-level thinking.** Quantization errors in diffusion LMs alter position–token commitments in ways gradient heuristics cannot predict [6], and agent chains waste tokens without readout-driven early stopping [22] — correctness and cost are coupled problems.",
+    "papers": [
+      {
+        "title": "CardioJEPA: A Framework for Holistic Cardiac Representations Through Predictive Multimodal Alignment with ECG-Preservation",
+        "url": "",
+        "authors": [
+          "Daniel Uyterlinde",
+          "Laura Alvarez-Florez",
+          "Samuel Ruipérez-Campillo",
+          "Lukas P. A. Arts",
+          "Folkert W. Asselbergs",
+          "Erik J. Bekkers",
+          "Ivana Išgum",
+          "Fleur V. Y. Tjong"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Measuring Answer-Gate Selection in Multimodal Self-Training: Held-Out Accuracy on Generated Counting Tasks",
+        "url": "",
+        "authors": [
+          "Mengzhe Geng",
+          "Guanqi Zhu",
+          "Yehui Tang",
+          "Xin Chen"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "TIDIER: Text-to-Image Alignment via Knowledge- Guided Hate Detection, InterprEtation, and Repair",
+        "url": "",
+        "authors": [
+          "Renjith Prasad Kaippilly Mana",
+          "Anushka Prashant Pawar",
+          "Chathurangi Shyalika",
+          "Ritvik Garimella",
+          "Amit Sheth"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Automated Grading of Handwritten Assessments with Multimodal Large Language Models: Methodology and Empirical Evaluation",
+        "url": "",
+        "authors": [
+          "Pierre Schaus",
+          "Benoît Ronval"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "VGR-Searcher: Enhancing Visually Grounded Reasoning for Multimodal Search Agents",
+        "url": "",
+        "authors": [
+          "Zixian Guo",
+          "Feng Zhu",
+          "Rongzhi Zhang",
+          "Jiarui Zhao",
+          "Lingchuan Liu",
+          "Fan Yang",
+          "Xunliang Cai",
+          "Lei Zhang",
+          "Wangmeng Zuo"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "CommitQuant: Commitment-Aware Quantization for Multimodal Diffusion Language Models",
+        "url": "",
+        "authors": [
+          "Jaehyuk Yeon",
+          "Donghyun Lee",
+          "Zhuowei Li",
+          "Linghan Xu",
+          "Xi Xiao",
+          "Kyujin Shim",
+          "Taeho Hwang",
+          "Sungeun Hong",
+          "Youngeun Kim"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Fine-MFA: Towards Fine-grained Failure Attribution for Multimodal Agents",
+        "url": "",
+        "authors": [
+          "Weixiang Zhao",
+          "Yuhang Gu",
+          "Xingyu Sui",
+          "De Hua",
+          "Qiming Yu",
+          "Yanyan Zhao",
+          "Bing Qin",
+          "Ting Liu"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "MMPact: Autonomous Multimodal Context Compaction for LLM Agents",
+        "url": "",
+        "authors": [
+          "Feng Luo",
+          "Yang Zhang",
+          "Yujian Liu",
+          "Shiyu Chang",
+          "Mayank Darbari",
+          "Liangjie Hong",
+          "Liang Wu"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "MemRSI: Learning Self-Improving Memory Agents via Recursive Policy-Harness Evolution",
+        "url": "",
+        "authors": [
+          "Litong Liu",
+          "Tianxin Wei",
+          "Yuanchen Bei",
+          "Sikai Cheng",
+          "Xuying Ning",
+          "Zihao Li",
+          "Zhining Liu",
+          "Jiaru Zou",
+          "Haonan Wang",
+          "Zhenrui Yue",
+          "Dongqi Fu",
+          "Jianhui Sun",
+          "Haixu Ma",
+          "Yao Zhang",
+          "Qifei Wang",
+          "Ruiyi Li",
+          "Serena Li",
+          "Xiangjun Fan",
+          "Bo Peng",
+          "Weiwei Li",
+          "Lizhu Zhang"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "EnzDecomp: Disentangling background reactivity from active-site selectivity in enzyme screens",
+        "url": "",
+        "authors": [
+          "Maohua Xu",
+          "Xukun Qin"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "GEM-x: Exploration-driven Materials Discovery using Gaussian Mixtures and Ensemble Learning",
+        "url": "",
+        "authors": [
+          "Shauryaraj Jilkar",
+          "Shoubhanik Nath",
+          "Ali Mesbah"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Are All Models Multimodal? Linear Bridges Connect Frozen Models Within, Not Outside, Their Training Subspaces",
+        "url": "",
+        "authors": [
+          "Gregory Kielian",
+          "Shenil Dodhia",
+          "Phan Douangphachanh",
+          "Umberto Ravaioli",
+          "Anand Patel",
+          "Kahye Song",
+          "Alec Go",
+          "Andrew Yeung",
+          "Jiageng Zhang",
+          "Alex May Ramirez",
+          "Priyanka Gupta-Martinez",
+          "Naveen Dodda",
+          "Aaditya Kandibanda",
+          "Matthew Wilson",
+          "Julian Mullings-Black",
+          "Xinting Jiang",
+          "Yuting Zhao",
+          "Ayu Purwarianti",
+          "Junyi Luo",
+          "Kauna Lei",
+          "Charibeth Cheng",
+          "Dohyeong Kim",
+          "Ann Franchesca Laguna",
+          "Xinyi Xu",
+          "Ben Laurie",
+          "Mehdi Saligane"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "AgriGym: Benchmarking Evidence-Grounded Tool-Use in Multimodal Agents for Agricultural Consultations",
+        "url": "",
+        "authors": [
+          "Boyu. Luo",
+          "Yilun. Liu",
+          "Yanran. Tang",
+          "Ruihong. Qiu",
+          "Helen. Huang"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "BlenderFaceBench: Evaluating Multimodal Coding Agents on Interactive Fine-Grained 3D Head Reconstruction",
+        "url": "",
+        "authors": [
+          "Haochen Zhao",
+          "Yuanmeng Zhang",
+          "Dawei Zhu",
+          "Yifan Li",
+          "Zimo Meng",
+          "Zheng Li",
+          "Ruitao Liu",
+          "Bowen Qin",
+          "Yuhao Cheng",
+          "Haosheng Zou",
+          "Jeff Chen",
+          "Sujian Li"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "EmbodiedExploreGym: Completing Embodied Tasks through Exploration, Interaction, and Memory",
+        "url": "",
+        "authors": [
+          "Yiyan Ji",
+          "Ziteng Feng",
+          "Jiayi Tian",
+          "Qianqian Xie",
+          "wang jingbo",
+          "Jiaming Wang",
+          "Hang Zhang",
+          "Fei Wang",
+          "Yuting Xu",
+          "Tianlin Zhang",
+          "Xu Hu",
+          "Xiuxian Li",
+          "Wei Zhang",
+          "Mingyang Yin",
+          "Jia Lu",
+          "Junran Peng",
+          "Zhaoxiang Zhang",
+          "Mu Xu",
+          "Jiaheng Liu"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "How Well Do Clinical Foundation Models Leverage Structured Health Data and Waveforms?",
+        "url": "",
+        "authors": [
+          "Megha Thukral",
+          "Yusuf Ali",
+          "Harish Haresamudram",
+          "Shruthi K. Hiremath",
+          "Katrin Hänsel",
+          "Zsolt Kira",
+          "Thomas Plötz"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Aligned, yet distinct: Shared--Private Factorization of Multimodal Representations with Formal Guarantees",
+        "url": "",
+        "authors": [
+          "Huyen Vo",
+          "María Martínez-García",
+          "Jonas Fischer",
+          "Isabel Valera"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "HandContextLLM: Task-Aware Evidence Selection for Continuous Hand-Task Understanding and Forecasting",
+        "url": "",
+        "authors": [
+          "Chiyue Wang",
+          "Dong She",
+          "Yang Gao",
+          "Zhanpeng Jin"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Agree to Disagree: Multimodal Autonomous Negotiation and Calibration for Entity Representation Learning",
+        "url": "",
+        "authors": [
+          "Chenyi Xiong",
+          "Yan Zhang",
+          "Yueluan Huang",
+          "Lu Wang",
+          "Kui Xiao",
+          "Wenxin Huang",
+          "Zhifei Li"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "ICL-R: Reconstructing the Computational Effects of Demonstrations for Implicit Multimodal In-Context Learning",
+        "url": "",
+        "authors": [
+          "Shi Qiu",
+          "Ziwei Yan",
+          "Yunkai Dang",
+          "Hongguang Zhang",
+          "Wenbin Li"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "EmbodiedMonitor: Can Embodied Agents Reliably Assess Their Own Performance?",
+        "url": "",
+        "authors": [
+          "Xueyuan Yang",
+          "Yuxi Wang",
+          "Ruizhe Chen",
+          "Zhenliang Zhang",
+          "Yujia Peng"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "RELAY: Readout-Driven Early Stopping and Visual Relay for Multimodal Multi-Agent Reasoning",
+        "url": "",
+        "authors": [
+          "Binjie Zhang",
+          "Jiahao Tang",
+          "Ling Xing",
+          "Alex Jinpeng Wang",
+          "Mike Zheng Shou"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "PRFT: Prefix Rejection Fine-Tuning for Multimodal Reasoning Distillation",
+        "url": "",
+        "authors": [
+          "Binjie Zhang",
+          "Jiahao Tang",
+          "Alex Jinpeng Wang",
+          "Mike Zheng"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Multimodal Scaling Laws for Task & Data-Optimized Models of Visual Cortex",
+        "url": "",
+        "authors": [
+          "Abdulkadir Gokce",
+          "Yingtian Tang",
+          "Martin Schrimpf"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "LightDecision-1: An Open-Vocabulary Probabilistic Multimodal Decision Model",
+        "url": "",
+        "authors": [
+          "LightDecision-1 Team",
+          ":",
+          "Junhao Shen",
+          "Mingqi Gao",
+          "Zishan Xu",
+          "Enjun Du",
+          "Zirong Chen",
+          "Xinye Li",
+          "Jinyang Huang",
+          "Zhanqiu Zhang",
+          "Yiwen Guo",
+          "Hong Cheng"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "Not All Tokens Should Be Treated Equally: Context Credits Reassignment",
+        "url": "",
+        "authors": [
+          "Shujian Gao",
+          "Yuan Wang",
+          "Jiamei Yan",
+          "Penghao Zhou",
+          "Qinglei Wang",
+          "Jiangtao Yan",
+          "Zuxuan Wu",
+          "Yu-Gang Jiang"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "CAUSE: Context-Anchored State Editing for Modality-Consistent Multimodal Unlearning",
+        "url": "",
+        "authors": [
+          "Xinghao Li",
+          "Chenchen Tan",
+          "Youyang Qu",
+          "Shujie Cui",
+          "Xingliang Yuan",
+          "Cunjian Chen",
+          "Chi Liu",
+          "Longxiang Gao"
+        ],
+        "date": "2026-11-30"
+      },
+      {
+        "title": "ADEPT: Expert-Guided Policy Learning for Visual Game Agents via Action-Focused Step-Level Supervision",
+        "url": "",
+        "authors": [
+          "Zhuotong Zhou",
+          "Qian Zeng",
+          "Zijun Liu",
+          "Wentao Liu",
+          "Biao Yuan",
+          "Siyu Song",
+          "Jingying Zhou",
+          "Youjia Li",
+          "Xiaokun Wang",
+          "Min Ji",
+          "Ji Wan"
+        ],
+        "date": "2026-11-30"
+      }
+    ]
+  }
+]
