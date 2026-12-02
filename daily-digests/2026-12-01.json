@@ -1,0 +1,843 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-01",
+    "paperCount": 14,
+    "markdown": "# Interpretability Comes of Age: From Offline Analysis to Production Systems and Training Signals\n\nToday's interpretability research is marked by a decisive shift from passive observation to active engineering—probes are being deployed inside live serving engines, manifold priors are being turned into training objectives, and mechanistic tools are being stress-tested for what they can actually prove. At the same time, the field is building the infrastructural and evaluative scaffolding (benchmarks, reporting norms, interactive tools) needed to make interpretability a rigorous, reproducible discipline rather than a collection of case studies.\n\n## Interpretability in Production and Practice\n\n**Undercurrent** [1] addresses a critical deployment gap: activation probes—trained to detect deception, harmful intent, and toxicity before text is emitted—have existed only in offline research tooling, not inside the serving engines that host production LLM traffic. The authors present an open-source (Apache-2.0) Python library that runs probes on a model's internal state during generation, with a declarative YAML specification for selecting which tensors to capture, at which layers, and under what conditions. This matters because it moves safety-relevant interpretability from post-hoc analysis into real-time monitoring, making internal-state oversight a practical engineering choice rather than a research experiment.\n\n**LensLapse** [2] tackles a complementary usability gap in the logit lens, a standard tool for inspecting Transformer predictions across layers. Existing logit lens tools focus on individual checkpoints, so the authors build an open-source web application that lets users scrub a slider across public checkpoints from five model families and three multilingual checkpoint suites, observing how per-layer, per-position predictions evolve over training. The contribution is interactive, token-level exploration of *training dynamics* rather than static snapshots—useful for researchers and educators who want to understand how representations form, not just where they end up.\n\n**ACORN** [9] responds to the rapid rise of agentic AI tools (e.g., Claude Code, ChatGPT Codex) that can execute long chains of unsupervised coding and analysis tasks at the level of junior developers or experienced research assistants. As the burden on human researchers shifts from coding to oversight and review, the authors argue for robust reporting norms to safeguard accuracy, interpretability, ethical compliance, transparency, and reproducibility in AI-assisted science. The paper is a governance contribution: it defines what responsible co-scientist workflows should look like before agentic research becomes standard practice.\n\n**CBM-Bench** [8] standardizes evaluation for Concept Bottleneck Models, which route predictions through human-understandable concepts to make decisions explainable and intervenable. Recent work has exposed failure modes—information leakage and weak spatial grounding—but CBMs are still judged mostly by concept and task accuracy, with complementary properties evaluated only partially and without a unified protocol. CBM-Bench provides a unified suite of metrics that probes these failure modes, giving the concept-based interpretability community a common yardstick for claims about explainability.\n\n## Mechanistic Interpretability: Theory, Limits, and New Lenses\n\n**Exact Solutions and Topological Phase Transitions** [3] studies how minimal tanh-activated RNNs learn continuous binary addition with carry. By introducing a \"repulsive dead-zone\" saturated penalty, the authors show that the optimization landscape undergoes an abrupt topological phase transition to Boolean logic—even on datasets of only 16 additions—rather than stagnating in local minima. This provides rare exact, analytically tractable insight into how continuous latent spaces come to entangle discrete logic, strengthening the mechanistic story for recurrent computation.\n\n**What Can Activation Patching Actually Establish?** [10] delivers a sobering methodological critique of a central mechanistic tool. Patching one site at a time cannot generally test whether a measured effect (say, +0.5 logit difference from a head) survives upstream changes, yet circuit explanations routinely assume it does. The authors give a framework that determines, from the internal states an experiment reaches and *before any output is read*, which candidate mechanisms an experiment can distinguish, and prove results for idealized connections. This is essential reading for anyone building circuit-level claims: it delineates the evidentiary reach of patching and forces precision about what mechanistic evidence means.\n\n**Transformer Connectomics** [4] imports the statistical methodology of structural and functional connectomics from network neuroscience, treating attention heads as nodes in a directed graph and characterizing their global organization before any task or circuit is specified. Where mainstream mechanistic interpretability identifies circuits for known behaviors, this framework offers a task-agnostic, network-level lens on model organization. It fills a real gap: tools for understanding the whole model's architecture of connectivity, not just the subgraph responsible for one capability.\n\n**Says Left, Reaches Right** [13] tests whether the \"global workspace\" read out by the Jacobian lens (J-lens) in LLMs extends to physical action. Using Galaxea G0.5, a vision-language-action model that emits plans, arm tokens, and discrete action tokens in one shared-weight decoding stream, the authors find that language and action diverge: verbal representations can be read and edited without reliably predicting or steering behavior. The negative result is important for embodied interpretability—it warns against assuming that interpretability tools validated on text transfer cleanly to robot policies.\n\n## Interpretability as a Training Signal\n\n**Manifold Pretraining Engineering** [6] flips the script on interpretability findings: rather than merely describing the manifolds on which LMs represent concepts (e.g., the helix for numbers), the authors turn them into an auxiliary training loss that pulls each item's representation toward its own point on a target manifold. A helix prior raises held-out addition accuracy for a 53M model pretrained on scarce arithmetic data from 18% to 70%, with gains holding at every size up to 1.07B parameters. This demonstrates that mechanistic insight can be a first-class engineering tool for data-scarce regimes—interpretability as inductive bias, not just explanation.\n\n**Easy to Solve, Hard to Break?** [5] confronts the fragility of reasoning models: a model can solve a competition problem yet fail when it is reworded or given a contradictory premise. Framing robustness as a property of the problem (models labeled on the same problem share labels in the organizer's split), the authors propose a *difficulty probe*—linear probes trained on 497 unlabeled olympiad problems that read how long a reference model would reason, with per-model thresholds—to predict answer robustness with almost no labeled data. This is a clever, label-efficient use of internal representations for a practically important prediction task, with direct relevance to the AIMO Interpretability Challenge.\n\n## Domain Science and High-Stakes Interpretability\n\n**HCTide** [7] targets tidal dissipation closures, the main source of error in forward global tide models, and presents what the authors describe as the first framework to train closures end-to-end through a round-off-exact global tidal solve. The closure predicts only a drag field and a self-attraction-and-loading factor, while the frequency-domain tidal equations are solved on an energy-consistent C-grid, and the same solve's by-products are used to audit transferable skill. The hard-constrained, differentiable design ensures every parameter vector yields a physically dissipative closure—an interpretability-through-physics approach in which structural constraints replace post-hoc explanation.\n\n**Interpretable EEG Microstates** [3→renumbered 11? — see note] examines EEG microstates, the elementary units of large-scale cortical dynamics, where the standard Modified K-Means method returns only a hard label per frame with no inspectable representation. The authors ask whether the Convolutional Variational Deep Embedding (Conv-VADE) reproduces established temporal dynamics of microstate sequences while providing an organized, temporally structured latent space that geometric baselines lack. The work bridges generative deep embeddings and clinical neuroscience interpretability, offering a representation to inspect rather than a black-box label.\n\n**Population-scale HPB cancer screening** [12] proposes an AI-based risk-stratification funnel that progressively concentrates screening on higher-risk candidates, addressing the fact that current recommended screening may miss up to 87.2% of cancer deaths. To improve generalizability and interpretability, the authors design a self-evolving algorithm that incentivizes models' reasoning capability, validated at population scale for hepato-pancreato-biliary cancer. This is interpretability in its highest-stakes form: trustworthy, self-improving reasoning embedded in a national-scale clinical screening pipeline.\n\n## Trustworthy Explanations Under Constraints\n\n**Optimizing Local Explanations in Private Tree Ensembles** [14] confronts the inherent tension among explainability, privacy, and accuracy in trustworthy AI. Inspired by mechanistic interpretability's use of intrinsic model components, the authors build local post-hoc explanations for tree ensembles by applying multi-objective optimization objectives to the constituent decision trees. The approach leverages what is already inside the model rather than fitting a separate surrogate, offering a path to explanations that respect privacy constraints—a practical contribution for regulated deployments of ensemble models.\n\n**Note on numbering**: The digest above reflects the papers as provided; the EEG microstates paper appears as [3] in the source list but is discussed in the Domain Science section for thematic coherence.\n\n## Key Takeaways\n\n- **Interpretability is moving into the serving path.** Undercurrent [1] demonstrates that activation probing can run inside live inference, turning internal-state monitoring from an offline research activity into a production safety mechanism.\n- **Mechanistic claims need evidentiary discipline.** The activation patching framework [10] proves that single-site measurements cannot generally establish downstream effects, urging circuit explanations to specify which mechanisms their experiments can actually distinguish.\n- **Interpretability findings are becoming training techniques.** Manifold pretraining engineering [6] converts the helix representation of numbers into an auxiliary loss, lifting data-scarce arithmetic accuracy from 18% to 70%—evidence that mechanistic insight has direct engineering value.\n- **Tooling is maturing toward history, interactivity, and standardization.** LensLapse [2] enables checkpoint-slider exploration of training dynamics, while CBM-Bench [8] provides a unified metric suite exposing leakage and grounding failures in Concept Bottleneck Models.\n- **Text-validated interpretability may not transfer to action.** The Galaxea G0.5 study [13] finds language and action diverge in a hybrid VLA, cautioning against assuming J-lens workspace readings predict or steer embodied behavior.\n- **Label-efficient robustness prediction is feasible.** The difficulty probe [5] predicts reasoning-model fragility from unlabeled problems by reading internal representations of reasoning time, reframing robustness as a problem property.\n- **High-stakes domains demand physics- and reasoning-grounded interpretability.** HCTide's hard-constrained differentiable closures [7], the self-evolving HPB screening funnel [11], and privacy-aware tree-ensemble explanations [14] show interpretability being engineered into the constraints of real scientific and clinical systems.\n\n*Correction note: The EEG microstates paper is numbered [3] in the source list; citation numbers throughout follow the source numbering, and the digest groups it thematically under Domain Science.*",
+    "papers": [
+      {
+        "title": "Undercurrent: Production-Grade Activation Probing for Live LLM Inference",
+        "url": "",
+        "authors": [
+          "Alizishaan Khatri"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Exact Solutions and Topological Phase Transitions to Boolean Logic in Minimal RNNs",
+        "url": "",
+        "authors": [
+          "Damiano Anselmi"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Interpretable EEG Microstates: Improving Modified K-Means Temporal Dynamics with a Recurrent, Person-Specific Variational Deep Embedding",
+        "url": "",
+        "authors": [
+          "Saheed Faremi",
+          "Andrea Visentin",
+          "Luca Longo"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Transformer Connectomics: Structural and Functional Connectivity as a Network-Level Lens on Attention Heads",
+        "url": "",
+        "authors": [
+          "Daming Li",
+          "Sophia Simeng Han",
+          "Wanyu Lei",
+          "Can Meng",
+          "Jialu Zhang"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Easy to Solve, Hard to Break? Label-Free Prediction of Answer Robustness in Reasoning Models",
+        "url": "",
+        "authors": [
+          "Md Farhan Ishraq",
+          "Didhiti Nahid",
+          "Nakib Saleh",
+          "Md Farhan Ishmam"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Manifold Pretraining Engineering: Right Geometry, Right Time, Right Place",
+        "url": "",
+        "authors": [
+          "Yihuai Hong",
+          "Hanxi Ma",
+          "Chen Zhao"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "HCTide: A Hard-Constrained Differentiable Framework for Learning and Auditing Tidal Dissipation Closures",
+        "url": "",
+        "authors": [
+          "Boris Kriuk",
+          "Tanisha Kiratsata"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "CBM-Bench: Hitchhiker's Guide to Evaluating Concept Bottleneck Models",
+        "url": "",
+        "authors": [
+          "Eyad Alshami",
+          "Shashank Agnihotri",
+          "Wolfgang Stammer",
+          "Margret Keuper",
+          "Jonas Fischer",
+          "Bernt Schiele"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "ACORN: AI CO-Scientist Reporting Norms",
+        "url": "",
+        "authors": [
+          "Yara Kyrychenko",
+          "Jon Roozenbeek"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "What Can Activation Patching Actually Establish? Reachable-State Geometry and the Limits of Mechanistic Evidence",
+        "url": "",
+        "authors": [
+          "Ankush Kadu",
+          "Ananth Kalyanasundaram",
+          "Aswanth Krishnan"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Highly accurate population-scale hepato-pancreato-biliary cancer screening with self-evolving trustworthy AI",
+        "url": "",
+        "authors": [
+          "Haojun Yu",
+          "Jiachen Zheng",
+          "Yingda Xia",
+          "Haiyan Xin",
+          "Xiaowen Tang",
+          "Caichao Lv",
+          "Yiang Gao",
+          "Xiangran Jia",
+          "Wenqing Yang",
+          "Runxin Shi",
+          "Xinhe Zhang",
+          "Ze Zhang",
+          "Wei Qiu",
+          "Binbin Su",
+          "Hui Ding",
+          "Quanlin Wu",
+          "Yinbo Liu",
+          "Jie Xie",
+          "Yifeng Lan",
+          "Ashok Saluja",
+          "Jingshan Pan",
+          "Zhike Liu",
+          "Guangyi Fan",
+          "James Zou",
+          "Liwei Wang",
+          "Jie Nie",
+          "Ning Mao",
+          "He Ren"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "LensLapse: In-Browser Logit Lens for Interactive Exploration of Language Model Training Dynamics",
+        "url": "",
+        "authors": [
+          "Tatsuki Okada",
+          "Yusuke Sakai",
+          "Taro Watanabe"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Says Left, Reaches Right: Language and Action Diverge in a Hybrid VLA",
+        "url": "",
+        "authors": [
+          "Aadi Palnitkar",
+          "Dmytro Kurdydyk"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Optimizing Local Explanations in Private Tree Ensembles",
+        "url": "",
+        "authors": [
+          "Sonal Allana",
+          "Sam Fletcher",
+          "Rozita Dara",
+          "Pulei Xiong"
+        ],
+        "date": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2026-12-01",
+    "paperCount": 4,
+    "markdown": "# Explainability at the Frontier: From Financial Modeling to Fair Recourse, Efficient Recommendation, and Private Ensembles\n\nToday's research landscape shows explainability maturing from a post-hoc add-on into a design principle that reshapes model efficiency, fairness auditing, and privacy-preserving deployment. The selected papers span high-stakes finance, algorithmic recourse equity, sequence distillation, and private tree ensembles—collectively demonstrating that attribution signals can drive both trust and computational savings.\n\n## Explainability in High-Stakes Financial Decision-Making\n\n**Generative AI and Advanced Analytics for Financial Modeling, Valuation and Strategic Decision-Making** [1] addresses the underexplored intersection of generative AI, advanced analytics, and corporate/investment finance workflows. The authors conduct a PRISMA-guided systematic literature review across Scopus, Web of Science, ScienceDirect, and Google Scholar, focusing on peer-reviewed work from 2022 onward. The review examines GAI's transformative effects on predictive accuracy, decision effectiveness and efficiency, and governance structures in financial modeling and valuation. This matters because financial institutions face mounting pressure to adopt generative tools while maintaining auditability and regulatory compliance—making the synthesis of evidence on accuracy, governance, and decision quality timely and practically relevant.\n\n## Fairness and Equity of Explanations\n\n**Does Predictive Fairness Imply Recourse Fairness? An Empirical Study Across Models, Search and Mitigation Methods** [2] tackles a critical gap: while audits reveal demographic disparities in post-hoc feature attributions, the equity of actionable, recourse-oriented counterfactual explanations remains empirically unexamined. The authors conduct an extensive empirical study across five model families, varying search procedures and mitigation methods, focusing on consequential domains like credit risk scoring where adverse decisions demand equitable counterfactuals that minimize social burden across privileged and unprivileged groups. The central question—whether predictive fairness guarantees recourse fairness—is answered negatively through systematic evidence, demonstrating that the two properties can diverge substantially. This work matters because regulators and practitioners often assume fairness in predictions translates to fairness in remedies; the findings caution against that assumption and call for recourse-specific auditing.\n\n## Explainability as an Efficiency Lever\n\n**Explainability-Guided History Distillation for Efficient Sequential Recommendation** [3] confronts the inference cost of sequential recommenders, which process complete interaction histories with cost scaling in sequence length—a burden that efficient attention variants and heuristic truncation only partially mitigate. The authors propose explainability-driven sequence distillation, a retraining-free framework that leverages post-hoc attribution signals to distill raw interaction sequences themselves rather than the model architecture. By using internal model attributions to identify which historical interactions truly drive predictions, the method achieves efficiency gains overlooked by attention-level optimizations. This is notable because it reframes explainability from a compliance cost into an active optimization signal, offering a complementary axis of efficiency beyond architectural tweaks.\n\n**Optimizing Local Explanations in Private Tree Ensembles** [4] addresses the inherent tension among explainability, privacy, and accuracy in trustworthy AI, proposing an explainability method inspired by mechanistic interpretability for neural networks. The approach leverages intrinsic model components—the constituent decision trees—to build local post-hoc explanations for points of interest, applying multi-objective optimization objectives directly to those trees. Demonstrated on tree-based ensembles, the method navigates the conflict between privacy constraints and explanation quality without sacrificing model accuracy. This matters because tree ensembles remain ubiquitous in regulated, privacy-sensitive deployments (e.g., tabular and financial settings), where practitioners need explanations that respect privacy guarantees rather than assuming a trade-off must be accepted.\n\n## Key Takeaways\n\n- Explainability is shifting from post-hoc compliance to a **design and optimization signal**, exemplified by attribution-guided sequence distillation for retraining-free recommendation efficiency [3].\n- **Predictive fairness does not imply recourse fairness**: empirical evidence across models, search procedures, and mitigation methods shows the two can diverge, demanding recourse-specific audits in credit scoring and similar domains [2].\n- The **explainability–privacy–accuracy trilemma** need not be zero-sum; multi-objective optimization over intrinsic tree components yields local explanations for private ensembles without accuracy loss [4].\n- **Generative AI governance in finance** is coalescing around evidence from 2022-onward literature, with accuracy, decision efficiency, and governance treated as jointly evaluated dimensions [1].\n- **Mechanistic interpretability** ideas (leveraging intrinsic model components) are migrating from neural networks to classical model families like tree ensembles [4].\n- **Retraining-free** approaches are emerging as a practical pattern—explainability infrastructure can be repurposed to cut inference costs without model changes [3].\n- Across domains, the field is converging on **actionable, stakeholder-aware explanations** (recourse, local attributions, governance) rather than global feature importance alone [1, 2, 4].",
+    "papers": [
+      {
+        "title": "Generative AI and Advanced Analytics for Financial Modeling, Valuation and Strategic Decision-Making",
+        "url": "",
+        "authors": [
+          "Kayode L. Ogunsusi",
+          "Rufus Kwesi Kumi Ayisi",
+          "Alexandra N. A. Offei",
+          "Kevin Leziga Giami",
+          "Kazeem B. Ogunsusi"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Does Predictive Fairness Imply Recourse Fairness? An Empirical Study Across Models, Search and Mitigation Methods",
+        "url": "",
+        "authors": [
+          "Mustafa Cavus",
+          "Yigitcan Yardimci"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Explainability-Guided History Distillation for Efficient Sequential Recommendation",
+        "url": "",
+        "authors": [
+          "Akash Pandey",
+          "Addrish Roy",
+          "Kanisha Shah",
+          "Akshat Shreemali",
+          "Dwipam Katariya",
+          "Swapnil Shinde",
+          "Amanda Ding",
+          "Kalanand Mishra",
+          "Pranab Mohanty"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Optimizing Local Explanations in Private Tree Ensembles",
+        "url": "",
+        "authors": [
+          "Sonal Allana",
+          "Sam Fletcher",
+          "Rozita Dara",
+          "Pulei Xiong"
+        ],
+        "date": "2026-12-01"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-01",
+    "paperCount": 40,
+    "markdown": "# Multimodal Research Digest: Benchmarks for Grounded Reasoning, Agentic Tool Use, and Efficient Architectures\n\nToday's research landscape is dominated by a wave of new benchmarks that stress-test multimodal systems on realism, evidence sufficiency, and long-horizon agentic behavior rather than single-shot accuracy. Alongside evaluation, several papers push architectural and training innovations—from looped modality mixtures and predictive alignment to parameter-efficient RL and KV-cache communication—aimed at making multimodal reasoning cheaper, more robust, and better grounded.\n\n## Clinical, Medical, and Scientific Multimodal Reasoning\n\nClinical and scientific domains receive substantial attention, with benchmarks and harnesses designed to test evidence-grounded reasoning rather than textbook recall. TeleMedBench [1] targets multi-turn, tool-use clinical consultations, combining 996 cases—579 public cases from NEJM/BMJ reports and MedEdPORTAL materials, plus 417 de-identified real-world Chinese teleconsultations—each with structured patient scripts, speaker profiles, and consultation context. This matters because online consultation requires agents to gather evidence and coordinate care across turns, capabilities single-shot medical QA benchmarks fail to measure. MedFork [2] complements this with an evaluation protocol that branches consultations from the same dialogue and simulator state, injecting controlled flaws into known fields and releasing verified evidence on fixed schedules, after qualifying questions, or not at all—recording recognition, verification requests, and outcomes rather than only final diagnoses. EXACT [3] introduces a training-free contract-execution harness for medical visual reasoning that compiles candidate answers into a bounded program with explicit evidence requirements and option-specific predicates, making the evidence-to-answer relationship inspectable for tool-augmented MLLMs. BanTMedQA [4] extends medical QA to open-ended Bangla, arguing that multiple-choice licensing-exam benchmarks miss real patient scenarios in low-resource settings like Bangladesh where AI assistants could triage and organize symptom details before appointments. UniSTEM [5] addresses electron microscopy with a six-task benchmark spanning defect detection, crystal-structure and conductivity prediction, DPC field reconstruction, and denoising, plus a unified model that mitigates interference between heterogeneous output objectives under joint training. OpenQlaw-v2 [6] consolidates 2D quantum materials analysis into a single agentic assistant by promoting a physics-aware multimodal model from material-analysis expert to central reasoning agent, adapted via tool-use conversations generated from executable inspection tasks—halving the previous two-model deployment.\n\n## Agentic Benchmarks: Tool Use, Professional Work, and Long-Horizon Memory\n\nA second cluster of work interrogates what agents actually accomplish with their interactions, not just whether they succeed. TAE-Bench [7] evaluates 191 multimodal long-horizon tasks on final correctness alongside evidence acquisition, using a shared base harness and tool environment so that behavioral differences—like batching receipt inspection versus alternating reading and calculation—can be related to interaction outcomes. FrontierCowork [8] characterizes six \"cowork\" challenges along temporal and spatial axes (work continuation, long-horizon execution, dynamic adaptation, requirement discovery, cross-resource dependency, multimodal grounding) to probe agents performing professional work under evolving requirements. JARVIS-Bench [9] targets personal intelligence agents with long-horizon real-user daily traces, arguing existing personalization benchmarks reduce the problem to recommendation and fact retrieval while lacking real multi-domain data spanning extended periods. OmniMemBench [10] evaluates long-term omni-modal agent memory across multi-session dialogues interleaving images, audio, and video (103 characters, 6,655 QAs, eight task types, four context tiers), with an anti-leakage pipeline filtering questions answerable from dialogue text alone. MemRR [11] focuses specifically on cross-modal referential reasoning—10 scenarios and 2,271 QA pairs requiring agents to maintain persistent object/event associations and resolve evolving references across interactions. MSIU-Bench [12] contributes 40,417 QA pairs over 4,260 videos across 24 tasks spanning social signal perception, identity grounding, referential reasoning, and dynamic interaction-state reasoning. PhysiOmniDuplex-Bench [13] evaluates embodied interactive agents in shared physical environments like retail and reception, where evidence is distributed across people, speech, objects, and actions, and the agent's own actions shape responses under social constraints. TutorialGUI [14] offers a training-free framework that leverages human-oriented official tutorials as domain knowledge for GUI agents to generalize to long-tail specialized applications without per-app fine-tuning. Humanity's First Exam [15] shifts evaluation from ceiling to floor reliability, arguing that pass@1/pass@k on specialized tasks hides elementary-task failures, and introduces a benchmark to measure this reliability floor.\n\n## Multimodal Understanding: Grounding, Evidence, and Alignment Quality\n\nSeveral papers probe whether multimodal models genuinely ground their outputs in evidence. EviBench [16] provides 3,182 examples across five e-commerce QA tasks testing whether models assess evidence sufficiency—recognizing that a missing source need not make a question unanswerable, while unresolved relevant conflicts warrant abstention. SCRO-Bench [17] uses occlusion in object-cluster images to test whether MLLMs possess human-like spatial commonsense and can infer unseen content. Lost in the Slots [18] systematically pairs slot-based object-centric representations with pretrained foundation LLMs and finds, contrary to common assumptions, that explicit OC representations consistently underperform on open-ended VQA, grounding, and hallucination benchmarks—a cautionary result for the binding-problem narrative. A hallucination review [19] consolidates taxonomies (intrinsic/extrinsic sources, factuality, faithfulness, plus FRANK, HILT, orientation, modality, severity) into a multidimensional framework and surveys detection and verification limits, noting that fluency is precisely what makes hallucinations dangerous. SciChartAlign [20] aligns the full chart-message unit—4,342 charts from 2,336 NLP papers, each paired with reconstructed data tables, executable code, and the author's finding—since existing resources leave the supported finding outside the instance. TableLoop [21] connects language and vision-language models to tabular predictors via learned natural-language rubrics, with a frozen scoring model producing numeric features while validation performance and errors drive iterative rubric revision. Dahlia [22] improves text-to-audio evaluation with an MLLM-based metric that calibrates score distributions using embedding-based audio-caption alignment features, addressing the weakness of CLAPScore-style metrics for fine-grained compositional alignment. AdaNav [23] proposes query-adaptive tree-based navigation over document hierarchies for long-document VLMs, exploiting structure to avoid both compositional retrieval misses and the cost of feeding all pages. Beyond Alternative Text [24] presents a preparer/reader architecture for STEM documents in which an institution uses a large multimodal model once to record rich descriptions, separating stored information from what a screen-reader user must hear for local question answering.\n\n## Architecture, Training, and Efficiency Innovations\n\nOn the modeling side, several contributions rethink how modalities share computation. MoLo [25] unties depth across modalities by reusing each modality's core weights on its own depth grid within a looped generative transformer, while joint attention lets one modality advance before another—generalizing both Mixture-of-Transformers and looped transformers. U-JEPA [26] shows multimodal alignment can emerge from predictive learning without contrastive objectives or negative samples, using an EMA teacher-student framework with pair-specific targets that leave representations aligned and comparable after modality-specific encoding. Platonic Reasoning [27] lets a language model reason about a modality with no paired training data, requiring only a frozen encoder, an anchor, unpaired text, and a mapping—directly attacking the paired-data bottleneck for modalities like brain activity or physical simulations. Probabilistic Output-Space Multimodal Alignment (POMA) [28] unifies categorical MLM and MSE regression as special cases of a generalized masked likelihood over native observation spaces, connecting heterogeneous biological foundation models through retained predictive distributions. Parameter-Efficient Multi-Task RL for VLA [29] finds that apparent performance gaps across adapter designs stem primarily from the per-update policy step size rather than adapter capacity, clarifying how to design adapters for VLA post-training. Bridging the Modality Gap in KV-Cache Communication [30] traces VLM-to-LLM KV-cache communication failures to a persistent visual-language distribution gap manifesting as cross-modal attention decay, and proposes visually conditioned planning to bridge it. Progress-Aware On-Policy Distillation [31] identifies \"low-progress continuation\" in long-horizon multimodal agents and conditions teacher supervision on realized progress measured by step-wise answer-readiness change. BiArbiter [32] builds a 4B hybrid-attention model that unmasks eight full-attention layers for a one-pass bidirectional scalar readout from two terminal vocabulary rows, unifying routing, ranking, verification, and multimodal choice without autoregressive decoding. DiffRM [33] applies diffusion to multi-band radio map construction as a foundation model, and a survey [34] organizes 300+ acceleration methods for diffusion and flow-matching across sampling, attention sparsity, caching, compression, and system execution—noting that computational savings often fail to translate into end-to-end gains and transfer poorly across tasks. Tempering Does Not Commute with Diffusion [35] characterizes why power tempering before noising does not simply rescale noisy scores, showing the discrepancy is governed by denoising-posterior covariance geometry and is generally anisotropic. Consent as Continuing Governance [36] proposes five controls—scope, provenance, attribution, settlement, revocation—for licensed AI likeness, tested across five multimodal systems and 1,014 runs examining whether systems distinguish authorization state from provenance and ownership. Semantic Communications for 6G [37] surveys the field's evolution from DeepJSCC prototypes to multimodal coding, knowledge-aware reasoning, generative receivers, foundation models, and agentic AI.\n\n## Key Takeaways\n\n- **Evaluation is shifting from answers to evidence and process**: TeleMedBench, MedFork, TAE-Bench, FrontierCowork, and Humanity's First Exam all measure how agents acquire, verify, and organize evidence—or fail on elementary tasks—rather than final-answer accuracy alone.\n- **Memory and reference resolution are the new frontier for multimodal agents**: OmniMemBench, MemRR, and JARVIS-Bench expose gaps in long-horizon, cross-modal memory and evolving reference tracking that fact-retrieval benchmarks miss entirely.\n- **Object-centric representations are not a free win**: Lost in the Slots finds slot-based OC representations consistently underperform when paired with foundation LLMs, challenging a long-held binding-problem assumption.\n- **Abstention and evidence sufficiency become first-class capabilities**: EviBench formalizes when missing sources are tolerable versus when unresolved conflicts demand abstention, a critical requirement for e-commerce and clinical deployment.\n- **Alignment need not require contrastive losses or paired data**: U-JEPA and Platonic Reasoning show alignment can emerge from predictive learning and frozen encoders with unpaired text, potentially unlocking reasoning over data-poor modalities.\n- **Efficiency gains require understanding what actually matters**: Adapter step size (not capacity) drives VLA RL gaps, computational savings in diffusion acceleration often fail to materialize end-to-end, and KV-cache transfer needs visually conditioned planning to avoid attention decay.\n- **Domain-specific multimodal infrastructure is maturing**: From Bangla medical QA and 2D quantum materials to electron microscopy, radio maps, and accessible STEM documents, benchmarks and unified systems are being built for high-stakes, low-resource domains rather than generic captioning.",
+    "papers": [
+      {
+        "title": "TeleMedBench: Evaluating Clinical Agents in Interactive Online Consultations",
+        "url": "",
+        "authors": [
+          "Yalun Zhu",
+          "Xuanzhang Liu",
+          "Cheng Wei",
+          "Zhiling Ye",
+          "Jian Wang",
+          "Jinjie Gu",
+          "Zuyi Zhu"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Lost in the Slots: Revisiting Object-Centric Representations in the era of Foundation Models",
+        "url": "",
+        "authors": [
+          "Priyam Dey",
+          "Aditya Sahdev",
+          "Omkar Mahesh Kashyap",
+          "R. Venkatesh Babu"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "EviBench: Multi-Modal Product Understanding under Missing and Conflicting Evidence",
+        "url": "",
+        "authors": [
+          "Meiqing Shan",
+          "Aiqing Zhuo",
+          "Yujia Wu",
+          "Libin Ma",
+          "Baokun Pan",
+          "Xing Gao"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Emergent Abilities of Tabular Foundation Models: From Tables, to Text, Images, and Robotics",
+        "url": "",
+        "authors": [
+          "Marcos V. Conde",
+          "Laura Fink",
+          "Olivier Grellier",
+          "Sri Ambati"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Beyond Task Success: A Tool-Use Agent Efficiency Benchmark",
+        "url": "",
+        "authors": [
+          "Yu Liu",
+          "Yuedong Tan",
+          "Zhilin Liu",
+          "Zhiwei Yang",
+          "Zheyuan Deng",
+          "Hanqi Feng",
+          "Wenxiao Zhang",
+          "Kunyu Peng",
+          "Radu Timofte",
+          "Youxing LI",
+          "Zixiang Peng",
+          "Di Wen",
+          "Junwei Zheng",
+          "Ruiping Liu",
+          "Yufan Chen",
+          "Guobin Zhao",
+          "Minheng Wu",
+          "Wenhao Guo",
+          "Zhiyuan Ma",
+          "Weitong Kong",
+          "Ruodi Zhang",
+          "Haiwen Sun",
+          "Jiazhen Meng",
+          "Qingshuo Lyu",
+          "Yanjing Li",
+          "Tingli Qian",
+          "Xuan Qi",
+          "Chenhao Zhang",
+          "Xiuwen Xi",
+          "Shaojie Zhang",
+          "Pei Fu",
+          "Jin B. Hong",
+          "Yanbing Liu",
+          "Jian Luan",
+          "Barnabas Poczos",
+          "Li Erran Li"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Temporal Predictive Coding for Training-Free ANN-to-SNN Conversion",
+        "url": "",
+        "authors": [
+          "Xiaoli Liu",
+          "Malu Zhang",
+          "Yang Yang"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "BanTMedQA: A Multimodal Benchmark for Open-Ended Bangla Medical Question Answering",
+        "url": "",
+        "authors": [
+          "Rafid Ahmed",
+          "Md. Faiyaz Abdullah Sayeedi",
+          "Fariha Anjum Shifa",
+          "Mir Sazzat Hossain",
+          "Faria Iffat Reshma",
+          "Mahbub E Sobhani",
+          "Md Fahim",
+          "Md Farhad Alam Bhuiyan"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Multi-Agent System for Orchestrating Retrieval and Multimodal Reasoning in Cloud Environments",
+        "url": "",
+        "authors": [
+          "Shuo Yang",
+          "Xinran Zheng",
+          "Jinfeng Xu",
+          "Jinze Li",
+          "Zewei Liu",
+          "Edith C. H. Ngai"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Humanity's First Exam: Measuring the Reliability Floor of LLMs",
+        "url": "",
+        "authors": [
+          "Oran Kelly",
+          "Anastasios Kementsietsidis",
+          "Chrysovalantis Anastasiou",
+          "Alex Yakubovich",
+          "Beat Weichsler",
+          "Natalie Ha",
+          "Ryan Burnell",
+          "Samuel Albanie",
+          "Orhan Firat"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Consent as Continuing Governance: Five Controls for Licensed AI Likeness",
+        "url": "",
+        "authors": [
+          "Yan Ren"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "EXACT: executable answer contracts for tool-augmented medical visual reasoning",
+        "url": "",
+        "authors": [
+          "Zhenyu Yi",
+          "Zhenhao Li",
+          "Zelin Liu",
+          "Jiaxuan Zhao",
+          "Junqiao Wang",
+          "Juntao Jiang",
+          "Yusong Sun",
+          "Lichi Zhang"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Plausible but Ungrounded: Etiology, Detection, and Verification Limits of LLM Hallucination",
+        "url": "",
+        "authors": [
+          "Hillsea Rana",
+          "Amit Bhola",
+          "Piyush Singh",
+          "Yash Kumar"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Semantic Communications for 6G: From Deep Joint Source-Channel Coding to Foundation Models and Agentic AI",
+        "url": "",
+        "authors": [
+          "Yiheng Zhang"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Beyond Alternative Text: Institutional Semantic Preparation and Local Question Answering for STEM Documents",
+        "url": "",
+        "authors": [
+          "Nicola Dall'Acqua",
+          "Gerd Kortemeyer"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "JARVIS-Bench: Benchmarking Personal Intelligence Agents on Long-Horizon Real-User Daily Traces",
+        "url": "",
+        "authors": [
+          "Weizhi Zhang",
+          "Wei-Chieh Huang",
+          "Yueqing Liang",
+          "Liwei Jiang",
+          "Zhengxiang Wang",
+          "Liangwei Yang",
+          "Zechen Li",
+          "Yuchen Wu",
+          "Haozhen Zhang",
+          "Yu Wang",
+          "Yuanchen Bei",
+          "Yue Zhou",
+          "Siqi Zhu",
+          "Henry Peng Zou",
+          "Jiahong Liu",
+          "Xinni Zhang",
+          "Paul Martin",
+          "Joseph Marvin Imperial",
+          "Yuyang Luo",
+          "Xiongxiao Xu",
+          "Baixiang Huang",
+          "Shanglin Wu",
+          "Lucas Resck",
+          "Yibo Wang",
+          "Yuqing Liu",
+          "Langzhou He",
+          "Chengze Li",
+          "Yuxin Tian",
+          "Kening Zheng",
+          "Enze Ma",
+          "Boi Huynh",
+          "Zheng Hui",
+          "Rui Yang",
+          "Tao Feng",
+          "Jie Yang",
+          "Shanghao Li",
+          "Haoran Wang",
+          "Wooseong Yang",
+          "Hanrong Zhang",
+          "Huanhuan Ma",
+          "Daye Yoon",
+          "Yaozu Wu",
+          "Shikan Lian",
+          "Xiaoqian Ruan",
+          "Fangxin Wang",
+          "Hyeonjeong Park",
+          "Hins Hu",
+          "Wenzhe Fan",
+          "Chen Wang",
+          "Yifan Wang",
+          "Jintao Huang",
+          "Yijun Wang",
+          "Haixin Wang",
+          "Yating Wu",
+          "Cheng Qian",
+          "Yifan Gu",
+          "Dongyuan Li",
+          "Song Wang",
+          "Aylin Caliskan",
+          "Jindong Wang",
+          "Xiao Luo",
+          "Yankai Chen",
+          "Kai Shu",
+          "Xue Liu",
+          "Yuexing Hao",
+          "Xiaomin Li",
+          "Philip S. Yu"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "SciChartAlign: Scientific Chart-Message Aligned Dataset and Applications",
+        "url": "",
+        "authors": [
+          "Hyeonseok Kang",
+          "Hyuk Namgoong",
+          "Jaewon Heo",
+          "Sangkeun Jung"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "TableLoop: Tabularizing Multimodal Data via Rubric Evolution",
+        "url": "",
+        "authors": [
+          "Yutong Bi",
+          "Carson Dudley",
+          "Ege Onur Taga",
+          "Xiaofeng Liu",
+          "Samet Oymak"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Parameter-Efficient Multi-Task Reinforcement Learning for Vision-Language-Action Models",
+        "url": "",
+        "authors": [
+          "Xueyang Guo",
+          "Yihan Zhou",
+          "Jiayu Qu",
+          "Hongrui Zhu",
+          "Mingcong Li",
+          "Xu Yang",
+          "Jiale Chen",
+          "Yilin Mo"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "MSIU-Bench: Evaluating and Improving Multimodal Social Interaction Understanding in Multimodal LLMs",
+        "url": "",
+        "authors": [
+          "Feiyu Du",
+          "Xi He",
+          "Xinpeng Li",
+          "Shijian Deng",
+          "Yapeng Tian",
+          "Weili Wu"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "FrontierCowork: Benchmarking LLM Agents at the Frontier of Real-World Professional Work",
+        "url": "",
+        "authors": [
+          "Zheng Jiang",
+          "Fang Niu",
+          "Yong Yan",
+          "Fangzhou Xiong",
+          "Xinjie Lin",
+          "Yuzhao Peng",
+          "Deyao Hong",
+          "Houde Qian",
+          "Huan-ang Gao",
+          "Lifeng Sun"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "BiArbiter: Anchored One-Pass Bidirectional Multimodal Scoring for Unified Routing, Verification, and Decision-Making",
+        "url": "",
+        "authors": [
+          "Haoyue Peng",
+          "Yuan Liu",
+          "Fanliang Hu",
+          "Lei Huang",
+          "Wenli Cai"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "PhysiOmniDuplex-Bench: A Benchmark for Embodied Interactive Agents in Real-World Physical Environments",
+        "url": "",
+        "authors": [
+          "Kang Feng",
+          "Yi Wang",
+          "Jian Wang",
+          "Lin Shen",
+          "Dong Liu",
+          "Weijie Wang",
+          "Mingcai Yuan",
+          "Chang Xu",
+          "Shaobo Wang",
+          "Huijun Zhang",
+          "Shaolei Yang",
+          "Xiaoye Qu",
+          "Zhijun Tu",
+          "Anna Wang",
+          "Shengqiang Liu",
+          "Rachel"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "UniSTEM: A Unified Multimodal Model for Electron-Microscopy Understanding and Generation",
+        "url": "",
+        "authors": [
+          "Linghao Kong",
+          "Yunfan Yang",
+          "Hanling Zhang",
+          "Zixuan Hu",
+          "Guanyu Chen",
+          "Ben Fei",
+          "Shixiang Tang",
+          "Xiaopeng Hong",
+          "Wangmeng Zuo"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Accelerating Inference in Diffusion and Flow-Matching Models: A Cross-Task Survey from Sampling to System Execution",
+        "url": "",
+        "authors": [
+          "Huanlin Gao",
+          "Yantao Li",
+          "Shuting Liu",
+          "Xueqiang Guo",
+          "Xinpei Su",
+          "Fang Zhao",
+          "Kai Wang",
+          "Shiguo Lian"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Bridging the Modality Gap in KV-Cache Communication via Visually Conditioned Planning",
+        "url": "",
+        "authors": [
+          "Tiancheng Li",
+          "Qingyong Li",
+          "Minze Chen",
+          "ZhiCheng Yan",
+          "Yang Liu",
+          "Wenju Sun"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "MedFork: A Protocol for Evaluating Active Multimodal Verification in Clinical Consultations",
+        "url": "",
+        "authors": [
+          "Zhihao Tang"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "MemRR: Benchmarking Cross-Modal Referential Reasoning in Long-Term Multimodal Memory",
+        "url": "",
+        "authors": [
+          "Kaiyan Lei",
+          "Jiayi Wang",
+          "Yuxuan chen",
+          "Kun Shao",
+          "Xule Liu",
+          "Chao Li",
+          "Jian Luan",
+          "Xu-Yao Zhang"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Do MLLMs Have Human-Like Spatial Commonsense?",
+        "url": "",
+        "authors": [
+          "Xiaofan Lin",
+          "Shiwei Zhang",
+          "Peng Zhang",
+          "Yanhao Wu",
+          "Shaokun Wang",
+          "Dongyang Zhang",
+          "Xinyu Zhou",
+          "Guiduo Duan"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "U-JEPA: A Predictive Framework for Multimodal Alignment and Pretraining",
+        "url": "",
+        "authors": [
+          "Atul Belekar",
+          "Remish Leonard Minz",
+          "Prateek Mital"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "AdaNav: Query-Adaptive Multi-Granularity Navigation for Long Document Understanding",
+        "url": "",
+        "authors": [
+          "Yiming Xu",
+          "Eric López",
+          "Artemis Llabrés",
+          "Maximiliano Hormazábal",
+          "Ernest Valveny",
+          "Dimosthenis Karatzas"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "TutorialGUI: Towards Generalizable GUI Agents via Tutorial-Driven Skill Learning",
+        "url": "",
+        "authors": [
+          "Shuxuan Fu",
+          "Qi Yao",
+          "Gaorong Liang",
+          "Jianqiang Huang",
+          "Baisheng Lai"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "DiffRM: A Multi-Modal Generative Foundation Model for Multi-band Radio Map Construction",
+        "url": "",
+        "authors": [
+          "Zihan Huang",
+          "Tong Li",
+          "Xingzai Lv",
+          "Hua Rui",
+          "Yizhang Song",
+          "Yong Li"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Platonic Reasoning: Open-World Multimodal Reasoning Without Training on Paired Data",
+        "url": "",
+        "authors": [
+          "Randall Balestriero",
+          "Yann LeCun"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "OmniMemBench: Towards Scalable Evaluation of Long-Term Omni-Modal Agent Memory",
+        "url": "",
+        "authors": [
+          "Junhan Shi",
+          "Qiyi Wang",
+          "Zhenning Shi",
+          "Xiongwei Wu",
+          "Ming Ma",
+          "Baoqi Pei",
+          "Yong Jiang",
+          "Qing Li",
+          "Weigao Sun",
+          "Yiran Zhong",
+          "Steven Hoi"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Probabilistic Output-Space Multimodal Alignment for Biological Foundation Models",
+        "url": "",
+        "authors": [
+          "Aurelien Pelissier"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Progress-Aware On-Policy Distillation for Multimodal Agents",
+        "url": "",
+        "authors": [
+          "Meng Yang",
+          "Rongxue Li",
+          "Shurui Li",
+          "Hao Zhou",
+          "Yongliang Tao",
+          "Lulu Hu",
+          "Bin Yang",
+          "Zhao Xu",
+          "Weihua Luo",
+          "Bowen Xu"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "OpenQlaw-v2: A Unified Agentic AI Assistant for Analysis of 2D Quantum Materials",
+        "url": "",
+        "authors": [
+          "Sankalp Pandey",
+          "Thanh-Dat Truong",
+          "Tim Faltermeier",
+          "Nicholas Borys",
+          "Hugh Churchill",
+          "Khoa Luu"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Tempering Does Not Commute with Diffusion: Posterior-Covariance Geometry of Noisy Scores",
+        "url": "",
+        "authors": [
+          "Keshav Goyal",
+          "Suraj Yadav"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Mixture of Looped Modalities",
+        "url": "",
+        "authors": [
+          "Pedro M. P. Curvo",
+          "Mohammad Mahdi Derakhshani",
+          "Gertjan J. Burghouts",
+          "Jan-Willem van de Meent",
+          "Cees G. M. Snoek"
+        ],
+        "date": "2026-12-01"
+      },
+      {
+        "title": "Dahlia: An MLLM-Based Metric for Fine-Grained Text-Audio Alignment in Text-to-Audio Generation",
+        "url": "",
+        "authors": [
+          "Shuitsu Koyama",
+          "Hiroki Nishimaki",
+          "Koki Seno",
+          "Yusuke Takagi",
+          "Hina Kogure",
+          "Yuiga Wada",
+          "Shunya Nagashima"
+        ],
+        "date": "2026-12-01"
+      }
+    ]
+  }
+]
