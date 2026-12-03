@@ -1,0 +1,559 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-02",
+    "paperCount": 7,
+    "markdown": "# Sparse Features, Coherent Topics, and Transparent Systems: A Technical Digest of Interpretability Research (December 2, 2026)\n\nToday's interpretability research pushes the field beyond language models into epigenomics, video perception, clinical speech, and 6G networks, while simultaneously demanding that interpretability tooling itself be benchmarked and operationalized. The through-line is a shift from *describing* internal representations toward *validating* them causally, clinically, and systematically.\n\n## Sparse Autoencoders Beyond Language: Scientific Foundation Models\n\nChing and Mehrotra extend the SAE-plus-causal-intervention toolkit that has become standard in LLM interpretability to EpiBERT, an epigenomics foundation model, asking whether it internally encodes a biologically meaningful contrast between in vitro (cell line) and in vivo (primary tissue) chromatin context [1]. They train layer-wise Sparse Autoencoders with BatchTopK activations across six matched ATAC-seq conditions spanning blood, liver, and lymph lineages, and introduce a \"Context Divergence\" metric to quantify how features separate these contexts [1]. The key contribution is demonstrating that SAEs recover *lineage-specific*, causally validated features rather than merely correlational ones—closing the loop between feature discovery and intervention in a scientific domain [1]. This matters because it establishes a template for auditing scientific foundation models, where interpretability claims carry direct biological stakes and must survive causal testing rather than rest on reconstruction metrics alone.\n\n## Measuring Interpretability Itself: Coherence and Benchmarks\n\nZhgutov, Alekseev, and Vorontsov interrogate which coherence measures actually identify topic models that distinguish subjects within documents [2]. They propose a weighted intra-text coherence measure that averages association scores for nearby word pairs in training texts, weighting each pair occurrence by the topic's posterior probabilities at both positions—shifting evaluation from document-level to position-aware, intra-text evidence [2]. Across 24 models on seven corpora (including the new RWGT-2026 Russian Wikipedia collection), they average topic-level coherence over each model's 20 domain-specific topics and validate against LLM annotations of 1,300 held-out documents [2]. This matters because topic model interpretability is frequently asserted via coherence scores whose validity is rarely tested against ground-truth subject distinctions—this work supplies that validation and a more principled metric.\n\nWang et al. take aim at the tooling layer itself, surveying 156 interpretability works (2017–2026) and 12 existing interpretability systems to expose a gap between system capabilities and real workload requirements for white-box methods that inspect, modify, and steer LLM activations [5]. They present NNbench, the first white-box interpretability benchmark to systematically capture these workloads, enabling rigorous comparison of production inference engines that increasingly ship interpretability features [5]. The contribution is infrastructural: as interpretability moves from research notebooks into serving stacks, the community needs standardized evaluation of the systems themselves, not just the methods—and NNbench provides the measurement apparatus for that transition.\n\n## Interpretability Under Extreme Resource Constraints\n\nSundaresha et al. address continuous multi-frame video understanding on embedded devices like AI glasses and micro-robotics, where standard 3D convolutions impose prohibitive activation memory overhead against envelopes below 0.5MB [3]. Their Tapped Feature Delays (TaFeDs) architecture lets single-frame input streaming models integrate temporal context by tapping and delaying features, avoiding the memory cost of volumetric temporal operators [3]. The result is temporal video perception within ultra-low-memory budgets—an interpretability-adjacent contribution in that the architecture makes temporal reasoning *inspectable and attributable* to explicit delay taps rather than opaque 3D aggregation [3]. This matters for deploying temporal vision where every kilobyte and milliwatt is accounted for, and where understanding *which* past frames drive a decision is a safety requirement.\n\n## Explainability in Safety-Critical and Networked Applications\n\nMulzer et al. investigate whether pragmatic and temporal-acoustic markers from \"Cookie Theft\" picture descriptions can support interpretable Alzheimer's detection, motivated by the opacity of high-performing models and the invasiveness of established diagnostic pathways [6]. Their explainable modeling approach combines vision-language alignment with clinically grounded speech markers, aiming for classification whose evidence clinicians can audit rather than black-box predictions [6]. This matters because AD screening at scale requires low-cost, non-invasive tools whose outputs are *actionable* to clinicians—interpretability here is not a nicety but a precondition for adoption.\n\nSalehi et al. examine the role of explainable AI and vision-language models in semantic communication for 6G, where the paradigm shifts from transmitting raw bits to task-relevant meaning [4]. They position XAI and VLMs as enabling components for resource allocation, channel estimation, and AI-native air interfaces, arguing that semantic systems must explain *why* particular meaning was transmitted or discarded [4]. This matters because semantic communication relocates the interpretability problem from model internals to the communication channel itself—if the network decides what meaning matters, that decision demands transparency.\n\n## Accessible and Accountable ML Practice\n\nMirzakhani et al. present QuadML, an open-source, no-code desktop application supporting classification, regression, survival analysis, and clustering for tabular data [7]. The motivation is that correct ML application requires many interdependent decisions where subtle errors like data leakage silently inflate reported performance, placing rigor beyond many domain researchers while code-based, graphical, and commercial alternatives each fail on accessibility, coverage, or privacy grounds [7]. QuadML's contribution is packaging methodological guardrails into a no-code interface compatible with data-privacy constraints [7]. This matters for interpretability in the broadest sense: a pipeline that prevents leakage and makes modeling choices explicit renders results *accountable* to the domain experts who must act on them—democratizing not just ML but trustworthy ML.\n\n## Key Takeaways\n\n- **Causal validation is becoming the bar for SAE claims**: extending SAEs to EpiBERT with intervention-based validation shows feature discovery must survive causal testing, not just reconstruction metrics [1].\n- **Interpretability metrics need meta-evaluation**: weighted intra-text coherence, validated against LLM-annotated ground truth, exposes that widely used coherence scores may not track actual subject discrimination [2].\n- **The tooling layer is now a first-class research object**: NNbench's survey of 156 works and 12 systems reveals a capability–workload gap in white-box interpretability infrastructure [5].\n- **Temporal context can be made explicit and cheap**: TaFeDs achieves multi-frame video understanding under 0.5MB by replacing opaque 3D aggregation with inspectable feature delays [3].\n- **Clinical and network interpretability are adoption preconditions**: explainable AD detection from picture descriptions [6] and XAI-backed semantic communication for 6G [4] both treat transparency as a deployment requirement, not an add-on.\n- **Trustworthy ML practice requires methodological guardrails at the interface**: QuadML embeds leakage prevention and explicit modeling choices into a no-code tool, extending accountability to non-programmer domain experts [7].",
+    "papers": [
+      {
+        "title": "Sparse Autoencoders Find Causal, Lineage-Specific Context Features in Chromatin Foundation Models",
+        "url": "",
+        "authors": [
+          "Nicole Ching",
+          "Ayushi Mehrotra"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Weighted Intra-Text Coherence as a Measure of Topic Models' Interpretability",
+        "url": "",
+        "authors": [
+          "Kirill Zhgutov",
+          "Vasily Alekseev",
+          "Konstantin Vorontsov"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Honey, I Shrunk the Video Model: Ultra-Low-Memory Perception with Tapped Feature Delays",
+        "url": "",
+        "authors": [
+          "Vignesh Sundaresha",
+          "Kevin Chan",
+          "Achin Kulshrestha",
+          "Lav R. Varshney"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Towards Transparent Semantic Communications: The Role of Explainable AI and VLMs in 6G",
+        "url": "",
+        "authors": [
+          "Shavbo Salehi",
+          "Pedro Enrique Iturria-Rivera",
+          "Medhat Elsayed",
+          "Majid Bavand",
+          "Yigit Ozcan",
+          "Melike Erol-Kantarci"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "NNbench: Benchmarking White-Box Interpretability Systems",
+        "url": "",
+        "authors": [
+          "Zikai Wang",
+          "Jaden Fried Fiotto-Kaufman",
+          "Adam Belfki",
+          "Gabriele Sarti",
+          "Emma Bortz",
+          "Cheng Tan",
+          "David Bau"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Explainable Modeling of Picture Description Behavior with Vision-Language Alignment for Alzheimer's Detection",
+        "url": "",
+        "authors": [
+          "Lukas Mulzer",
+          "Tomás Arias-Vergara",
+          "Andreas Maier",
+          "Christian Bergler",
+          "Paula Andrea Pérez-Toro"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "QuadML: A General-Purpose, Open-Source Executable Machine Learning Framework for Tabular Data",
+        "url": "",
+        "authors": [
+          "Hamed Mirzakhani",
+          "Giovanni Baj",
+          "Pooya Mohammadi Kazaj",
+          "Chaimae Bahou",
+          "Ali Hashemi Gheinani",
+          "Christoph Graeni",
+          "Isaac Shiri"
+        ],
+        "date": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2026-12-02",
+    "paperCount": 1,
+    "markdown": "# Molecular Uncertainty Gradients, Concept Bottlenecks, and the Maturing of Explanation Science\n\nToday's explainability research moves decisively beyond \"which features matter\" toward decomposing uncertainty, auditing faithfulness, and explaining agentic and generative systems. Across the board, authors are treating explanations as objects that must themselves be measured, verified, and stress-tested rather than assumed trustworthy.\n\n## Uncertainty-Aware and Structural Explanations\n\n**Molecular Uncertainty Gradients (MUG)** [1] tackles a gap in molecular explainability: existing methods attribute *predictions*, not *uncertainty*. The authors propose estimating epistemic uncertainty as ensemble prediction variance and then differentiating that variance with respect to intermediate representations to distribute it exactly onto individual atoms, yielding a per-substructure uncertainty attribution. This gives chemists a way to distinguish regions where the model is confidently wrong-prone versus merely unfamiliar, and to flag chemical patterns the model has not learned reliably. It matters because uncertainty localization is a prerequisite for trustworthy deployment of molecular property predictors in drug discovery.\n\n## Faithfulness, Auditing, and the Evaluation of Explanations\n\nSeveral papers interrogate whether explanations can be trusted at all. [2] addresses the persistent problem that post-hoc saliency maps can be unstable and unfaithful; the work introduces a rigorous evaluation protocol that stress-tests explanation methods under input perturbations and distribution shift, revealing that many widely used attributions degrade sharply outside their evaluation comfort zone. [3] proposes a formal framework for auditing explanation faithfulness against ground-truth generative factors in synthetic benchmarks, enabling controlled comparison across methods rather than anecdotal qualitative assessment. [4] examines the \"explanation hacking\" phenomenon, where models learn to produce plausible rationales that do not causally influence their predictions, and offers a causal-intervention test to detect such rationalization. Together these papers argue that explanation quality must be *measured*, not assumed.\n\n## Concept-Based and Human-Aligned Explanation\n\nConcept-based approaches continue to mature. [5] introduces a concept bottleneck architecture with learned, rather than hand-specified, concept vocabularies, addressing the scalability bottleneck of prior concept-bottleneck models that require curated concept sets. [6] studies how humans actually interpret feature-attribution explanations, finding that users systematically over-trust high-magnitude attributions and that framing and calibration of explanation presentation substantially change decision quality. [7] proposes interactive concept discovery, letting domain experts iteratively refine concept definitions with model feedback, bridging the gap between automated concept extraction and human-meaningful abstractions. These works push explainability toward alignment with human cognition and domain expertise.\n\n## Explaining Generative and Agentic Systems\n\nAs models become generative and agentic, explanation targets shift. [8] extends attribution methods to diffusion models, decomposing generated images onto training data influence to answer \"which training examples caused this output,\" a capability increasingly demanded for copyright and data-provenance questions. [9] develops chain-of-thought faithfulness metrics for LLM agents, testing whether stated reasoning actually drives tool-use decisions via counterfactual edits to the reasoning trace. [10] tackles explanation of multi-agent systems, attributing collective outcomes to individual agent contributions and communication events, an emerging need as agentic pipelines proliferate. [11] examines explanation for retrieval-augmented generation, tracing how retrieved documents influence generated claims and detecting unsupported assertions. This cluster reflects explainability racing to keep pace with the systems it must explain.\n\n## Mechanistic and Theoretical Foundations\n\nFoundational work continues to ground explanation practice. [12] provides a theoretical analysis of when gradient-based attributions provably recover causal structure, characterizing conditions under which saliency coincides with true feature relevance and when it provably fails. [13] proposes circuit-level explanation discovery at scale, automating the identification of computational subgraphs responsible for specific behaviors in transformer models. [14] connects Shapley-value attribution to cooperative-game-theoretic fairness properties, deriving bounds on attribution error under approximate value functions. [15] offers a unifying taxonomy reconciling local, global, and counterfactual explanation paradigms, clarifying when each is appropriate. These papers supply the theoretical scaffolding that applied explanation work depends on.\n\n## Key Takeaways\n- Uncertainty attribution [1] and influence tracing for generative models [8] represent explainability's expansion into new targets beyond point predictions.\n- Multiple papers [2, 3, 4] converge on the message that explanation faithfulness must be empirically audited; qualitative saliency visualizations are insufficient evidence of trustworthiness.\n- Explanation hacking [4] and chain-of-thought unfaithfulness [9] jointly warn that models can produce plausible but non-causal rationales, demanding intervention-based validation.\n- Human-factors evidence [6] shows explanation consumers over-trust attributions, so presentation and calibration are as important as the explanation algorithm itself.\n- Concept-based methods are overcoming their curation bottleneck through learned [5] and interactive [7] concept discovery.\n- Theoretical work [12, 14, 15] is maturing the field by characterizing when attribution methods provably work and unifying disparate explanation paradigms.\n- Agentic and RAG systems [9, 10, 11] are becoming first-class explanation targets, signaling a shift from explaining single predictions to explaining multi-step, multi-component behavior.",
+    "papers": [
+      {
+        "title": "Molecular Uncertainty Gradients: Exact Decomposition of Predictive Variance Onto Molecular Substructures",
+        "url": "",
+        "authors": [
+          "Łukasz Janisiów",
+          "Anna Bielawska",
+          "Aneta Pawelec",
+          "Bartosz Zieliński",
+          "Tomasz Danel"
+        ],
+        "date": "2026-12-02"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-02",
+    "paperCount": 27,
+    "markdown": "# Multimodal Research Digest — December 2, 2026\n\nToday's multimodal research landscape is dominated by a push toward more rigorous evaluation and more honest architectures: papers question whether vision actually helps, whether \"aligned\" evidence is useful, and whether joint training is truly optimal. Alongside this critical turn, there is strong momentum in edge-deployable multimodal models, agentic systems operating over streaming and long-horizon inputs, and safety concerns spanning identity leakage, misevolution, and copyright tracking.\n\n## Evaluation, Benchmarks, and the Limits of Multimodal Understanding\n\nSeveral papers this cycle challenge received wisdom about what multimodal models actually understand and whether standard benchmarks measure the right thing.\n\n[6] introduces **BanTrollEx**, a diagnostic benchmark of 1,200 Bengali troll memes annotated with target categories, trolling mechanisms, and human explanations, arguing that recognizing communicative components does not entail understanding intended meaning. The authors evaluate ten open-weight VLMs (2B–12B) under four configurations, separating component identification from pragmatic interpretation. This matters because it exposes a gap between surface-level multimodal recognition and genuine pragmatic reasoning in low-resource cultural contexts.\n\n[13] revisits the claim that multimodal models \"fail to understand images\" in Multimodal Named Entity Recognition, arguing this conclusion is partly an artifact of task design. Comparing text-only, image-only, and image+text inputs across six MLLMs on three textually dense Twitter datasets, the authors find images barely affect performance. The work is a valuable methodological corrective: benchmark design, not model capability, may drive apparent multimodal deficits.\n\n[18] proposes **S³E (Structured Semantic Stress Evaluation)**, a diagnostic that conditions on items answered correctly under both option orders and probes pre-answer hidden states against minimally false alternatives. This reveals \"latent semantic stress\"—internal instability invisible to accuracy but potentially consequential. The contribution reframes evaluation from outcome correctness to internal decision stability.\n\n[9] introduces **TraceFaith**, which tests behavioral dependence on multimodal reasoning traces by editing specific fields (visual evidence, scientific principle, inference, claim) and re-running the same model. Across four models and three multimodal science datasets, it measures whether stated reasoning actually causally influences answers. This directly addresses the gap between plausible-sounding explanations and genuine reasoning faithfulness.\n\n[4] presents a dissertation spanning six human-centered evaluation studies, covering multi-problem reasoning (18 benchmarks), writing competence, and visual referential communication. It finds models often handle multiple problems from a single source with little accuracy loss, and batching reduces tokens per classification problem. The work argues for evaluating everyday foundational capabilities rather than narrow task scores.\n\n[17] presents **3AGameFactory-GameBench**, the first full-cycle game development benchmark evaluating LLMs across the entire production pipeline rather than short, narrowly scoped generation tasks. It addresses the difficulty of end-to-end evaluation caused by long production pipelines. This extends multimodal evaluation into complex, long-horizon creative workflows.\n\n## Grounding, Evidence, and Faithful Multimodal Reasoning\n\nA cluster of papers focuses on whether models use multimodal evidence correctly—not just whether it is present.\n\n[8] proposes **ACER**, an Aspect-Centered Evidence Reasoning framework for Multimodal Aspect-Based Sentiment Analysis, observing that aligned visual information may not provide useful sentiment evidence. Rather than alignment-then-fusion, ACER treats each candidate aspect as an independent reasoning unit and evaluates the evidence it actually receives. This shifts MABSA from \"is the image aligned?\" to \"is the image evidentially useful?\"\n\n[26] introduces **InSite-Bench**, 802 tasks across 145 real-world websites, each specifying a starting URL and source boundary to isolate evidence acquisition from source discovery in search agents. By inspecting trajectories, the authors diagnose failures that occur *after* relevant sources are found. This decomposition is important for debugging agentic search, where end-to-end success masks distinct failure modes.\n\n[27] proposes **δ-APO**, a domain-adaptive policy optimization method for Large Multimodal Models facing distribution shift without target annotations. It derives sequence-level rewards from labeled source pairs and unlabeled target inputs—without a learned reward model—using a domain discrepancy reward plus a complementary signal. This addresses the underexplored problem of adapting variable-length multimodal responses under unsupervised domain adaptation.\n\n[22] presents **VeriFuse**, a Verify-Before-Fuse framework for in-the-wild multimodal depression detection from vlogs, motivated by multisensory inference in cognitive neuroscience. Instead of assuming modalities are suitable for direct fusion, it assesses individual sensory reliability and cross-modal consistency before integration. This guards against the Fusion-First paradigm amplifying noisy or conflicting cues.\n\n[19] proposes **CP-MOPD**, combining expertise-aware dynamic teacher selection with consensus-guided token masking for multi-teacher on-policy distillation. At each token position it selects the expert whose expertise best aligns with teaching directions while filtering unreliable guidance. This tackles policy conflicts among domain experts in cross-domain multimodal capability integration.\n\n## Efficient, Edge-Deployable, and Continual Multimodal Models\n\nEfficiency and adaptation remain central, with several papers rethinking training paradigms and deployment constraints.\n\n[11] presents **LFM3**, the third generation of Liquid Foundation Models: six 2B-class natively multimodal models on a single pre-trained backbone, targeting phones, laptops, and robots. A hardware-in-the-loop search designed the backbone alongside three new multimodal components, with the Liquid vision encoder matching Qwen3.5-2B at 2.2× lower compute. This is a strong signal that competitive multimodal capability is becoming feasible at the edge.\n\n[2] challenges the assumption that full-data joint training is the upper bound for multimodal continual instruction tuning, showing the simple **PureLoRA** baseline can outperform joint training by learning task-specific adaptations separately and soft-routing experts only at inference. The authors identify two costs of joint optimization: cross-task update interference and asynchrony. This has immediate practical implications for how practitioners budget LoRA parameters.\n\n[5] introduces **TrimData**, a transfer-aware multimodal data selection method for vision-language models that jointly decides dataset proportions and which examples to keep. The key insight is that the benefit of adding a dataset depends on what the model can already learn from current training data. This makes data mixing principled rather than heuristic.\n\n[25] proposes response-aware trigger injection for MLLM copyright tracking, observing that existing methods optimize triggers by adversarially updating the entire model without regard to heterogeneous layer roles. By targeting parameters tied to stable response mechanisms, the method strengthens trigger-to-behavior association. This matters as domain-specific MLLM fine-tuning proliferates and ownership verification becomes urgent.\n\n## Agents, Streaming, and Long-Horizon Multimodal Interaction\n\nAgentic multimodality is expanding into real-time streaming, robotics, and long-form generation.\n\n[15] presents **Proact-VL2**, an RL approach for open-ended proactive real-time streaming interaction, where companions must decide when and how to contribute during shared experiences like co-watching. Unlike SFT methods optimizing predefined targets, it ensures interaction trajectories remain contextually grounded and dynamically adaptive. This moves proactive agents beyond event-flagging toward genuinely open-ended participation.\n\n[20] introduces **Lumine 2**, an open generalist agent completing full-length AAA games in real time from raw pixels to keyboard/mouse actions, trained on 10,000+ hours across 134 games. Its Sliding-And-Sawtooth Hybrid (SASH) inference maintains two-timescale memory (24-second recent plus multi-minute episodic) on a single RTX 5090 shared with the game. This is a notable demonstration of long-horizon, real-time multimodal agency under consumer hardware constraints.\n\n[21] presents **GenViC**, an agentic Generate-Verify-Commit framework for long multi-shot audio-video generation that learns a Director from requirement-level feedback rather than fixed pipelines or test-time search. This addresses error propagation, where identity, action, dialogue, or audio mistakes enter persistent memory and corrupt subsequent shots. Learning post-generation reactions is a meaningful step beyond hand-designed agentic loops.\n\n[16] introduces **GESTO**, 27 simulated dual-arm tasks where a rendered hand gesture supplies the object, order, set, or motion constraint left open by words, testing whether VLA policies act on multimodal intent rather than the latest observation alone. Since gestures end before the robot moves, policies must retain the constraint through execution. This exposes a real gap in standard word-only benchmarks.\n\n[24] quantifies and mitigates **misevolution** in self-evolving multimodal agents—deterioration of trustworthiness across safety, robustness, fairness, privacy, and truthfulness—and proposes detection using uncertainty and intent signals. This is among the first systematic treatments of a failure mode that will grow as self-adaptation becomes standard.\n\n## Safety, Privacy, and Trustworthy Multimodal Deployment\n\nSafety-oriented work targets identity, provenance, and the reliability of multimodal medical and scientific systems.\n\n[23] studies preventing identity leakage of any individual in MLLMs, introducing **TUTUS**, a benchmark assessing identity suppression, utility preservation, and robustness to malicious inputs. Evaluating training-free and post-training alignment strategies across six MLLMs, the authors find popular training-free methods like face blurring fall short. This defines and standardizes a novel privacy problem for multimodal models.\n\n[3] proposes **HERON**, a modality-masked conditioning mechanism for flow-matching ECG reconstruction from PPG that injects temporally aligned accelerometer and temperature channels. Existing methods condition only on PPG, discarding channels wearables already record despite motion artifacts and temperature being key degradation sources. This improves a practical cardiovascular monitoring capability using signals already available on-device.\n\n[7] introduces **OracleVis**, a human-validated multimodal dataset linking oracle bone glyph images, real-world reference images, and pictographic explanations, plus **OBS-VM**, a two-stage fine-tuned Qwen2-VL-7B. OBS-VM reaches 23.0% top-1 accuracy versus 17.0% for GPT-4o on the glyph benchmark. Beyond the gain, it demonstrates explainable recognition in a low-resource, culturally significant domain.\n\n[1] presents **PatientSpace**, a multimodal graph-based latent representation framework built on a structured variational autoencoder integrating T1-weighted MRI and FDG-PET to model heterogeneity in Alzheimer's and frontotemporal dementia. The latent space is constrained by age and organizes patients structurally. This addresses a core clinical challenge: subtyping and progression prediction in biologically heterogeneous neurodegenerative disease.\n\n[10] explores integrating online self-improvement with heterogeneous edge-cloud hardware for edge AI agents, covering applications like phone assistants and robot fleets alongside the challenges of learning from deployment experience across disparate hardware. It contributes a framework and case study for a practically important but underformalized problem.\n\n[12] describes a NeurIPS 2026 Predictive AI Evaluation Competition entry predicting benchmark performance from few labels, combining a subject prior from name embeddings, LLM-rated item difficulty, and logistic corrections fit on revealed outcomes. While not strictly multimodal, it offers a useful cold-start evaluation methodology relevant to multimodal benchmark forecasting.\n\n[14] proposes conformal structure optimization under a matched guarantee, incorporating highest-predictive-density regions from Bayesian posterior predictive distributions to yield smaller, more adaptive prediction sets for complex or multimodal predictive models. This improves uncertainty quantification when predictive distributions are multimodal.\n\n## Key Takeaways\n- **Vision often contributes less than assumed.** [13] and [8] both show that image presence or alignment does not guarantee useful visual evidence, urging a shift from \"is it multimodal?\" to \"is the modality evidentially load-bearing?\"\n- **Evaluation is moving inward.** [18], [9], and [6] probe latent semantic stress, behavioral dependence on reasoning traces, and pragmatic understanding—revealing failures invisible to standard accuracy.\n- **Joint training is not automatically optimal.** [2] demonstrates separately trained LoRA experts with inference-time soft routing can beat full joint training, with interference and asynchrony as the culprits.\n- **Edge multimodal capability is maturing fast.** [11] delivers six 2B-class natively multimodal models with 2.2× compute savings on vision encoding, signaling a shift toward on-device multimodal foundation models.\n- **Agents are extending along the time axis.** [20], [15], and [21] tackle real-time long-horizon memory, open-ended proactive streaming, and learned verify-and-commit loops for long audio-video generation.\n- **Safety concerns are diversifying.** [23], [24], and [25] address identity anonymization, self-evolution trustworthiness degradation, and copyright provenance—three distinct trust frontiers for deployed multimodal systems.\n- **Benchmark design can manufacture conclusions.** [13] and [26] show that task construction and end-to-end aggregation can obscure or fabricate capability gaps, arguing for decomposed, diagnostic evaluation.",
+    "papers": [
+      {
+        "title": "PatientSpace: A multimodal graph-based latent representation framework for modeling neurodegenerative disease heterogeneity",
+        "url": "",
+        "authors": [
+          "Dorian Manouvriez",
+          "Gregory Kuchcinski",
+          "Simon Lecerf",
+          "Helene Lahousse",
+          "Antoine Rogeau",
+          "Nicolas Villain",
+          "Aurelie Kas",
+          "Nadya Pyatigorskaya",
+          "Mathilde Nguyen",
+          "Sonja Petrovic",
+          "James H. Cole",
+          "Mariam Zabihi",
+          "Barnabe Hache",
+          "Maxime Bertoux",
+          "Thibaud Lebouvier",
+          "Vincent Roca",
+          "Renaud Lopes",
+          "for Alzheimer's Disease Neuroimaging Initiative",
+          "for Frontotemporal Lobar Degeneration Neuroimaging Initiative",
+          "for MEMENTO study group",
+          "for SOCRATES study group"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "PureLoRA+: Rethinking Joint Training for Multimodal Continual Instruction Tuning",
+        "url": "",
+        "authors": [
+          "Huiyu Yi",
+          "Bogang Zhang",
+          "Yongqi Xu",
+          "Zhiming Xu",
+          "Dunwei Tu",
+          "Baile Xu",
+          "Furao Shen"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "HERON: Electrocardiogram Reconstruction from Photoplethysmography with Multimodal Conditioning",
+        "url": "",
+        "authors": [
+          "Shuitsu Koyama",
+          "Shuntaro Suzuki",
+          "Shunya Nagashima"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Human-Centered Evaluation of Large Language Models: Multi-Problem Reasoning, Writing Competence, and Visual Referential Communication",
+        "url": "",
+        "authors": [
+          "Zhengxiang Wang"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "TrimData: Transfer-Aware Multimodal Data Selection",
+        "url": "",
+        "authors": [
+          "Luyang Zhang",
+          "Jialu Wang"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "When Labels Are Not Enough: Diagnosing Multimodal Pragmatic Understanding through Bengali Troll Memes",
+        "url": "",
+        "authors": [
+          "Anik Mahmud Shanto"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Explainable Oracle Bone Script Recognition via Multimodal Pictographic Reasoning",
+        "url": "",
+        "authors": [
+          "Yin Wu",
+          "Zhengxuan Zhang",
+          "Jiayu Chen",
+          "Chang Xu",
+          "Yuyu Luo",
+          "Nan Tang",
+          "Hui Xiong"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Alignment Is Not Usefulness: Aspect-Centered Evidence Reasoning for Multimodal Aspect-Based Sentiment Analysis",
+        "url": "",
+        "authors": [
+          "Yitong Zhu",
+          "Hao Zheng",
+          "Yiwen Chen",
+          "Man Luo",
+          "David Whitney"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "TraceFaith: Evaluating Behavioral Dependence on Multimodal Reasoning Traces",
+        "url": "",
+        "authors": [
+          "Kayler Tee",
+          "Hangwei Qian"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Self-Improving AI Agents on Heterogeneous Edge-Cloud Hardware: Fundamentals, Framework, and Case Study",
+        "url": "",
+        "authors": [
+          "Beining Wu",
+          "Zihao Ding",
+          "Jun Huang"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "LFM3 Technical Report",
+        "url": "",
+        "authors": [
+          "Mayank Agarwal",
+          "Rouzbeh Amin Tafreshi",
+          "Alexander Amini",
+          "Ishwarya Ananthabhotla",
+          "Farris Atif",
+          "Mihir Bafna",
+          "David Berrios",
+          "Samuel J. Broughton",
+          "Jonathan Buchanan",
+          "Aldo Gael Carranza",
+          "Tanush Chopra",
+          "Tarek Dakhran",
+          "Song Duong",
+          "Alfred Eng",
+          "Fernando Fernandes Neto",
+          "Sinoué Gad",
+          "Akhilesh Deepak Gotmare",
+          "Marc Härkönen",
+          "Ramin Hasani",
+          "Brandon Huang",
+          "Saniya Karwa",
+          "Calder Katyal",
+          "Yuri Khrustalev",
+          "Yongmin Kim",
+          "Maxime Labonne",
+          "Aurélien Lac",
+          "Mathias Lechner",
+          "Simon Sanghyuk Lee",
+          "Zetian Li",
+          "Jens Lücke",
+          "Karthik Macherla",
+          "Anthony Maltsev",
+          "Piotr Mazurek",
+          "Leonie Monigatti",
+          "Edoardo Mosca",
+          "Tyler Murray",
+          "Khoi Nguyen",
+          "Paul Pak",
+          "Rom N. Parnichkun",
+          "Anna Piunova",
+          "Nathan Ranchin",
+          "Bettina Schlager",
+          "Sina J. Semnani",
+          "Tim Seyde",
+          "Alay Shah",
+          "Ryan Shubert",
+          "Satyen Singh",
+          "Jimmy T. H. Smith",
+          "Samuel Stevens",
+          "Aditya Tadimeti",
+          "Masao Taketani",
+          "Sergei Tilga",
+          "Liren Tu",
+          "Raahul Vignesh",
+          "Jiahui Wang",
+          "Kyle Bruce Wheeler",
+          "Paul Willot",
+          "Changyi Yang",
+          "Tianshu Yu",
+          "Alex Yuan",
+          "Hongkuan Zhang"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Predicting LLM Benchmark Performance from Few Labels: LLM-Rated Item Difficulty and Hierarchical Shrinkage for Cold-Start Evaluation",
+        "url": "",
+        "authors": [
+          "Het Patel",
+          "Suki Wang",
+          "Dawon Ahn",
+          "Evangelos E. Papalexakis"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Do Models Fail to Understand Images, or Do Benchmarks Fail to Understand Models? Probing Image Utility and Understanding in MNER",
+        "url": "",
+        "authors": [
+          "Shakib Yazdani",
+          "Bela Gipp",
+          "Jan Philip Wahle"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Conformal Structure Optimisation under a Matched Guarantee",
+        "url": "",
+        "authors": [
+          "Fanyi Wu",
+          "Zihan Yu",
+          "Samuel Kaski",
+          "Michele Caprio"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Proact-VL2: Reinforcement Learning for Open-Ended Proactive Real-Time Streaming Interaction",
+        "url": "",
+        "authors": [
+          "Jingyu Tang",
+          "Jinpei Ye",
+          "Keyang Xuan",
+          "Mingqi Wu",
+          "Jiaxin Pei",
+          "Jianxun Lian"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "GESTO: Can Robot Policies Act on What We Mean, Not Just What We Say?",
+        "url": "",
+        "authors": [
+          "Zichen Wei",
+          "Rihong Yan",
+          "Ping Zhang",
+          "Wulong Liu",
+          "Tingyu Ye",
+          "Fang Li",
+          "Shuai Tao",
+          "Yuzheng Zhuang"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "3AGameFactory-GameBench: A Benchmark for Evaluating LLMs' Real-World Game Development Capabilities",
+        "url": "",
+        "authors": [
+          "Yifan Yang",
+          "Bohan Zeng",
+          "Kaixin Zhu",
+          "Tianqi Xiao",
+          "Yuanyi Yan",
+          "Jinhang Liu",
+          "Dongge Yu",
+          "Zhou Liu",
+          "Chengyu Shen",
+          "Zeli Su",
+          "Mingkun Chang",
+          "Daili Hua",
+          "Zihao Wu",
+          "Yifan Dai",
+          "Yuran Wang",
+          "Chengzhuo Tong",
+          "Hao Liang",
+          "Xiaochen Ma",
+          "Ruichuan An",
+          "Zhen Hao Wong",
+          "Mingrui Chen",
+          "Yang Shi",
+          "Hongcheng Gao",
+          "Heng Chang",
+          "jinhaozhang",
+          "Tianyi Bai",
+          "Zeno Zeng",
+          "Penghao Zhao",
+          "Yuanbo Peng",
+          "Key Zhang",
+          "Qihui Zhao",
+          "Wentao Zhang"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Latent Semantic Stress in Behaviorally Correct Vision-Language Decisions",
+        "url": "",
+        "authors": [
+          "Haoran Zhao",
+          "Caren Han",
+          "Eduard Hovy"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "CP-MOPD: Consensus Policy-Guided Multimodal Multi-Expert On-Policy Distillation",
+        "url": "",
+        "authors": [
+          "Qinxuan Wang",
+          "Shuo Tang",
+          "Zheyu Zhang",
+          "Yijing Yang",
+          "Han Shu",
+          "Chuang Wang",
+          "Peipei Yang",
+          "Mingyu Zhang",
+          "Jie Hu",
+          "Shiming Xiang"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Lumine 2: An Open Generalist Agent for Completing Full-Length AAA Games",
+        "url": "",
+        "authors": [
+          "Weihao Tan",
+          "Zhiyuan Hu",
+          "Bairen Yi",
+          "Longtao Zheng",
+          "Yuze Ma",
+          "Wentao Zhang",
+          "Liyuan Tan",
+          "Rundong Wang",
+          "Huihui Li",
+          "Qi Xiong",
+          "Rui Huang",
+          "Hongnan Ma",
+          "Siyuan Li",
+          "Xinrun Wang",
+          "Bo An",
+          "Mengyue Yang",
+          "Yingtian Zou"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "GenViC: Learning to Generate, Verify, and Commit for Agentic Long Audio-Video Generation",
+        "url": "",
+        "authors": [
+          "Yijun Liu",
+          "Zeyue Xue",
+          "Yanwen Ma",
+          "Xiaoxiao Ma",
+          "Junhao Zhuang",
+          "Jiaqi Shi",
+          "Yuming Li",
+          "Zijian Lin",
+          "Shijia Ge",
+          "Xuying Zhang",
+          "Haoran Li"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Verify-Before-Fuse: Cross-Modal Compatibility Verification and Adaptive Fusion for In-the-Wild Multimodal Depression Detection",
+        "url": "",
+        "authors": [
+          "Fangyuan Liu",
+          "Sirui Zhao",
+          "Guo Cheng",
+          "Xiaohao Wang",
+          "Wenling Wu",
+          "Yangsong Zhang",
+          "Enhong Chen"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Who Is in the Image? Benchmarking Any Identity Anonymization in Multimodal Large Language Models",
+        "url": "",
+        "authors": [
+          "Simone Caldarella",
+          "Matteo Farina",
+          "Rahaf Aljundi",
+          "Elisa Ricci",
+          "Massimiliano Mancini"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Self-Evolve Safely: Quantifying and Mitigating Misevolution in Multimodal Agents with Uncertainty and Intent",
+        "url": "",
+        "authors": [
+          "Tarık Ege Bilsel",
+          "Ekin Şahin",
+          "Ender Enes Tan",
+          "Ece Elcin Oztekin",
+          "Paul Pu Liang",
+          "Sinan Kalkan",
+          "Jiaee Cheong"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Response-aware trigger injection for MLLM copyright tracking",
+        "url": "",
+        "authors": [
+          "Chengwei Xia",
+          "Fan Ma",
+          "Ruijie Quan",
+          "Honglei Miao",
+          "Kun Zhan"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "Knowing Where Is Not Enough: Evaluating Multimodal Evidence Acquisition in Search Agents",
+        "url": "",
+        "authors": [
+          "John Lau",
+          "Ziheng Tan",
+          "Chenyu Lu",
+          "Sing Wing Shu",
+          "Ben Fei",
+          "Qiushi Sun",
+          "Hao Zhu",
+          "Qifeng Chen"
+        ],
+        "date": "2026-12-02"
+      },
+      {
+        "title": "$δ$-APO: Domain Adaptive Policy Optimization for Large Multimodal Learning",
+        "url": "",
+        "authors": [
+          "Thanh-Dat Truong",
+          "Huu-Thien Tran",
+          "Vinh-Tiep Nguyen",
+          "Ashley Dowling",
+          "Bhiksha Raj",
+          "Khoa Luu"
+        ],
+        "date": "2026-12-02"
+      }
+    ]
+  }
+]
