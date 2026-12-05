@@ -1,0 +1,215 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-05",
+    "paperCount": 3,
+    "markdown": "# Interpretability as a Design Constraint: Editing, Lazy Explanations, and Calibrated LLM Judgments\n\nToday's interpretability research treats transparency not as post-hoc decoration but as a load-bearing design requirement—spanning backdoor defense in time-series foundation models, per-instance rule extraction, and debiased LLM-based ranking. Across the board, authors are confronting the tension between expressive models and the need for explanations that are faithful, cheap, and actionable under adversarial or high-stakes conditions.\n\n## Editing and Defending Foundation Models via Internal Interpretability\n\n[1] TS-Edit addresses the open question of where time-series foundation models (TSFMs) store the factual associations driving forecasts, and whether those associations can be corrected after a backdoor attack. The framework extends model interpretability analysis to localize forecast-relevant associations, then applies targeted model editing as an adversarial defense—repairing maliciously injected associations rather than retraining. This matters because TSFMs are being deployed in power grids, traffic control, and finance, where a successful backdoor injection can cause catastrophic operational hazards; TS-Edit reframes interpretability tooling as a security primitive for the foundation-model era.\n\n## Interpretability at Inference Time: Lazy and Local Explanations\n\n[2] Fast and Interpretable Sequence Classification through Lazy Rule Learning targets a familiar trade-off: sequence classifiers optimize accuracy while interpretability is an afterthought, and existing interpretable methods pay high construction costs and still struggle to explain individual sequences precisely. The authors propose a lazy learning strategy that independently learns a locally optimal rule for each test sequence at prediction time, sidestepping a single global model. This yields precise per-instance explanations and fast classifier construction—an appealing combination for domains where decisions on individual sequences must be justified, not just aggregated.\n\n## Calibrating and Constraining LLM Judgments\n\n[3] HypOC (Hypothetical Output Conditioned prompting) tackles candidate selection from large text pools, where LLMs suffer from three liabilities: opacity, sycophancy toward human approval, and prompt-injection sensitivity. The method conditions the LLM on each possible outcome, runs these hypothetical evaluations independently, and then delegates the final decision to an external, simple classification model. This architecture keeps the LLM as a feature extractor rather than the decision-maker, improving interpretability and robustness while mitigating sycophancy—an important pattern for high-stakes ranking-based classification that impacts humans.\n\n## Key Takeaways\n\n- Interpretability is increasingly operationalized as an intervention tool: TS-Edit shows internal association analysis can be repurposed for security (backdoor repair), not just understanding [1].\n- Lazy, per-instance rule learning reframes explanation fidelity as a local property, avoiding the cost and imprecision of global interpretable surrogates [2].\n- LLM sycophancy and prompt-injection sensitivity are now treated as interpretability failures, motivating architectures where LLMs inform but do not decide [3].\n- A recurring design pattern emerges: separate the expressive component from the accountable one—edited associations, local rules, or external simple classifiers.\n- Foundation models for time series are entering the interpretability spotlight, mirroring earlier work on LLMs and vision models.\n- Deployment context (power grids, human-impacting decisions) is explicitly driving method design choices across all three papers.\n- Efficiency and interpretability are converging rather than trading off: lazy learning and lightweight external classifiers deliver both [2, 3].",
+    "papers": [
+      {
+        "title": "TS-Edit: A Model Editing Framework for Adversarial Defense in Time-Series Foundation Models",
+        "url": "",
+        "authors": [
+          "Vaibhav Achar",
+          "Jathin Shettigar Nagabhushan",
+          "Abhishek Bhardwaj",
+          "Saptarshi Sengupta"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "Fast and Interpretable Sequence Classification through Lazy Rule Learning",
+        "url": "",
+        "authors": [
+          "Pengju Li",
+          "Xinying Liu",
+          "Mudi Jiang",
+          "Lianyu Hu",
+          "Zengyou He"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "HypOC: Hypothetical Output Conditioned Prompting for Ranking-Based Classification",
+        "url": "",
+        "authors": [
+          "Benoît Ronval",
+          "Pierre Dupont",
+          "Siegfried Nijssen"
+        ],
+        "date": "2026-12-05"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-05",
+    "paperCount": 12,
+    "markdown": "# Multimodal Research Digest: Efficiency, Grounding, and Evaluation Across Domains\n\nToday's multimodal research landscape reveals a field increasingly focused on the practical deployment of large multimodal models, addressing efficiency bottlenecks, evidence acquisition strategies, and rigorous evaluation frameworks. The papers span from inference optimization and agentic reasoning to domain-specific applications in healthcare, design, and education, reflecting maturation toward real-world utility.\n\n## Efficient Inference and Model Selection\n\n**Confidence-Driven Incremental Modality Selection for Efficient Inference with Large Multimodal Models** [1] addresses the computational burden of modality-specific encoders in large multimodal models by proposing a cost-aware approach that selectively processes modalities based on task requirements. The core insight is that many LMMs perform well on textual inputs alone when text carries sufficient information, allowing the system to incrementally add modalities only when needed, guided by confidence estimates. This approach reduces inference latency while maintaining performance by avoiding unnecessary visual encoder computations. The work matters for production deployments where computational resources are constrained and latency requirements are strict.\n\n**USC AIHub: Design and Empirical Characterization of Shared Generative AI Infrastructure for Higher Education** [9] presents a university-hosted generative AI service integrating Open WebUI, LiteLLM, Ollama, and vLLM on a four-GPU H100 server, characterized across four workload families including multimodal image understanding. The paper provides empirical characterization of concurrent inference performance and resource utilization patterns on 1,500 MMLU requests across five models. This work is significant for institutions planning shared AI infrastructure, offering concrete guidance on system design and capacity planning for educational deployments.\n\n## Agentic Multimodal Reasoning and Evidence Acquisition\n\n**MMSearchArt: Training Unified Multimodal Deep Research Agents with Scalable Synthetic Task Mixtures** [2] introduces a unified multimodal deep research agent trained on scalable synthetic task mixtures rather than task-specific optimization, addressing the limited adaptability of existing systems to diverse research environments. The approach develops three core capabilities—visual grounding, cross-modal evidence seeking, and evidence organization—through a training framework that generalizes across tasks from targeted visual QA to open-ended research. This contribution is important for moving beyond predefined workflows toward agents that can dynamically adapt their research strategies.\n\n**ESTA-Mem: Compiling Multi-Agent Trajectories into Auditable Memory for High-Resolution Visual Reasoning** [10] tackles the challenge of processing high-resolution images with multimodal large language models by proposing a memory system that compiles multi-agent interaction trajectories into auditable records with clear links between visual findings and reasoning steps. The method addresses the problem of growing shared history in multi-agent systems by binding observations to their sources, inspired by cognitive science findings on human visual memory. This work matters for applications requiring traceable reasoning over complex visual inputs, such as medical imaging or detailed document analysis.\n\n**EVA-Reason: Learning Adaptive Evidence Acquisition for Neuroimaging Reasoning** [11] investigates why strong multimodal models struggle with difficult neuroimaging questions despite having access to predictive signal, demonstrating that end-to-end CNNs achieve 0.962 balanced accuracy while direct generation from Qwen2.5-VL reaches only 0.333. The paper evaluates nine frontier and open-weight models with and without quantitative measurement tools, showing that adaptive evidence acquisition strategies can significantly improve performance on hard questions. This work is crucial for understanding the gap between perceptual capability and reasoning in specialized domains, offering a pathway toward more reliable medical AI systems.\n\n## Domain-Specific Multimodal Applications\n\n**COMICA: A System for Collaborative Multimodal Iteration in Computer-Aided Design** [3] studies collaborative design creation where humans iteratively communicate design edits to an AI agent using freehand drawings and text, addressing the tendency of humans to specify only partial changes while assuming existing geometry will be preserved. Analysis of 2,415 human-human design iterations reveals that 88.2% of communications specify only partial modifications, motivating a system that can infer and maintain design constraints across iteration rounds. This work contributes to human-AI collaborative creativity tools by grounding system design in empirical analysis of natural design communication patterns.\n\n**G2GTS: Role-Aware Multimodal Time-Series Forecasting via Sequential Factual Grounding and Predictive Guidance** [5] challenges the assumption that all textual information is equally informative for time-series forecasting, hypothesizing that text usefulness depends on its semantic role and that different narratives should be modeled differently. The approach uses sequential factual grounding and predictive guidance to distinguish between redundant, complementary, and noisy textual information relative to historical observations. This contribution is significant for multimodal forecasting applications where indiscriminate text fusion can degrade rather than improve predictions.\n\n**Plato: A Conversational Multimodal Chatbot for Real-World Meal Logging and Nutrition Analysis** [8] addresses the fundamental limitation of image-based dietary logging—that many nutritionally important details are not visible in photos, such as added sweeteners or blended ingredients. The system uses an interactive multimodal chatbot that asks follow-up questions to capture hidden nutritional information, combining visual analysis with conversational clarification. This work matters for consumer health applications where accurate dietary tracking requires information beyond what images alone can provide.\n\n**MedLean: A Modest Step Toward Reviving Formal Medical Verification as a Safety World Model in the Era of MLLMs** [12] investigates whether formal medical verification can be revived alongside multimodal language models as an interactive safety world model, focusing on oncology care plans. The two-stage Lean 4 framework encodes clinical guidelines into mathematical logic to audit care plans generated or assisted by MLLMs, addressing the tendency of language models to release contraindicated therapies under missing tests. This work is important for establishing safety guarantees in clinical AI systems where errors have serious consequences.\n\n## Evaluation, Benchmarking, and Data Quality\n\n**GameStation: Benchmarking Multimodal Agents on Long-Horizon Modern Games** [4] addresses the gap in existing game benchmarks that rely on symbolic observations, fixed agent loops, or short episodes by introducing a benchmark for sustained multimodal decision-making in dynamic game environments. The benchmark evaluates frontier agents over extended interactions requiring diverse challenges and measurable outcomes. This contribution is significant for rigorously assessing long-horizon agentic capabilities, which are increasingly important as MLLMs are deployed in complex real-world scenarios.\n\n**A Measure of Cross-Modal Deviation: Quantifying Adherence to Cross-Modal Patterns in the Comparison of Multimodal Datasets** [7] introduces a general measure of inter-dataset cross-modal similarity, addressing the gap in existing approaches that either treat modalities independently or depend on task-specific heuristics. The measure has applications in information fusion, multi-sensor drift monitoring, and synthetic data validation—decisions about whether sources can be pooled or whether data has degraded. This work matters for establishing principled foundations for multimodal data quality assessment as datasets grow in size and heterogeneity.\n\n**MarketingSynth: Grounding and Calibrating Synthetic Audiences for Marketing Research** [6] investigates what kinds of human data and how much are needed for faithful simulation when building synthetic audiences using large language models for marketing research. Using 1,051 human survey records across 39 software marketing creatives and synthetic responses from two multimodal LLMs, the paper identifies distinct roles for human data across persona grounding, response process elicitation, and population calibration. This work is important for establishing methodologies for valid synthetic data generation in social science and business research contexts.\n\n## Key Takeaways\n\n- **Efficiency through selective modality use** is emerging as a practical strategy for LMM deployment, with confidence-driven approaches [1] and infrastructure characterizations [9] providing concrete guidance for resource-constrained environments.\n\n- **The perception-reasoning gap** in specialized domains like neuroimaging remains significant, with evidence acquisition strategies [11] and auditable memory systems [10] offering pathways to bridge perceptual capability and reliable reasoning.\n\n- **Human-AI collaboration patterns** in creative tasks require empirical grounding, as demonstrated by COMICA's [3] finding that humans naturally specify partial design changes, informing more natural interaction paradigms.\n\n- **Text in multimodal contexts is not uniformly valuable**—role-aware modeling [5] and interactive clarification [8] show that distinguishing informative from redundant or noisy text is critical for downstream task performance.\n\n- **Benchmarking is maturing** toward long-horizon, dynamic environments [4] and principled cross-modal similarity measures [7], enabling more rigorous evaluation of agentic and data quality claims.\n\n- **Safety and verification** are being reimagined through formal methods integrated with MLLMs [12] and calibrated synthetic data generation [6], addressing the need for trustworthy AI in high-stakes domains.\n\n- **Synthetic data requires careful grounding** in human data, with MarketingSynth [6] demonstrating that different aspects of simulation fidelity require different types and amounts of human input for valid research applications.",
+    "papers": [
+      {
+        "title": "Confidence-Driven Incremental Modality Selection for Efficient Inference with Large Multimodal Models",
+        "url": "",
+        "authors": [
+          "Md Ibrahim Ibne Alam",
+          "Parikshit Ram",
+          "Koushik Kar",
+          "Horst Samulowitz"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "MMSearchArt: Training Unified Multimodal Deep Research Agents with Scalable Synthetic Task Mixtures",
+        "url": "",
+        "authors": [
+          "Xiaohan Yu",
+          "Liyan Liu",
+          "Xiangnan Chen",
+          "Tao Xu",
+          "Ziao Ma",
+          "Zhuo Tao",
+          "Jinchao Ma",
+          "Huanyao Zhang",
+          "Li Huang",
+          "Haley Li",
+          "Ying Wang",
+          "Chao Feng",
+          "Lang Mei",
+          "Minhao Sun",
+          "Sichen Kang",
+          "Zhenan Fan",
+          "Siyu Mo",
+          "Yunkun Xu",
+          "Chong Chen",
+          "Zhijing Wu",
+          "Wentao Zhang"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "COMICA: A System for Collaborative Multimodal Iteration in Computer-Aided Design",
+        "url": "",
+        "authors": [
+          "Tao Wu",
+          "Yan Li",
+          "William P McCarthy",
+          "Guangyu Zhao",
+          "Runhao Li",
+          "Yewen Pu"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "GameStation: Benchmarking Multimodal Agents on Long-Horizon Modern Games",
+        "url": "",
+        "authors": [
+          "Xiaoran Shang",
+          "Zhenyu Wu",
+          "Zonglin Li",
+          "Tianyao Cai",
+          "Qizhi Pei",
+          "Jinjie Gu",
+          "Feng Zhao",
+          "Lijun Wu"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "G2GTS: Role-Aware Multimodal Time-Series Forecasting via Sequential Factual Grounding and Predictive Guidance",
+        "url": "",
+        "authors": [
+          "Yumi Lee",
+          "Seungyeon Rhee",
+          "Gyuri Byun",
+          "Jang-Hwan Choi"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "MarketingSynth: Grounding and Calibrating Synthetic Audiences for Marketing Research",
+        "url": "",
+        "authors": [
+          "Jinyi Ye",
+          "Sunav Choudhary",
+          "Ishita Dasgupta",
+          "Mustafa Doga Dogan"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "A Measure of Cross-Modal Deviation: Quantifying Adherence to Cross-Modal Patterns in the Comparison of Multimodal Datasets",
+        "url": "",
+        "authors": [
+          "Mads Benjamin Nielsen",
+          "Daniel Skovgaard Rasmussen",
+          "Francesco De Luca",
+          "Connor Simpson",
+          "Muhammad Rajabinasab",
+          "Anton Danholt Lautrup"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "Plato: A Conversational Multimodal Chatbot for Real-World Meal Logging and Nutrition Analysis",
+        "url": "",
+        "authors": [
+          "Shreyoshi Ghosh",
+          "Brayden Abo",
+          "Samantha Kleinberg"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "USC AIHub: Design and Empirical Characterization of Shared Generative AI Infrastructure for Higher Education",
+        "url": "",
+        "authors": [
+          "Nathan Elger",
+          "Jun Zhou",
+          "Ben Torkian",
+          "Adam Frederiksen",
+          "Myk Milligan",
+          "Bob Doran",
+          "David Reddy",
+          "Beth Woods",
+          "Harry Jenkins",
+          "Chris Drake",
+          "Austin Blackwell",
+          "Paul Sagona"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "ESTA-Mem: Compiling Multi-Agent Trajectories into Auditable Memory for High-Resolution Visual Reasoning",
+        "url": "",
+        "authors": [
+          "Ziwei Yan",
+          "Yunkai Dang",
+          "Tianyu Ding",
+          "Qi Fan",
+          "Wenbin Li",
+          "Yang Gao"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "EVA-Reason: Learning Adaptive Evidence Acquisition for Neuroimaging Reasoning",
+        "url": "",
+        "authors": [
+          "Mohammad H. Abbasi",
+          "Gustavo Chau Loo Kung",
+          "Ehsan Adeli"
+        ],
+        "date": "2026-12-05"
+      },
+      {
+        "title": "MedLean: A Modest Step Toward Reviving Formal Medical Verification as a Safety World Model in the Era of MLLMs",
+        "url": "",
+        "authors": [
+          "Zhihao Tang",
+          "Chao Li",
+          "Jun Zhao"
+        ],
+        "date": "2026-12-05"
+      }
+    ]
+  }
+]
