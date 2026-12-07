@@ -1,0 +1,202 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-07",
+    "paperCount": 4,
+    "markdown": "# Interpretability Beyond Attribution: Levels, Clusters, and Hybrid Systems\n\nToday's interpretability research moves beyond post-hoc feature attribution toward structural frameworks—defining what interpretability should accomplish at different cognitive levels, embedding explanation mechanisms directly into optimization loops, and questioning whether full transparency is even the right goal for every decision. The papers span conceptual foundations, domain-specific XAI deployment, LLM-assisted optimization, and hybrid interpretable/black-box architectures, collectively suggesting the field is maturing from \"explain the model\" to \"explain the decision.\"\n\n## Conceptual Frameworks for Interpretability\n\n[1] proposes a four-level compositional framework for interpreting ML models: Recognition (identifying what something is), Behavior (specifying what it does), Decision (selecting a path toward a goal), and Prediction (reasoning counterfactually about how events unfold under alternative decisions). The key conceptual move is distinguishing Level 4 Prediction—counterfactual trajectory reasoning—from next-token prediction or passive probabilistic extrapolation, which the authors argue can operate at any level but do not answer \"what would happen if the agent decided differently, and why?\" Each level is claimed to supply the explanatory vocabulary for the next, making the framework compositional rather than a flat taxonomy. This matters because it gives interpretability researchers a shared scaffold for asking *which kind* of understanding a given explanation method actually delivers—a question most attribution techniques leave unanswered.\n\n[4] challenges the conventional scholarly position that high-stakes decisions (healthcare, criminal justice, education, business) should rely exclusively on inherently interpretable models. The authors argue that frontier tabular foundation models have widened the performance gap enough that full replacement carries real costs, and they propose combining interpretable and black-box components—transparency \"where it matters most\" rather than everywhere. The core contribution is a reframing of the interpretability-performance tradeoff from a binary choice into an allocation problem: which parts of a decision pipeline require inherent transparency, and which can tolerate post-hoc or partial explanation? This is a pragmatic counterpoint to interpretability-maximalism and likely to be cited in policy-facing debates about high-stakes AI deployment.\n\n## Interpretability as a Search and Calibration Mechanism\n\n[3] introduces LIMBO, an LLM-assisted Bayesian optimization framework that addresses a known weakness in LLM-guided BO: LLMs propose candidates, initialize searches, or supply preferences, but their hypotheses are rarely validated against observations, letting hallucinated knowledge corrupt the surrogate model. LIMBO couples efficient search with \"optimization-oriented interpretability,\" using interpretable mechanisms to calibrate LLM-proposed hypotheses against observed data before they influence the optimization trajectory. The framing is notable because interpretability here is not a reporting artifact for humans but an active component of the optimization loop—a validation channel that improves surrogate reliability. This positions explainability as a performance mechanism rather than a compliance cost, a direction likely to resonate with the AutoML and LLM-for-science communities.\n\n## Domain Deployment: Explainable Risk Assessment\n\n[2] presents a clustering-based real-time traffic accident prediction system integrating historical accident records, live traffic conditions, weather, and road infrastructure characteristics. The method first identifies accident-prone zones via geospatial pattern analysis, clusters them by multi-criteria similarity, then trains six separate predictive models per cluster to capture context-specific risk factors—an explicit acknowledgment that accident risk is heterogeneous across space. The explainable-AI component targets improved risk assessment for downstream users rather than raw accuracy alone. This is a solid example of cluster-conditional modeling paired with XAI in a safety-critical deployment context, and it demonstrates how explanation requirements shape architectural choices (per-cluster models are more locally interpretable than one global model).\n\n## Key Takeaways\n\n- Interpretability is being reframed from a post-hoc property of models to a **structural design question**: [1] asks which level of understanding an explanation provides, while [4] asks which decisions require inherent transparency at all.\n- [1]'s four-level framework (Recognition → Behavior → Decision → Prediction) offers a compositional vocabulary that could standardize claims about what XAI methods actually explain—especially the under-served counterfactual Prediction level.\n- [4] directly challenges interpretability-maximalism, arguing that frontier tabular foundation models make full replacement costly and that **selective transparency** is the better allocation of interpretability effort in high-stakes settings.\n- [3] demonstrates interpretability as an **active calibration mechanism** inside LLM-assisted Bayesian optimization, using interpretable structure to filter hallucinated hypotheses and improve surrogate reliability—explanation as performance, not compliance.\n- [2] shows cluster-conditional modeling as a practical route to context-specific, explainable risk prediction, with per-cluster models trading global simplicity for local interpretability in a safety-critical domain.\n- Across all four papers, the unit of explanation is shifting from **the model to the decision**—whether via cognitive levels, transparency allocation, hypothesis calibration, or zone-specific risk factors.\n- A tension worth tracking: [3] and [4] both treat interpretability instrumentally (for optimization reliability and performance preservation), while [1] treats it cognitively—future work may need to reconcile these operational and epistemic senses of \"interpretable.\"",
+    "papers": [
+      {
+        "title": "Interpretability Needs Four Levels: Recognition, Behavior, Decision, and Prediction",
+        "url": "",
+        "authors": [
+          "Guang Yang",
+          "Fengchen Liu"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "Clustering-Based Real-Time Traffic Accident Prediction with Explainable AI for Improved Risk Assessment",
+        "url": "",
+        "authors": [
+          "Mohamed Mouaici",
+          "Fr{é}d{é}ric Royet"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "LIMBO: LLM-Guided Interpretable Mechanism-Calibrated Bayesian Optimization",
+        "url": "",
+        "authors": [
+          "Mingyuan Hou",
+          "Qiaozhu Zhai",
+          "Wenkai Zhang",
+          "Yuhang Zhu",
+          "Hongbin Pei",
+          "Haozhe Li",
+          "Xiaohong Guan"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "Transparent Where It Matters Most: Combining Interpretable and Black-Box AI for High-Stakes Decisions",
+        "url": "",
+        "authors": [
+          "Albert Dorador",
+          "Christophe Pérignon",
+          "Flore Sentenac"
+        ],
+        "date": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-07",
+    "paperCount": 12,
+    "markdown": "# Multimodal Research Digest: From Agentic Urban Reasoning to Unified Diffusion and Clinical Decision Support\n\nToday's multimodal research landscape spans interactive agentic benchmarks, unified generative architectures, and specialized clinical and physiological applications, reflecting a maturation of the field beyond static fusion toward dynamic, deployment-aware systems. A notable thread across papers is the treatment of missing, fragmented, or conflicting modalities—whether through generative imputation, neuro-symbolic conflict quantification, or asynchronous dual-system control.\n\n## Agentic Reasoning and Interactive Multimodal Benchmarks\n\n**UrbanAgentBench** [1] addresses a fundamental gap in urban reasoning evaluation: existing benchmarks pre-assemble all relevant information into static prompts, masking the active information-seeking and multi-step tool use required in real deployment. The authors introduce an interactive benchmark embedding agents in fragmented spatial environments with partial observability, forcing multi-step tool use and interactive clarification across maps, web data, and visual observations. This matters because it shifts evaluation from passive comprehension to genuine agentic competence under realistic urban information fragmentation.\n\n**JoyTwin** [9] tackles the mismatch between VLM deliberation speed and real-time dynamics in 3D games, where game state evolves while agents reason, rendering decisions stale. The proposed asynchronous dual-system agent separates a deliberative Planner (task reasoning, subgoal formulation, direct intervention) from a fast multimodal Executor that continuously observes and acts during deliberation. This architecture offers a concrete template for real-time multimodal control that decouples reasoning latency from reaction latency.\n\n**AIX** [3] targets the computational burden of screenshot-based UI intent extraction, where multimodal LLM inference over screenshot sequences incurs prohibitive cost and latency for continuous on-device deployment. AIX is a lightweight two-stage framework built on a semantic region-enhanced action representation derived from accessibility trees, providing an efficient alternative to visual inference. Its significance lies in demonstrating that structured UI metadata can substitute for expensive visual processing in mobile human-AI interaction.\n\n**Demo: Intent-Driven Conversational RCA** [8] presents an end-to-end root cause analysis framework for Kubernetes combining multimodal analysis with an intent-driven conversational interface. The system integrates real-time log ingestion, graph-correlation-based root cause ranking with anomaly signals, and LLM-assisted reasoning for human-in-the-loop diagnosis through a unified dashboard. It exemplifies how multimodal LLM interfaces can lower operational expertise barriers in complex infrastructure domains.\n\n## Unified and Retrieval-Grounded Generative Architectures\n\n**Unified Continuous Diffusion** [4] confronts a structural tension in unified multimodal models: language is typically generated autoregressively while vision uses continuous diffusion, and these competing objectives can interfere during joint training. The authors study a UMM that generates both text and images via continuous diffusion, denoising continuous text latents in parallel much like images, and examine whether this unified objective eases the competition. This work is important for understanding whether modality-uniform generative objectives improve joint training stability and cross-modal transfer.\n\n**ProtoFlowTS** [10] addresses text-conditioned time series generation, where a direct text-to-signal mapping conflates semantic grounding, multimodal uncertainty, and waveform synthesis without an explicit mechanism for localizing where generation should begin in the empirical distribution. The proposed three-stage route-retrieval-flow framework grounds generation in retrieved empirical prototypes before flow-based synthesis. This decomposition offers a principled way to balance text alignment against distributional fidelity in an underspecified conditional setting.\n\n**Context-Aware Generative Imputation (CEPA)** [12] confronts missing-modality degradation in multimodal models, noting that when a modality is unobserved the target representation is not uniquely identifiable, making naive latent prediction prone to degenerate or collapsed solutions. CEPA frames missing modalities as task-driven latent representation through cross-modal embedding prediction and alignment, using generative imputation to constrain the solution space. This is a meaningful advance for robustness under acquisition costs, privacy constraints, and sensor failures.\n\n## Clinical and Biomedical Multimodal Decision Support\n\n**BRYCE** [2] fills a gap in clinical AI evaluation by comparing LLMs against Bayesian decision models and domain-specific foundation models, which prior studies have largely omitted. BRYCE is a small Bayesian network integrating multimodal clinical modalities through modality-specific foundation models, compared against MedGemma in an agentic setup on two costly oncology decisions: adjuvant pembrolizumab in ccRCC and standard versus short-course chemoradiation in GBM. The work matters for establishing when compact, interpretable Bayesian structures outperform large generalist models on high-stakes decisions.\n\n**Conflict-Aware Neuro-Symbolic Fusion** [5] characterizes disagreement between modality-specific predictions in multimodal cancer prognosis, an understudied phenomenon despite the integration of molecular and histopathological evidence. Twelve predefined cancer-related concepts guide interpretable representations of five molecular modalities plus histopathology embeddings, with subtype and survival predictions combined via Reliability, Confidence and Agreement (RCA) fusion. The framework's contribution is quantifying patient-level disagreement, linking it to biological associations, and applying constrained refinement—advancing interpretability in multimodal oncology.\n\n**MoDE** [7] addresses Hashimoto Thyroiditis diagnosis from irregular longitudinal histories, where high sparsity and irregular visits defeat imputation-based models that ignore fill uncertainty and produce only discrete point predictions. MoDE unifies diagnosis with continuous dynamic reconstruction, predicting current disease status while modeling interpretable disease dynamics from irregular histories. This represents a shift from point-wise classification toward continuous, uncertainty-aware longitudinal modeling in heterogeneous autoimmune disease.\n\n**PhysioBind** [11] unifies multimodal alignment and generation across four modalities—3D keypoint sequences, EMG, IMU, and text—transforming them into a shared representation for cross-modal similarity detection and generation, with explainable AI support. The work demonstrates bidirectional alignment and generation across physiological and linguistic modalities, extending multimodal techniques into biomechanics and human movement analysis.\n\n## Evaluation Methodology and Reliability\n\n**Inter-Rater Reliability for Multimodal Sentiment** [6] conducts an exploratory assessment of sentiment inference across ChatGPT, DeepSeek, Llama, Gemini, and Claude on 195 political posts from X, framed as an inter-rater reliability study. Rather than treating LLM sentiment outputs as ground truth, the study evaluates agreement among models as raters, surfacing reliability concerns for AI-based content analysis in politically sensitive NLP. This methodological framing is valuable for the broader multimodal evaluation community, where LLM-as-annotator pipelines are increasingly common.\n\n## Key Takeaways\n\n- **Interactivity is the new evaluation frontier**: UrbanAgentBench [1] and JoyTwin [9] both argue that static, pre-assembled multimodal evaluation masks deployment-critical capabilities—active information seeking and real-time action under evolving state.\n- **Modality conflict and absence are first-class problems**: CEPA [12] and the conflict-aware neuro-symbolic framework [5] move beyond fusion-by-averaging, explicitly modeling unidentifiability and disagreement rather than assuming complementary modalities.\n- **Unified generative objectives remain an open question**: Unified Continuous Diffusion [4] tests whether collapsing autoregressive and diffusion objectives into a single continuous denoising paradigm reduces cross-modal training competition.\n- **Compact, structured models can rival large generalists in high-stakes domains**: BRYCE [2]'s Bayesian network versus MedGemma comparison provides rare head-to-head evidence on oncology decisions.\n- **Efficiency via structured metadata**: AIX [3] shows accessibility trees can replace screenshot-based VLM inference for on-device intent extraction, a pattern applicable wherever structured side-channel data exists.\n- **Retrieval and decomposition improve underspecified generation**: ProtoFlowTS [10] demonstrates that separating grounding, retrieval, and synthesis stages yields better text alignment and distributional fidelity than monolithic conditional generators.\n- **LLM reliability requires meta-evaluation**: The inter-rater reliability study [6] reminds the community that LLM-generated multimodal annotations need agreement analysis, not assumed validity, especially in politically sensitive content.",
+    "papers": [
+      {
+        "title": "UrbanAgentBench : Evaluating Multimodal Agents for Real-world Urban Task Solving in Fragmented Spatial Environments",
+        "url": "",
+        "authors": [
+          "Tien Anh Nguyen",
+          "Mohammed Eunus Ali",
+          "Muhammad Aamir Cheema",
+          "Tanzima Hashem",
+          "Md Rizwan Parvez"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "Bayesian Models for Clinical Decisions over Multi-Modal Data in Oncology",
+        "url": "",
+        "authors": [
+          "Marija Pizurica",
+          "Max Van Puyvelde",
+          "Ibrahim Gulluk",
+          "Olivier Gevaert"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "AIX: Accessibility Tree-Based User Intent Extraction from Mobile UI Trajectories",
+        "url": "",
+        "authors": [
+          "Xiao Zheng",
+          "Zhanye Zhang",
+          "Jiao Zhang",
+          "Zheyuan Tian",
+          "Meiqi Fang",
+          "Xiaodong Wang",
+          "Jin Xia",
+          "Jinlong Li",
+          "Jiaming Xu"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "Unified Continuous Diffusion for Multimodal Modeling",
+        "url": "",
+        "authors": [
+          "Jiho Park",
+          "Sanghyun Lee",
+          "Junwan Kim",
+          "Seonghu Jeon",
+          "Seungyeon Back",
+          "Jungbin Cho",
+          "Deva Ramanan",
+          "Seungryong Kim"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "Conflict-Aware Neuro-Symbolic Fusion for Interpretable Multi-Omics Cancer Prognosis",
+        "url": "",
+        "authors": [
+          "Ahmad Hussein",
+          "Mukesh Prasad",
+          "Ali Braytee"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "Evaluating AI Large Language Models for Multimodal Sentiment Analysis: A Brief Inter-Rater Reliability Study of Political Expressions in X",
+        "url": "",
+        "authors": [
+          "José-María Gutiérrez-Martínez",
+          "Luis de-Marcos",
+          "Manuel Goyanes"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "MoDE: An Interpretable Multimodal Dynamic Emulator for Hashimoto Thyroiditis Diagnosis",
+        "url": "",
+        "authors": [
+          "YanXiang Chen",
+          "Jinyu Wang"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "Demo: Intent-Driven Conversational Root Cause Analysis in Kubernetes Using LLMs and Dependency Graphs",
+        "url": "",
+        "authors": [
+          "Pedro R. Tomas",
+          "Tomás Dias",
+          "Marco Neto",
+          "Luis Rosa",
+          "Jorge Proença",
+          "Tiago Cruz"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "JoyTwin: Acting While Thinking in Real-Time 3D Games",
+        "url": "",
+        "authors": [
+          "Xunlan Zhou",
+          "Chang Xu",
+          "Kaixin Wang",
+          "Xianliang Yang",
+          "Ling Zhang",
+          "Li Zhao"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "ProtoFlowTS: Retrieval-Grounded Residual Flow for Text-Conditioned Time Series Generation",
+        "url": "",
+        "authors": [
+          "Wei Li",
+          "Jingge Xiao",
+          "Xiaofan Li",
+          "Li Sheng",
+          "Meng Li",
+          "Haipeng Dai",
+          "Guihai Chen"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "PhysioBind: Multimodal Alignment and Generation of 3D Keypoints Sequence, IMU, EMG, and Text with Explainable AI Support",
+        "url": "",
+        "authors": [
+          "Md Shadman Aadeeb",
+          "Riasat Azim",
+          "Swakkhar Shatabda"
+        ],
+        "date": "2026-12-07"
+      },
+      {
+        "title": "Context-Aware Generative Imputation for Robust Multimodal Learning in Missing Modality Scenarios",
+        "url": "",
+        "authors": [
+          "Jungwon Choi",
+          "Juho Lee"
+        ],
+        "date": "2026-12-07"
+      }
+    ]
+  }
+]
