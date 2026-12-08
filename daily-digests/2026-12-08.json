@@ -1,0 +1,1176 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-08",
+    "paperCount": 12,
+    "markdown": "# Interpretability Beyond Visualization: From Hybrid Models to Auditing Frameworks\n\nToday's interpretability research moves decisively beyond \"looking inside\" models toward quantitative, auditable, and actionable understanding—spanning hybrid physics-ML systems, circuit-level knowledge editing, and methodological risk auditing. A notable thread is the productive tension between claims of architectural interpretability (KANs, concept bottlenecks) and empirical demonstrations that such interpretability must be measured, not assumed.\n\n## Hybrid and Science-Guided Models for Interpretable Forecasting\n\n[1] Métivier et al. apply Universal Differential Equations—physics equations augmented with neural networks—to forecast lake thermal stratification in Lake Créteil, showing that hybrid models can enhance forecasting over purely data-driven or purely physics-based approaches. The UDE framework embeds interpretability structurally: the neural component learns only the residual dynamics not captured by the approximate physical equations, keeping the overall model physically consistent and calibratable. This matters because it offers a template for environmental forecasting where long-horizon predictions and physical plausibility are both required, addressing the authors' critique that data-driven models \"may lack interpretability and physical consistency while offering only short-term predictions.\"\n\n[9] SciNA-Bloom tackles cyanobacterial bloom prediction with a science-guided neural architecture that constrains environmental variables to ecological concepts, targeting the elusiveness of intrinsic interpretability in microbial models. The core idea is to make latent proliferation pathways explicit by binding model inputs to domain concepts rather than learning unconstrained representations. The contribution is both predictive (early-warning forecasting) and quantitative (analysis of bloom development and toxicity). It shares with [1] the thesis that interpretability in scientific ML is best achieved by design—embedding domain theory into the architecture—rather than post-hoc explanation.\n\n[10] Zhang and Wan develop a dual-approach framework combining FEM (with node-to-surface contact mechanics and the Mazars damage model, validated experimentally) and physics-informed neural networks to simulate compressive behavior of 3D-printed concrete columns. The parallel FEM/PINN design exploits the interpretability of the physics-based simulation as both a reference and validation signal for the learned model. This matters for additive manufacturing, where anisotropy and weak interlayer bonding make mechanical prediction difficult, and where engineering trust demands physically grounded—not merely accurate—predictions.\n\n## Circuit-Level and Pathway-Level Analysis of Model Internals\n\n[2] Wang and Papadimitriou probe how vision-language models (Emu3-Chat, Janus-Pro, Qwen2.5-VL) make image information verbalizable, using activation patching between real-image and blank-image runs on an object recognition task. Their key finding is an asymmetry: earlier layer activations are *sufficient* for recognition when patched into a blank-image run, while later activations are *necessary*—suggesting redundant visual pathways and a staged sufficiency-to-necessity transition. This provides a mechanistic account of visual information flow in VLMs and a methodological template (patching with controlled null inputs) for multimodal interpretability.\n\n[5] Yao et al. reframe knowledge editing through knowledge circuits, arguing that FFN-as-memory editing succeeds on single-hop facts but fails to generalize to multi-hop reasoning requiring composition with other knowledge. Their circuit-level perspective locates edited facts within the broader computational graph, explaining *why* downstream composition breaks. This shifts knowledge editing from local weight surgery toward structure-aware intervention, with implications for maintaining reasoning fidelity after model updates.\n\n[3] Venkata Krishnan et al. expose a subtle evaluation confound in steering research: interpretability methods often select the very concepts used to evaluate them. Testing NLAs (activation-describing autoencoders that reconstruct edited descriptions to steer output) on Qwen2.5-7B and Gemma-3-12B, they find NLA places concept words in 44.2% and 38.8% of responses respectively—but on Qwen, NLA's lead over DiffMean is 26.8 points on the 14 concepts passing NLA's full selection procedure. The paper's contribution is methodological: demonstrating that measured method superiority depends on concept-selection provenance, and urging evaluation designs that account for this selection effect.\n\n## Measuring Interpretability: Quantitative Indices and Topological Criteria\n\n[4] Amer et al. challenge the assumption that Kolmogorov-Arnold Networks are interpretable by architecture, noting that training optimizes predictive performance, not simulatability—a network with plottable per-edge univariate functions may still resist human simulation. They introduce KI², simulatability-based interpretability indices enabling systematic comparison of equally accurate KANs. This matters because it converts a frequently asserted architectural virtue into a measurable quantity, supporting the use of KANs for scientific law inference with quantified rather than presumed interpretability.\n\n[12] Caro et al. propose the Gap Rule, a topological early-stopping criterion based on stabilization of the Ricci Correlation—the Pearson correlation between metric and Ricci curvature tensors of feature manifolds. Unlike loss-only stopping methods, this criterion detects when the representational geometry itself stabilizes during training. It bridges topological analysis of feature manifolds with a practical training decision, offering a geometrically grounded alternative to validation-loss heuristics.\n\n## Auditing Interpretability Research Itself\n\n[6] Aswal et al. address interpretability's false-positive problem: methods can yield convincing explanations even for untrained networks. They organize known failure modes and controls into an expert-curated taxonomy of claim types, method families, and risks, paired with a library of published findings recommending family- and claim-specific statistical controls. The paper's central question—whether documented best practices have actually been adopted—makes interpretability research itself an object of audit. This is meta-scientific infrastructure for rigor, complementary to [4]'s indices and [3]'s selection-effect critique.\n\n## Interpretability in Applied and Constrained Settings\n\n[7] Jain et al. present DERM-Clu, an inherently explainable framework for melanoma classification that pairs a diffusion-based autoencoder (learning rich latent embeddings of dermoscopic images) with clustering to produce concept vectors corresponding to clinical features or phenotypes. Interpretability is architectural: predictions trace through clinically meaningful concepts rather than post-hoc saliency. This matters for clinical decision support, where explanation validity is a safety requirement, and demonstrates generative modeling as an interpretability substrate.\n\n[11] Ngorima et al. compress deep vehicular channel estimators via a joint pipeline combining interpretability-guided structured pruning with an adapted near-optimal vector quantizer (TurboQuant), demonstrated on the DPA-RDCNN IEEE estimator. Unlike prior work treating pruning and quantization in isolation, the joint design provides theoretical distortion guarantees via near-optimal quantization, addressing the lack of guarantees in post-training quantization. Interpretability here earns its keep as a compression guide—a pragmatic deployment application for resource-constrained on-board units.\n\n[8] Oh et al. propose a practical two-stage bank transaction classifier: lightweight company-specific decision-tree rules combined with a shared model, addressing many categories, cross-company vocabulary shifts, and data-scarce companies. The decision-tree stage provides transparent, auditable rules, while the shared component handles distribution shift and cold-start. Though less focused on deep interpretability, it exemplifies the value of hybrid transparency in financial services, where fraud prevention and risk applications demand explainable decisions.\n\n## Key Takeaways\n\n- **Interpretability must be measured, not assumed**: KI² [4] quantifies KAN simulatability, and [6] documents a false-positive problem in interpretability methods themselves—architectural or visual transparency is not evidence of understanding.\n- **Design-time interpretability is winning in scientific ML**: UDEs [1], science-guided architectures [9], and parallel FEM/PINN frameworks [10] embed domain physics to achieve consistency and trust, not just accuracy.\n- **Evaluation provenance matters**: NLA steering results [3] shift substantially depending on which concepts are selected, exposing a confound where methods are evaluated on their own chosen concepts.\n- **Circuit-level analysis explains editing failures**: [5] shows FFN-local knowledge edits break multi-hop composition, motivating structure-aware interventions over local weight surgery.\n- **Sufficiency and necessity dissociate across depth in VLMs**: [2] finds early visual layers sufficient and later layers necessary, revealing redundant pathways and a staged information flow.\n- **Topology offers new training signals**: the Gap Rule [12] uses Ricci Correlation stabilization on feature manifolds as a geometrically grounded early-stopping criterion beyond loss curves.\n- **Interpretability enables deployment**: interpretability-guided pruning with guaranteed quantization [11] and decision-tree hybrid rules [8] show explainability as a practical lever for compression and auditable finance, while diffusion-clustering [7] delivers clinically meaningful concepts for melanoma diagnosis.",
+    "papers": [
+      {
+        "title": "Universal Differential Equations for aquatic sciences: application to forecasting lake thermal stratification",
+        "url": "",
+        "authors": [
+          "David Métivier",
+          "Ali Elhishi",
+          "Mathieu Le Séac'h",
+          "Céline Casenave",
+          "Brigitte Vinçon-Leite"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Sufficient Before Necessary: Redundant Visual Pathways in Vision-Language Models",
+        "url": "",
+        "authors": [
+          "Yuanao Wang",
+          "Isabel Papadimitriou"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Attributing Steering Outcomes: How Concept Selection Changes Method Comparisons",
+        "url": "",
+        "authors": [
+          "Gomathy Venkata Krishnan",
+          "Daniel Tabach",
+          "Aaron Ren"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "KI$^2$: Simulatability-Based Interpretability Indices for Kolmogorov-Arnold Networks",
+        "url": "",
+        "authors": [
+          "Walaa Amer",
+          "Chaoran Yuan",
+          "Jinfeng Shi",
+          "Fadi Kurdahi"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Knowledge Circuits for Knowledge Manipulation in Large Language Models",
+        "url": "",
+        "authors": [
+          "Yunzhi Yao",
+          "Ningyu Zhang",
+          "Buqiang Xu",
+          "Hao Deng",
+          "Xu Wang",
+          "Shumin Deng",
+          "Mengru Wang",
+          "Xiang Wang",
+          "Huajun Chen"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Is AI Interpretability Out of Control? Mapping and Auditing Methodological Risks",
+        "url": "",
+        "authors": [
+          "Darpan Aswal",
+          "Maxime Méloux",
+          "Flora Helmers",
+          "Yongxin Zhou",
+          "Xinhao Zhang",
+          "Giada Dirupo",
+          "François Portet",
+          "Chuyuan Li",
+          "Maxime Peyrard"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "DERM-Clu: A Diffusion-based Explainable Representation Model using Clustering for Skin Lesion Classification",
+        "url": "",
+        "authors": [
+          "Suparshva Jain",
+          "Amit Sangroya",
+          "Lovekesh Vig"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Two-Stage Classification of Bank Transaction with Decision Trees and MLP-Mixer",
+        "url": "",
+        "authors": [
+          "Risako Oh",
+          "Hanhua Zhu",
+          "Hiroyuki Tanaka",
+          "Jack Nikodem"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "SciNA-Bloom: Science-guided AI model for cyanobacterial bloom prediction and quantitative analysis for bloom development and toxicity",
+        "url": "",
+        "authors": [
+          "Syed Usama Imtiaz",
+          "Mitra Nasr Azadani",
+          "Nasrin Alamdari"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Graph-Based Deep Learning for Compressive Behavior of 3D-Printed Concrete Columns across Layers",
+        "url": "",
+        "authors": [
+          "Haoyou Zhang",
+          "Baolin Wan"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Joint Interpretability-Guided Pruning and Near-Optimal Weight Quantisation for Deep Vehicular Channel Estimators",
+        "url": "",
+        "authors": [
+          "Simbarashe A. Ngorima",
+          "Albert S. J. Helberg",
+          "Marelie H. Davel"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Towards a new topological stopping criterion for Neural Networks using Ricci Flow: The Gap Rule",
+        "url": "",
+        "authors": [
+          "Alexandre Caro",
+          "Spiros Georgakopoulos",
+          "Sotiris Tasoulis",
+          "Vassilis Plagianakos"
+        ],
+        "date": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2026-12-08",
+    "paperCount": 4,
+    "markdown": "# Explainability Research Digest — December 8, 2026\n\nToday's explainability research pushes beyond post-hoc heatmaps toward methods that are *structural* — pruning criteria, trajectory-level summaries, and hybrid neuro-symbolic pipelines that embed interpretability into model design. Across healthcare, materials science, and reinforcement learning, the common thread is making explanations faithful, compact, and actionable for domain experts.\n\n## Neuro-Symbolic and Clinical Explainability\n\n**A Neuro-Symbolic Temporal Reasoning Framework for Multivariate Healthcare Time-Series Data** [1] tackles the twin shortcomings of healthcare anomaly detection: models flag deviations without patient-specific context and without explaining *why* an anomaly occurred or how it unfolded in time. The framework pairs a BiLSTM autoencoder for detection with patient-adaptive thresholds, Integrated Gradients for feature attribution, and a symbolic layer that applies physiological and temporal reasoning rules on top of the neural outputs. This layered design converts opaque anomaly scores into clinically legible explanations grounded in physiological plausibility and temporal ordering. It matters because it demonstrates a practical template for fusing gradient-based attribution with domain rules — a direction that addresses the well-known fragility of purely attribution-based clinical explanations.\n\n**Center-Based Predictive Information for Pruning and Explainability of Mamba-Based EEG Classifiers** [2] addresses the need for depression-detection models that are simultaneously accurate, compact, and interpretable — a triad rarely satisfied by Mamba-based EEG classifiers. The authors introduce CBPI, a bounded, directional, training-free measure of how well a layer's representations separate diagnostic classes around their centers, and use it both to prune layers and to generate explanations. The dual use of a single criterion for compression *and* interpretability is the key contribution: pruning decisions become self-justifying. This is notable for clinical deployment, where model size and auditability are both hard constraints, and for the under-explored question of explainability in state-space (Mamba) architectures.\n\n## Interpretability in Scientific and Engineering ML\n\n**Graph-Based Deep Learning for Compressive Behavior of 3D-Printed Concrete Columns across Layers** [3] develops a dual FEM/PINN framework to predict the compressive response of extrusion-printed concrete, where anisotropy and weak interlayer bonding make mechanical behavior hard to model. An open-source FEM formulation with node-to-surface contact mechanics and the Mazars damage model is validated experimentally and then used to generate data for physics-informed neural networks; graph-based learning captures interlayer relationships across printed layers. The work matters as a case study in *physics-grounded* explainability: the PINN's fidelity is auditable against a mechanistic baseline, offering a stronger validation paradigm than post-hoc attribution alone. It also extends explainability concerns into civil engineering, where trust in surrogate models is gated by agreement with established simulation physics.\n\n## Explaining Sequential and Multi-Objective Decisions\n\n**TRACE: Explaining Multi-Objective Reinforcement Learning Policies through Trajectory Clustering** [4] confronts the interpretability gap in multi-objective RL, where Pareto-front policies yield different trade-offs but existing explanations focus on isolated state-action pairs or black-box proxies. TRACE clusters full trajectories to surface the *behavioral strategies* that produce distinct trade-offs, explaining policies at the level of decision sequences rather than individual actions. This shift in unit of explanation — from transition to trajectory — is conceptually important for high-stakes domains where stakeholders must understand not just outcomes but the path to them. It also provides a way to compare policies along the Pareto front in behavioral terms, which standard return-vector reporting cannot do.\n\n## Key Takeaways\n\n- **Structural over post-hoc**: CBPI [2] and TRACE [4] both build explanation into the model or analysis pipeline (pruning criterion, trajectory clustering) rather than bolting on a separate explainer — a shift toward intrinsically auditable designs.\n- **Hybrid explanations are maturing**: [1] shows neuro-symbolic stacks (neural detection + IG attribution + physiological/temporal rules) can deliver patient-specific, temporally grounded explanations where pure attribution falls short.\n- **One criterion, two payoffs**: CBPI's use for both layer pruning and interpretability [2] suggests compression and explainability need not trade off — a promising pattern for resource-constrained clinical deployment.\n- **Physics as ground truth for explanations**: [3] demonstrates that mechanistic simulators (FEM) can serve as an audit baseline for learned surrogates, a validation model worth importing into other scientific ML domains.\n- **Explanation granularity matters**: TRACE [4] argues that state-action-level explanations miss the strategies that define multi-objective policies; trajectory-level summaries better serve decision-makers comparing Pareto trade-offs.\n- **Explainability is expanding beyond NLP/vision**: three of four papers apply it to EEG diagnostics, healthcare time-series, and structural engineering — evidence that the field's methodological center of gravity is moving toward high-stakes scientific and clinical settings.",
+    "papers": [
+      {
+        "title": "A Neuro-Symbolic Temporal Reasoning Framework for Multivariate Healthcare Time-Series Data",
+        "url": "",
+        "authors": [
+          "Hugues Leger",
+          "Giovani R. Abuaitah"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Center-Based Predictive Information for Pruning and Explainability of Mamba-Based EEG Classifiers: A Case Study on Depression Detection",
+        "url": "",
+        "authors": [
+          "Zeinab Shahsafdari",
+          "Mohsen SadatShahabi",
+          "Ahmad Kalhor",
+          "Ahmad Shalbaf"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Graph-Based Deep Learning for Compressive Behavior of 3D-Printed Concrete Columns across Layers",
+        "url": "",
+        "authors": [
+          "Haoyou Zhang",
+          "Baolin Wan"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "TRACE: Explaining Multi-Objective Reinforcement Learning Policies through Trajectory Clustering",
+        "url": "",
+        "authors": [
+          "Aimilia Palaska",
+          "Eli Verwimp",
+          "Pieter J. K. Libin"
+        ],
+        "date": "2026-12-08"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-08",
+    "paperCount": 46,
+    "markdown": "# Multimodal Research Digest: December 8, 2026\n\nToday's research landscape reveals a field maturing beyond simple modality fusion, tackling fundamental questions about evidence quality, temporal reasoning, and the reliability of multimodal systems in high-stakes domains. From geoscience foundation models to clinical decision support, researchers are developing sophisticated approaches to verify what models actually learn and how they behave under distribution shift.\n\n## Foundation Models and Scaling in Multimodal Systems\n\nMiniMax-M4 represents a significant scaling achievement in natively multimodal architectures, introducing a 2.74T parameter Mixture-of-Experts model with 66B active parameters per token and a 1M-token context window [38]. The work emphasizes hardware-aware model-system co-design to maximize compute efficiency across diverse accelerators, introducing MiniMax Sparse Attention to mitigate HBM capacity constraints. This represents one of the largest open-weight multimodal models to date, with implications for how the field approaches training efficiency at scale.\n\nTransparent Earth tackles the challenge of building a global foundation model for subsurface geoscience that performs over 200 tasks while competing with specialized regional models [4]. The approach draws inspiration from geological record descriptions, creating a unified model that can handle diverse subsurface prediction tasks without task-specific fine-tuning. This work demonstrates that foundation models can succeed in scientific domains traditionally dominated by specialized approaches.\n\nOmniDeBERTa proposes a compact alternative to multi-tower multimodal architectures, using a single DeBERTa trunk with feed-forward experts per modality for text, images, and speech [21]. The model is trained from scratch using EmbeddingGemma-2 as a multi-tower teacher supervising two depths of the student. This represents a significant efficiency gain, as the single encoder handles embedding, decision-making, and generation tasks across three modalities with far fewer parameters than traditional tower-based approaches.\n\nCausilo 1.5 introduces an open-weight tabular foundation model achieving state-of-the-art results across ten benchmarks spanning general tabular, multimodal, and scientific prediction [12]. The model achieves 2,037 Elo on TabArena and 1,455 on BeyondArena, with shared cell processing and repeated exchanges with row summaries preserving column-order invariance. Pretrained entirely on synthetic tables, the same 275M classifier and 277M regressor transfer without fine-tuning across 18 of 21 text and image encoder settings.\n\n## Multimodal Agents and Embodied Intelligence\n\nGameRecon introduces a benchmark comprising 32 browser-based games where multimodal agents must reconstruct offline-runnable replicas without source-code access [10]. The function-aware evaluation framework assesses reconstruction fidelity based on game-specific dynamics, testing whether agents can recover both visual appearance and action-driven evolution. This work addresses the challenge of evaluating whether agents truly understand interactive environments versus merely mimicking surface patterns.\n\nVLX-Decide presents a System 1 decision model that maps instructions and multimodal context to probability distributions over supplied candidates in a single forward pass [24]. The Mixture of Readouts architecture combines answer-code prediction with learned gating for matching queries to candidate representations. Trained at 2B and 27B scales using recursive self-improvement, this work targets the latency-critical decision-making required for digital and physical agents.\n\nRoboDeliberator benchmarks agentic cognitive capabilities in interactive embodied tasks, introducing 240 tasks for a humanoid robot in BEHAVIOR-based simulation [32]. The benchmark evaluates four capabilities—active information acquisition, memory, physical reasoning, and verification/recovery—with a three-level hierarchy that tests both individual skills and their coordination. This addresses a critical gap in understanding whether agent failures stem from basic interaction, weak capabilities, or poor step coordination.\n\nEffiMem addresses memory management for multimodal agents in long-horizon tasks, introducing compression-conditioned visual adaptation, loss-guided memory allocation, and cache-aware execution [7]. The framework supports multiple historical representation levels while jointly optimizing memory fidelity and rewrite costs. This work is essential for deploying multimodal agents that must retain decision-relevant visual evidence without incurring prohibitive context and KV-cache costs.\n\nELLSA-Bench introduces closed-loop benchmarking for omnimodal human-scene-robot interaction, explicitly modeling human behaviors through speech, body motion, gestures, and lip movements [35]. The benchmark addresses the gap in evaluating real-time multimodal interaction where robots must perceive, communicate, and act while coordinating with humans. This represents a more realistic evaluation paradigm than isolated capability assessments.\n\n## Scientific Discovery and Domain-Specific Multimodal Applications\n\nAI Scientists' Last Exam (AISLE) introduces an open, distributed network of automated laboratories that executes agent-proposed experiments on real instruments with live measurements guiding subsequent decisions [18]. Evaluated across nine agent systems, this work addresses the fundamental gap between dry-lab benchmarks with cheap, deterministic feedback and physical discovery involving irreversible closed loops with finite budgets. The benchmark represents a critical step toward evaluating AI scientists on the constraints that define real experimental science.\n\nInSitu-Bench provides a dedicated benchmark for in-situ scientific process reasoning, containing over 300 real-world experimental videos and 1,451 expert-verified QA pairs across physics, chemistry, biology, and materials science [11]. The benchmark fills a gap in evaluating dynamic understanding of real-world scientific processes, moving beyond general video understanding or static scientific reasoning. This work establishes a foundation for assessing whether multimodal models can reason about how physical, chemical, biological, and material processes evolve over time.\n\nBioMedEureka presents a self-improving agentic framework that leverages real-world clinical outcomes as verifiable rewards in reinforcement learning [31]. The approach enables LLMs to explore large hypothesis spaces and discover clinically meaningful patient subgroups and candidate mechanisms, validated through an oncology case study at Providence. This demonstrates how multimodal clinical data can be transformed from passive observations into an active discovery engine.\n\nChatting with the Earth extends OpenTSLM to demonstrate end-to-end seismic data processing and source parameter estimation [8]. By treating patched, three-component continuous physical waveforms as multimodal tokens aligned with a LLaMa 3.2 1B backbone, the work addresses the critical modality bottleneck in processing continuous temporal waveforms. This represents an important advance in enabling language models to natively reason over geophysical time-series data.\n\nReusable self-supervised multimodal foundation models for clinical prediction investigate whether self-supervised representations of patient history provide reusable predictive information across hospital decision points [39]. Using 546,028 hospital admissions from MIMIC-IV and MIMIC-CXR, the work pretrains Transformer encoders without outcome labels using masked-token objectives. This addresses the challenge of building clinical prediction models that leverage longitudinal patient records rather than just current encounter information.\n\n## Evaluation, Benchmarking, and Understanding Multimodal Systems\n\nActing Without Knowing investigates whether multimodal models truly understand the consequences of their actions, proposing a joint evaluation protocol for planning, prediction, and transfer to novel actions [23]. Using virtual environments, the work reveals that current LMMs often succeed on behavioral tasks without developing consistent physical understanding. This challenges the field to move beyond task success metrics toward evaluating genuine world model acquisition.\n\nInSitu-Bench and GameRecon represent complementary efforts to evaluate multimodal understanding in dynamic settings, with the former focusing on scientific process reasoning and the latter on interactive world reconstruction [11][10]. Both benchmarks emphasize the gap between surface-level pattern matching and genuine understanding of causal dynamics. These works collectively push the field toward more rigorous evaluation paradigms.\n\nInformation density of multimodal evidence across transportation tasks formalizes model-relative effective information density as the ratio of discriminative gain to evidence code length [9]. Across 13 tasks, five modalities, and three models, density differences arose primarily from representation cost rather than information gain. The work reveals that more sensory evidence does not necessarily improve decisions, marking an upper envelope of attainable performance rather than predicting individual outputs.\n\nWhat Remains After Retraction? examines whether explicit withdrawal of invalidated evidence returns vision-language models to their baseline behavior [36]. Using chest radiography with 388 VinDr-CXR images under seven conversation conditions, the study evaluates four models including GPT-5.5. This work addresses the critical clinical requirement that models properly update beliefs when evidence is withdrawn, a capability essential for safe deployment in healthcare.\n\nText2EMG proposes a flow-matching framework for generating multichannel sEMG signals conditioned on text descriptions [17]. The work addresses the scarcity of paired waveform-action description data by generating synthetic training examples for multimodal models. This represents an innovative approach to data augmentation for emerging modalities in human-computer interaction.\n\n## Robustness, Alignment, and Adaptive Multimodal Systems\n\nSocio-Technical Alignment of Language Models and Society takes the target of alignment as its object of study, developing methods to analyze socio-technical alignment across communities, cultures, and languages [5]. The thesis argues that alignment research has focused on training procedures while leaving the target loosely specified, and that expectations are fundamentally not shared across contexts. This work provides a framework for understanding how multimodal systems should behave appropriately across diverse user populations.\n\nWhen Does Task Alignment Survive Distribution Shift? isolates factors affecting auxiliary task utility in an eight-dimensional linear Gaussian benchmark with four content and four nuisance factors [22]. The work reveals that clean content-aligned supervision at rank four yields benefits while nuisance-aligned supervision does not. This provides controlled evidence for when auxiliary tasks support feature synthesis versus when they fail under distribution shift.\n\nMultimodal Semantic Fusion Architecture for Bangla Handwritten Character Recognition combines VGG16 visual features with multilingual BERT semantic representations through a Multimodal Semantic Fusion Network [30]. Evaluated on a 60-class dataset of 24,420 handwritten images from Bangladeshi primary schools, the work addresses the challenge of similar letter forms and incomplete strokes. This demonstrates the value of semantic fusion for low-resource script recognition.\n\nMathClarify reframes multimodal mathematical reasoning under a proactive clarification paradigm, addressing scenarios where visual inputs exhibit Missing Critical Information [33]. Rather than forcing models to guess, retrieve, or refuse under a static paradigm, the work enables models to proactively request clarification. This represents a more realistic approach to deploying MLLMs in real-world scenarios where visual inputs are often imperfect.\n\nContrastive Influence Score for multimodal midtraining addresses challenges in influence-based sample selection where reference gradients are biased by side information and score levels differ across task categories [44]. The proposed contrastive scoring and bucketed filtering improve data composition for multimodal midtraining. This work is essential for efficiently extending pretrained checkpoints with additional multimodal data.\n\n## Key Takeaways\n\n- **Foundation models are becoming domain-specific and scientifically grounded**: Transparent Earth, Causilo 1.5, and clinical foundation models demonstrate that large-scale pretraining can succeed in specialized scientific domains, moving beyond general-purpose models toward domain-aware architectures that compete with task-specific approaches [4][12][39].\n\n- **Evaluation is shifting from task success to genuine understanding**: Multiple benchmarks (Acting Without Knowing, GameRecon, InSitu-Bench) reveal that multimodal models often succeed on behavioral metrics without acquiring consistent world models, pushing the field toward more rigorous evaluation of causal and physical understanding [23][10][11].\n\n- **Multimodal agents require sophisticated memory and decision architectures**: EffiMem, VLX-Decide, and RoboDeliberator address the practical requirements for deploying agents in long-horizon tasks, including efficient memory management, single-pass decision-making, and coordinated cognitive capabilities [7][24][32].\n\n- **Evidence quality matters more than evidence quantity**: The information density work demonstrates that more sensory evidence does not necessarily improve decisions, with representation cost rather than information gain driving density differences [9]. This has implications for how multimodal systems should select and compress inputs.\n\n- **Scientific discovery is the next frontier for multimodal AI**: AISLE and BioMedEureka represent complementary approaches to AI-driven discovery, with AISLE providing the physical laboratory infrastructure and BioMedEureka demonstrating clinical outcome-guided hypothesis exploration [18][31].\n\n- **Alignment must account for socio-technical context**: The socio-technical alignment thesis argues that expectations are not shared across communities and cultures, requiring methods that analyze alignment targets rather than assuming universal preferences [5]. This is particularly critical for multimodal systems deployed across diverse populations.\n\n- **Efficiency innovations enable practical multimodal deployment**: OmniDeBERTa's single-trunk architecture and MiniMax-M4's hardware-aware design demonstrate that multimodal capabilities can be achieved with significantly fewer parameters and better compute utilization [21][38], making sophisticated multimodal systems more accessible for real-world applications.",
+    "papers": [
+      {
+        "title": "What Do Language Models and Web Agents Reconstruct About Health and Living Conditions? Temporal Provenance and Multimodal Mapping in Africa",
+        "url": "",
+        "authors": [
+          "Satiyabooshan Murugaboopathy",
+          "Connor T. Jerzak",
+          "Adel Daoud"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Multi-modal LLMs for Nuanced Analysis of Human Behavior in Virtual Environments",
+        "url": "",
+        "authors": [
+          "Betul Dincer",
+          "Stacy Marsella"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Many Decisions, One Interface: Evaluating and Adapting Multimodal Decision Models for Industrial Classification",
+        "url": "",
+        "authors": [
+          "Zhengxiang Wang",
+          "Shitai Chen",
+          "Mingrui Lyu",
+          "Yi Chen",
+          "Chengkai Liu",
+          "Zichao Li",
+          "Bin Wang",
+          "Chengyi Nie",
+          "Chen Wang",
+          "Phani Harish Wajjala",
+          "Xiaokai Wei",
+          "Mohammad H. Taghavi",
+          "Foad Dabiri"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Transparent Earth: A Foundation Model that Speaks Darwin's Subsurface Dialects",
+        "url": "",
+        "authors": [
+          "Christopher W. Johnson",
+          "Sandro Malusà",
+          "Pablo Lara",
+          "Bharat Srikishan",
+          "David Coblentz",
+          "Earl Lawrence",
+          "Nathan A. DeBardeleben",
+          "Hari Viswanathan",
+          "Daniel O'Malley"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Socio-Technical Alignment of Language Models and Society",
+        "url": "",
+        "authors": [
+          "Arnav Arora"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "HeteroDDI: Heterogeneous Graph Learning for Iatrogenic Drug-Drug Interaction Severity Prediction",
+        "url": "",
+        "authors": [
+          "Kawther Makhlouf",
+          "Souad Madouri",
+          "Djamila Hamdadou",
+          "Karim Bouamrane"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "EffiMem: Efficient Multimodal Agent Memory through Joint Fidelity and Cache Optimization",
+        "url": "",
+        "authors": [
+          "Hongjun Liu",
+          "Shuyu Chen",
+          "Kaiser Sun",
+          "Ruohao Li",
+          "Chen Zhao"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Chatting with the Earth: Seismic Data Processing via Multimodal Time-Series Language Models",
+        "url": "",
+        "authors": [
+          "Salvador E. Blanco",
+          "Jingxiao Liu",
+          "S. Mostafa Mousavi"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Information density of multimodal evidence across transportation tasks",
+        "url": "",
+        "authors": [
+          "Zhen Zhou",
+          "Shaoweihua Liu",
+          "Yunyang Shi",
+          "Liuzheng Li",
+          "Xuhao Da",
+          "Haowei Wang",
+          "Jianfei Cai",
+          "Zhiyuan Liu"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "GameRecon: Benchmarking and Advancing Interactive World Reconstruction through Recursive Self-Improvement",
+        "url": "",
+        "authors": [
+          "Hongmin Zhan",
+          "Fanrui Zhang",
+          "Guoxin Wang",
+          "Yunwei Jiang",
+          "Sizhuo Zhou",
+          "Tianqi You",
+          "Jiawei Liu",
+          "Zheng-Jun Zha",
+          "Kaipeng Zhang"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "InSitu-Bench: Benchmarking MLLMs for In-Situ Scientific Process Understanding",
+        "url": "",
+        "authors": [
+          "Zipeng Xiao",
+          "Shuquan Ye",
+          "Jiaying Lin",
+          "Hanling Zhang",
+          "Guanqi Liu",
+          "Shaohui Lin",
+          "Ben Fei",
+          "Wanli Ouyang"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Causilo 1.5 Technical Report",
+        "url": "",
+        "authors": [
+          "Minho Jeong",
+          "Jinmo Lee",
+          "Yoonseop Choi",
+          "Gadisa Firisa",
+          "Jaeyoung Jang",
+          "Sangjoon Lee",
+          "Jongrak Park",
+          "Minyong Cho",
+          "Dooho Lee",
+          "Jaemin Yoo"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "LinkEdit: Linking Edited Facts with Internal Beliefs for Knowledge Editing",
+        "url": "",
+        "authors": [
+          "Wei Wu",
+          "Yuwei Wu",
+          "Xiaomeng Fan",
+          "Mingyang Gao",
+          "Chunbai Wu",
+          "Zhi Gao",
+          "Che Sun"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "RECAST: Context-Aware Forecast Revision via Large Language Models",
+        "url": "",
+        "authors": [
+          "Xiyuan Zhang",
+          "Boran Han",
+          "Zhen Han",
+          "Abdul Fatir Ansari",
+          "Andreas Auer",
+          "Rui Wang",
+          "Mononito Goswami",
+          "Alexander Zhang",
+          "Hao Wang",
+          "Michael Bohlke-Schneider",
+          "Bernie Wang"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "SMCF: Brain-Inspired Spiking Multi-Compartment Fusion for Multimodal Sentiment Analysis",
+        "url": "",
+        "authors": [
+          "JinHe Lai",
+          "Huamin Wang",
+          "Hangchi Shen",
+          "Yong Wang"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "LifeTrail: Benchmarking Multimodal Memory, Personalization, and Proactive Assistance over Long-Horizon Real-World Life Traces",
+        "url": "",
+        "authors": [
+          "Zixuan Wang",
+          "Dayu Yue",
+          "Yilin Gui",
+          "Yufeng Zhou",
+          "Bocong Liu",
+          "Miao Liu"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Text2EMG: Text-Conditioned Multichannel sEMG Generation via Flow Matching",
+        "url": "",
+        "authors": [
+          "Chiyue Wang",
+          "Xiuheng Wang",
+          "Yang Gao",
+          "Zhanpeng Jin"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "AI Scientists' Last Exam: Nature as the Last Verifier Towards Closed-Loop Discovery",
+        "url": "",
+        "authors": [
+          "Gan Zhang",
+          "Xu Huang",
+          "Hubert He",
+          "JiaEn Yee",
+          "Taoyuze Lv",
+          "Sen Yang",
+          "Han Hao",
+          "Suman Raj",
+          "Bin Cao",
+          "Zijian Zhang",
+          "Bram Hoex",
+          "David Ming Segura",
+          "Gabriel Gibberd",
+          "Huichi Zhou",
+          "Matthew Hart",
+          "Qibin Sun",
+          "Shixiang Tang",
+          "Wenjie Zhang",
+          "Yan Song",
+          "Yang Cao",
+          "Yingheng Wang",
+          "Yuchen Zeng",
+          "Qianxiao Li",
+          "Tianyu Shi",
+          "Kedar Hippalgaonkar",
+          "Tomasz Bednarz",
+          "Anton van den Hengel",
+          "Jun Wang",
+          "Carla P. Gomes",
+          "Tonio Buonassisi",
+          "Gerhard Ceder",
+          "Philip Torr",
+          "Jessica Yajie Jiang",
+          "Varinia Bernales",
+          "Dong Gong",
+          "Zekun Ren",
+          "Alán Aspuru-Guzik",
+          "Ian Foster",
+          "Philippe Schwaller",
+          "Tong Xie"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "MemMESC: An Emotional Schema Memory Framework for Multimodal Emotional Support Conversation",
+        "url": "",
+        "authors": [
+          "Bojun Jin",
+          "Geng Tu",
+          "Taiyu Niu",
+          "Yang Sun",
+          "Qianlong Wang",
+          "Ruifeng Xu"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Unlocking Native Fine-Grained Controllability for Token-Efficient Reasoning in LLMs and MLLMs",
+        "url": "",
+        "authors": [
+          "Weiyang Huang",
+          "Xuefeng Bai",
+          "Kehai Chen",
+          "Yibin Chen",
+          "Min Zhang"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "OmniDeBERTa: Replacing Modality Towers with One Efficient Encoder that Embeds, Decides and Writes across Text, Images and Speech",
+        "url": "",
+        "authors": [
+          "Mykhailo Shtopko",
+          "Ihor Stepanov",
+          "Dmytro Vodianytskyi",
+          "Oleksandr Lukashov"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "When Does Task Alignment Survive Distribution Shift? A Controlled Low-Rank Feature Synthesis Benchmark",
+        "url": "",
+        "authors": [
+          "David Yang",
+          "Lucas Tierney",
+          "Nathan Madden",
+          "Peng Yun",
+          "James Wilson"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Acting Without Knowing: Multimodal Models Do Not Yet Understand the Consequences of Their Actions",
+        "url": "",
+        "authors": [
+          "Eunice Yiu",
+          "Shiry Ginosar",
+          "Alison Gopnik",
+          "Kevin Murphy",
+          "Kelsey Allen"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "VLX-Decide: A System One Model for Multimodal Agents across Digital and Physical Environments",
+        "url": "",
+        "authors": [
+          "Tiancheng Zhao",
+          "Peng Liu",
+          "Yibo Ma",
+          "Chunxin Fang",
+          "Kyusong Lee"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Latent Depth Recursion Reveals Post-Training Dynamics in Multimodal LLMs",
+        "url": "",
+        "authors": [
+          "Sanghwan Kim",
+          "Kristiyan Sakalyan",
+          "Leo Schwinn",
+          "Quentin Bouniot",
+          "Zeynep Akata"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "CalibHAI: Uncertainty-Enhanced Human-AI Aggregation with Adaptive Calibration",
+        "url": "",
+        "authors": [
+          "Xuehan Zhao",
+          "Minhui Zhang",
+          "Jiaqi Liu",
+          "Zhiwen Yu"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "NIMBUS: Benchmarking Data and Model Design for Long-Horizon Nowcasting",
+        "url": "",
+        "authors": [
+          "Doyi Kim",
+          "Yeeun Seong",
+          "Minseok Seo",
+          "Changick Kim"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "TCSC: Time-Consistent Synchronization and Completion for Bridging the Temporal Sim-to-Real Gap in Embodied Intelligence",
+        "url": "",
+        "authors": [
+          "Yizhe Chen",
+          "Zhibo Pang",
+          "Jia Wang",
+          "Yu Liu",
+          "Dapeng Lan",
+          "Chuanfen Feng"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Beyond One-Sided Likelihoods: Multimodal Conditional Typicality Flows for Causal One-Class Audio-Visual Forensics",
+        "url": "",
+        "authors": [
+          "Chao Chen",
+          "Yiqi Tong",
+          "Fuzhen Zhuang"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Multimodal Semantic Fusion Architecture for Bangla Handwritten Character and Digit Recognition: Dataset Benchmarking and Additional OCR Evaluations",
+        "url": "",
+        "authors": [
+          "Md Monir Ahammod Bin Atique",
+          "Mohsin Hossain",
+          "Abu Omayer"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "BioMedEureka: Turning Real-World Patient Journeys Into A Self-Improving Biomedical Discovery Engine",
+        "url": "",
+        "authors": [
+          "Alejandro Lozano",
+          "Jeya Maria Jose Valanarasu",
+          "Peniel Argaw",
+          "Timothy Ossowski",
+          "Cliff Wong",
+          "Naoto Usuyama",
+          "Maximilian Rokuss",
+          "Ryan D'Cunha",
+          "Akira Nishii",
+          "Brian Piening",
+          "Tristan Naumann",
+          "Serena Yeung-Levy",
+          "Carlo Bifulco",
+          "Hoifung Poon"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "RoboDeliberator: Benchmarking Agentic Cognitive Capabilities in Interactive Embodied Tasks",
+        "url": "",
+        "authors": [
+          "Yuanshuai Li",
+          "Yuping Yan",
+          "Jiaqi Gu",
+          "Yujing Lou",
+          "Lubin Fan",
+          "Yaochu Jin"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "MathClarify: Proactive Clarification for Real-World Multimodal Mathematical Reasoning",
+        "url": "",
+        "authors": [
+          "Yucheng Ji",
+          "Yu Wu",
+          "Yang Li",
+          "Ran Ding",
+          "Suqi Cheng",
+          "Daiting Shi",
+          "Min Cao",
+          "Xiuyi Chen"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Tabular-Language Predictor: Empowering LLMs with Tabular In-Context Learning",
+        "url": "",
+        "authors": [
+          "Vignesh Kothapalli",
+          "Vid Kocijan",
+          "Abdullah Alchihabi",
+          "Aaron Zolnai-Lucas",
+          "Rishabh Ranjan",
+          "Myunghwan Kim",
+          "Matthias Fey",
+          "Jure Leskovec"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "ELLSA-Bench: Towards Omnimodal Benchmarking of Closed-Loop Human-Scene-Robot Interaction",
+        "url": "",
+        "authors": [
+          "Renrui Zhang",
+          "Siyin Wang",
+          "Lei Ding",
+          "Siyuan Hou",
+          "Jun Wang",
+          "Chao Zhang"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "What Remains After Retraction? Evidence Withdrawal in Medical VLMs",
+        "url": "",
+        "authors": [
+          "Avinash Goutham Aluguvelly"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Fused Geospatial Embeddings for Compact Neural Representations: A Winning Solution to the Embed2Scale Challenge",
+        "url": "",
+        "authors": [
+          "Dávid Kerekes",
+          "Eric Brune",
+          "Ritu Yadav",
+          "Rikard Vinge",
+          "Isabelle Wittmann",
+          "Valerio Marsocci",
+          "Yuru Jia",
+          "Conrad M. Albrecht",
+          "Andrea Nascetti"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "MiniMax-M4: Scaling Model Intelligence Under Compute Constraints",
+        "url": "",
+        "authors": [
+          "MiniMax",
+          ":",
+          "Alan Shen",
+          "An Chen",
+          "Aonian Li",
+          "Baichuan Zhou",
+          "Bangwei Gong",
+          "Ben Yu",
+          "Binyan Xu",
+          "Binyang Jiang",
+          "Bohan Zhang",
+          "Boji Shan",
+          "Canyu Cai",
+          "Changhao Li",
+          "Changqing Yu",
+          "Chao Han",
+          "Chenchu Zhou",
+          "Cheng Wang",
+          "Cheng Zhong",
+          "Cheng Zhu",
+          "Chenghao An",
+          "Chengjun Xiao",
+          "Chengyi Yang",
+          "Chenhao Zhang",
+          "Chenxi Wang",
+          "Chenyang Zhang",
+          "Chenyu Fang",
+          "Chi Zhang",
+          "Chi Zhou",
+          "Chuan Lin",
+          "Chunfu Zhou",
+          "Chunhao Zhang",
+          "Chunhui Du",
+          "Chunyu Zhao",
+          "Congchao Guo",
+          "Da Chen",
+          "Deming Ding",
+          "Dianjun Sun",
+          "Didi Zhu",
+          "Dingyan Zhang",
+          "Dong Chen",
+          "Dongxu Yang",
+          "Dongyu Zhang",
+          "Fanchen Meng",
+          "Fangqi Zhou",
+          "Feilong Tang",
+          "Fei Yu",
+          "Feng Ge",
+          "Gaofeng Liu",
+          "Gengcan Chen",
+          "Gengxin Li",
+          "Guancheng Li",
+          "Guangzhe Zhang",
+          "Guanle Wang",
+          "Guodong Zheng",
+          "Hai Cheng",
+          "Haichao Zhu",
+          "Haimo Zhang",
+          "Haitao Chen",
+          "Han Ding",
+          "Han Ke",
+          "Han Wu",
+          "Hanbo Song",
+          "Hang Shu",
+          "Hanglong Lv",
+          "Hao Jiang",
+          "Hao Zhang",
+          "Haohai Sun",
+          "Haojie Tang",
+          "Haonan Lu",
+          "Haotian Zhang",
+          "Haoyu Sun",
+          "Haoyu Tang",
+          "Haoyu Wang",
+          "Haoze Wu",
+          "Hezijian Xiao",
+          "Hongji Wu",
+          "Houle Yang",
+          "Huiyang Li",
+          "Jiachen Yu",
+          "Jiahao Zhao",
+          "Jiahao Zheng",
+          "Jialong Li",
+          "Jian Zhang",
+          "Jianhang Cao",
+          "Jianhui Li",
+          "Jianlong Yue",
+          "Jiaqi Huang",
+          "Jiaqi Wang",
+          "Jiarong Zhao",
+          "Jiarui Song",
+          "Jiawei Wang",
+          "Jiayao Li",
+          "Jiayi Liu",
+          "Jiayuan Song",
+          "Jiayuan Xin",
+          "Jichuan Zhang",
+          "Jie Wang",
+          "Jihao Gu",
+          "Jin Zhang",
+          "Jin Zhu",
+          "Jing Mai",
+          "Jingbo Chen",
+          "Jingkai Zhou",
+          "Jingtao Wu",
+          "Jingxian Chen",
+          "Jingxin Li",
+          "Jingxuan Hou",
+          "Jingyang Li",
+          "Jingze Zhuang",
+          "Jinkai Hu",
+          "Jinyao Guo",
+          "Jitao Liu",
+          "Jize Guo",
+          "Junjie Yan",
+          "Jun Tao",
+          "Jun Zhang",
+          "Jun Zhu",
+          "Junbin Ruan",
+          "Junhao Xu",
+          "Junjie Sheng",
+          "Junxi Qian",
+          "Kaicheng Shi",
+          "Kaixin Wang",
+          "Kang Xu",
+          "Ke Yang",
+          "Kecheng Xiao",
+          "Kewei Li",
+          "Keyu Duan",
+          "Kun Wang",
+          "Le Han",
+          "Lei Wang",
+          "Leyi Pan",
+          "Lianfei Yu",
+          "Liang Qing",
+          "Lidong Wang",
+          "Lili Tang",
+          "Lin Li",
+          "Lin Yang",
+          "Lingyu Yang",
+          "Lisheng Huang",
+          "Liyuan Zhang",
+          "Long Liao",
+          "Lu Chen",
+          "Lu Zhang",
+          "Lunbin Zeng",
+          "Mengxin Liu",
+          "Ming Li",
+          "Ming Xu",
+          "Mingliang Tao",
+          "Minlong Zhou",
+          "Mo Gu",
+          "Nan Hu",
+          "Ningxin Chen",
+          "Peilin Zhu",
+          "Peipei Sun",
+          "Peiyin Zhu",
+          "Peng Gao",
+          "Peng Lai",
+          "Peng Yu",
+          "Pengfei Jiang",
+          "Pengfei Li",
+          "Penglin Li",
+          "Pengyu Zhao",
+          "Qidi Xu",
+          "Qihua Han",
+          "Qijian Tian",
+          "Qin Wang",
+          "Qingchuan Li",
+          "Qingxin Ran",
+          "Qingyang Liu",
+          "Qingyao Li",
+          "Qingyuan Tian",
+          "Quan Chen",
+          "Quanliang Chen",
+          "Qunhong Zeng",
+          "Rong Tian",
+          "Rui Dong",
+          "Rui Gao",
+          "Ruichen Shao",
+          "Ruifeng Li",
+          "Ruilin Hu",
+          "Ruitao Leng",
+          "Ruiwen Zhou",
+          "Ruize Zhang",
+          "Rungeng Qiu",
+          "Runyu He",
+          "Runzhe Zhan",
+          "Shanqi Liu",
+          "Shaobo Wang",
+          "Shaopu Song",
+          "Shengdi Zhou",
+          "Shidong Yang",
+          "Shijie Xie",
+          "Shiqi Zhou",
+          "Shuai Liu",
+          "Shun Yao",
+          "Shuwen Li",
+          "Sichen Li",
+          "Sicheng Pan",
+          "Simin Xiong",
+          "Siqian Fu",
+          "Songlin Wu",
+          "Songquan Zhu",
+          "Taiyuan Yang",
+          "Tao He",
+          "Tao Li",
+          "Taozhu Zhou",
+          "Tian Xie",
+          "Tiancheng Qin",
+          "Tianrun Liang",
+          "Tianrun Zhang",
+          "Tianshuo Han",
+          "Tianyi Li",
+          "Tianyi Xu",
+          "Tianyu Wang",
+          "Tiehu Peng",
+          "Tong Chen",
+          "Vito Zhang",
+          "Wei Li",
+          "Wei Liu",
+          "Weiduan Sang",
+          "Weiqi Xu",
+          "Weitao Li",
+          "Weiwei Chen",
+          "Weixiang Chen",
+          "Weiyu Cheng",
+          "Weiyuan Xu",
+          "Wenhui Gu",
+          "Wenming Ding",
+          "Xi Su",
+          "Xiancai Chen",
+          "Xiang An",
+          "Xiangjun Song",
+          "Xiangxin Meng",
+          "Xiangyuan Wang",
+          "Xianzhen Luo",
+          "Xiao Deng",
+          "Xiaobo Li",
+          "Xiaodong Han",
+          "Xiaolong Li",
+          "Xiaoxu He",
+          "Xiaoyu He",
+          "Xiaoyu Tan",
+          "Xihao Song",
+          "Xincheng Wen",
+          "Xingjian Wu",
+          "Xingyi Han",
+          "Xinhao Song",
+          "Xinyu Guan",
+          "Xirui Nie",
+          "Xiule Lin",
+          "Xuan Lu",
+          "Xuan Ouyang",
+          "Xue Zhang",
+          "Xuesen Cai",
+          "Xuhang Chen",
+          "Xun Zou",
+          "Xunhao Lai",
+          "Xutong Li",
+          "Yan Gong",
+          "Yan Ying",
+          "Yan Zhang",
+          "Yang Wang",
+          "Yang Xiang",
+          "Yang Xu",
+          "Yang Zhang",
+          "Yansi Li",
+          "Yansong Feng",
+          "Yanxi Wu",
+          "Yao Yao",
+          "Ye Tang",
+          "Yichen Wang",
+          "Yicheng Chen",
+          "Yicun Yang",
+          "Yifang Qin",
+          "Yige Lou",
+          "Yiheng Cao",
+          "Yikuan Tuo",
+          "Yilun Jin",
+          "Yiwei Yin",
+          "Yiwen Huang",
+          "Yixuan Diao",
+          "Yizheng Zhu",
+          "Yonghong Duan",
+          "Yongshuo Huang",
+          "Yu Gao",
+          "Yu Wang",
+          "Yuan Li",
+          "Yuanxiang Ying",
+          "Yuanzhe Shen",
+          "Yudong Pan",
+          "Yufan Feng",
+          "Yufeng Yang",
+          "Yuhao Li",
+          "Yuhuan Liu",
+          "Yulin Hu",
+          "Yulong Ao",
+          "Yunan Huang",
+          "Yunji Li",
+          "Yuntao Wen",
+          "Yunyi Huang",
+          "Yunze Wu",
+          "Yusen Lin",
+          "Yusu Hong",
+          "Yutao Xie",
+          "Yuwen Liao",
+          "Yuxiang Tang",
+          "Yuxin Chen",
+          "Yuxin Zhang",
+          "Yuxuan Chen",
+          "Yuxuan Sun",
+          "Yuze Wenren",
+          "Zaiyuan Wu",
+          "Zehao Li",
+          "Zekun Li",
+          "Zeliang Chu",
+          "Zerui Chen",
+          "Zetao Liang",
+          "Zeyu Gu",
+          "Zezhou Wang",
+          "Zhaibin Cui",
+          "Zhaohui Wang",
+          "Zhaohui Zhong",
+          "Zhaowu Pan",
+          "Zhaoxuan Liu",
+          "Zhen Gao",
+          "Zheng Huang",
+          "Zheng Pan",
+          "Zhengbo Jiao",
+          "Zhengmao Zhu",
+          "Zhengting Wu",
+          "Zhengyuan Peng",
+          "Zhenhua Fan",
+          "Zhenjie Hong",
+          "Zhennan Shen",
+          "Zhenzhen Wang",
+          "Zhi Shi",
+          "Zhi Zhang",
+          "Zhichao Xu",
+          "Zhihang Lin",
+          "Zhihao Liang",
+          "Zhihao Luo",
+          "Zhikai Lei",
+          "Zhilin Wang",
+          "Zhishuai Zhang",
+          "Zhitao He",
+          "Zhiwang Shi",
+          "Zhiwei He",
+          "Zhixuan Li",
+          "Zhiyi Wan",
+          "Zhiyuan Liu",
+          "Zhongyuan Li",
+          "Zichen Wen",
+          "Zihang Ma",
+          "Zijia Wu",
+          "Zijian Zhou",
+          "Zijun Sun",
+          "Zishan Huang",
+          "Ziyao Ren",
+          "Zuhao Zhang"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Reusable self-supervised multimodal foundation model for clinical prediction across hospital decision points",
+        "url": "",
+        "authors": [
+          "Behrooz Mamandipoor",
+          "Martin Krause",
+          "Brian H. Park",
+          "Isabella Shen",
+          "Rodney A. Gabriel"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "IMALCast: Intensity-Aware Multimodal Alignment Learning for Heavy-Rainfall Nowcasting",
+        "url": "",
+        "authors": [
+          "Xue Jiang",
+          "Linxiao Yang",
+          "Jin Wang",
+          "Qiming Chen",
+          "Bingqing Peng",
+          "Wenwei Wang",
+          "Weiqi Chen",
+          "Linyuan Geng",
+          "Liang Sun"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "AnyContrast: Representing Anything with General-Purpose Contrastive Supervision",
+        "url": "",
+        "authors": [
+          "Xuanming Cui",
+          "Shlok Kumar Mishra",
+          "Wentao Bao",
+          "Aashu Singh",
+          "Zihao Wang",
+          "Xiangjun Fan",
+          "Jun Xiao",
+          "Ser-Nam Lim",
+          "Jianpeng Cheng"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "NFL-World: A Multimodal World Model for Understanding American Football Plays",
+        "url": "",
+        "authors": [
+          "Haisen Kang",
+          "Chen Xu",
+          "Michael J. Lopez",
+          "Ronald Yurko",
+          "Chenyan Xiong"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "DiscoMol: A Novel Meta-Learning Framework for Discovering Training Rules of Molecular Property Predictors",
+        "url": "",
+        "authors": [
+          "Zhengjie Nie",
+          "Xuhan Liu",
+          "Hui Wang"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Contrastive Influence Score for Improving Midtraining on Multimodal Understanding",
+        "url": "",
+        "authors": [
+          "Siyu Chen",
+          "James",
+          "Auden",
+          "Steveyves",
+          "Yonglong Tian"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Temperature Guidance For Robust Reward Conditioning In Diffusion Planning",
+        "url": "",
+        "authors": [
+          "Johannes V. S. Busch",
+          "Roberto Calandra"
+        ],
+        "date": "2026-12-08"
+      },
+      {
+        "title": "Interpretable Multimodal Data Fusion via Optimal Transport Alignment and Feature Graph Embedding",
+        "url": "",
+        "authors": [
+          "Tiantian Yang"
+        ],
+        "date": "2026-12-08"
+      }
+    ]
+  }
+]
