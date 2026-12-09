@@ -1,0 +1,350 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-09",
+    "paperCount": 7,
+    "markdown": "# Interpretability Research Digest — December 9, 2026\n\nToday's papers push interpretability from post-hoc visualization toward quantitative, mechanism-level, and actionable understanding—spanning astronomical spectra, rule-based models, biobank-scale multimodal models, EEG decoders, transformer circuits, and robot policies. A common thread is moving beyond activation analysis to the *connections, weights, and structures* that actually produce model behavior, with several works converting \"looks right\" into falsifiable, measurable claims.\n\n## Faithfulness and Reconstruction in Scientific and Structured Models\n\nPandya et al. [1] address a subtle failure mode in astronomical foundation models: convolutional spectrum autoencoders, especially with quantization, smooth over the narrow emission lines that carry the physics. They train architectures with an inverse-variance-weighted Gaussian likelihood that respects flux noise and masks, augmented with two line-targeting terms (including an unsupervised component). The key contribution is demonstrating that standard reconstruction objectives are systematically unfaithful to physically salient features, and that noise-aware, line-targeting objectives recover them. This matters because downstream multimodal astronomical foundation models inherit whatever the tokenizer discards.\n\nLyu et al. [2] tackle the accuracy-complexity tradeoff in sum-of-rules (SoR) models, where exponentially many candidate rules and frontier solutions make optimization hard. Their method, SURPASS, combines mathematical optimization techniques to compute tradeoff frontiers rather than single operating points. By characterizing the full accuracy-complexity frontier, SURPASS gives auditors and practitioners a principled menu of interpretable models rather than one arbitrary compromise. This is interpretability as a first-class optimization objective, not a post-hoc constraint.\n\nMallea et al. [6] critique the Broad Learning System's i.i.d. random feature generation as producing suboptimal, redundant representations, and propose Structured BLS (SBLS), a reinterpretation of BLS components with structured feature generation. The work targets scarce-data regimes where deep networks are inefficient, arguing that structured (rather than random) features improve both efficiency and representation quality. It connects to interpretability indirectly by making the feature construction process more principled and inspectable.\n\n## Quantitative and Falsifiable Interpretability\n\nRajpura and Meena [4] make a sharp methodological point: attribution-map verification in EEG decoders is visual, and visual comparison cannot distinguish whether a decoder uses the intended physiological mechanism, an adjacent signal, or dataset/architecture artifacts. They propose NIFE (Neurophysiological Interpretability Framework for EEG-Decoders), which quantifies whether a decoder relies on a stated neurophysiological prior—a brain region with a specified frequency band or time window. The contribution is turning interpretability claims into quantitative, falsifiable tests. This matters broadly: the same \"visual inspection isn't verification\" critique applies to attribution methods across domains.\n\nBertram and Dyballa [5] challenge the field's activation-centric habit. While interpretability research holds that concepts are distributed across neuron populations, the *connections* producing those concepts go unexamined by dominant layer-activation decomposition tools. They introduce Backward Factor Tracing (BFT), which factorizes weight-activation products to decompose a trained network's computation into interpretable circuits—trees of connectivity patterns tracing a decision backward. This shifts the object of analysis from \"what a layer represents\" to \"what mechanism produced the output,\" a meaningful advance for circuit-level interpretability.\n\n## Steering and Control from Interpretability\n\nJena et al. [7] note that Vision-Language-Action (VLA) models are critically underexplored for interpretability despite physical failure consequences, and robotics data scarcity constrains conventional methods. They apply SAE-based steering directly on *weight vectors* rather than activations, disentangling polysemantic features to amplify target concepts at inference time without additional training data. This is interpretability made actionable: the same decomposition used to understand a model is used to control robot behavior. It also extends the weights-based SAE steering paradigm from LLMs to embodied policies.\n\n## Foundation Models at Scale: Transparency Challenges\n\nThomassin et al. [3] present PM1, a multimodal foundation model learning patient-level representations across genetic variants, clinical phenotypes, and medical imaging from 337,129 UK Biobank individuals, focused on ocular and systemic disease. The technical challenge is high dimensionality plus pervasive missingness across heterogeneous modalities. While the paper's framing is precision medicine rather than interpretability per se, patient-level multimodal foundation models at biobank scale raise exactly the auditability questions the rest of today's work confronts—and the missingness-aware representation learning is a prerequisite for any faithful attribution in clinical settings.\n\n## Key Takeaways\n\n- **Verification must become quantitative.** NIFE [4] shows visual attribution inspection cannot distinguish intended mechanisms from confounds; falsifiable, prior-specified tests are the standard to aim for, and the critique generalizes well beyond EEG.\n- **Analyze connections, not just activations.** BFT [5] argues the field's activation-decomposition toolkit leaves the actual mechanism—connectivity—unexamined, and offers circuit-level decomposition via weight-activation factorization.\n- **Interpretability can be control.** Weights-based SAE steering in VLA models [7] demonstrates inference-time behavior modification without extra data, extending the paradigm to robotics where data scarcity blocks conventional methods.\n- **Reconstruction objectives can be unfaithful.** Standard autoencoder losses and quantization smooth over physically critical features in astronomical spectra [1]; noise-aware, feature-targeting objectives are needed for trustworthy scientific foundation models.\n- **Complexity belongs in the objective.** SURPASS [2] computes entire accuracy-complexity frontiers for sum-of-rules models, treating interpretability as an optimization target rather than an afterthought.\n- **Structured beats random for representation quality.** SBLS [6] shows i.i.d. random feature generation in Broad Learning Systems yields redundant representations, especially harmful in scarce-data settings.\n- **Scale amplifies the auditability gap.** Biobank-scale multimodal models like PM1 [3] make transparent, missingness-aware representation learning a prerequisite for any downstream interpretability work in clinical domains.",
+    "papers": [
+      {
+        "title": "Faithful Reconstruction of Spectral Line Features in Neural Codecs for Astronomical Foundation Models",
+        "url": "",
+        "authors": [
+          "Anagh Pandya",
+          "Anirban Samaddar",
+          "Aidan Simpson",
+          "Zhongyuan Zhang",
+          "Alexander P. Ji",
+          "Michael Maire",
+          "Aggelos K. Katsaggelos",
+          "Sandeep Madireddy",
+          "Aleksandra Ćiprijanović"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Computing an Accuracy-Complexity Tradeoff Frontier of Sum-of-Rules Models",
+        "url": "",
+        "authors": [
+          "George Lyu",
+          "Youngjae Shim",
+          "Paulo Cortez",
+          "Rahul Mazumder"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "PM1: A Multimodal Foundation Model for Genomes, Phenotypes, and Images at Biobank Scale",
+        "url": "",
+        "authors": [
+          "Christophe Thomassin",
+          "Marçal Comajoan Cara",
+          "Margarita Geleta",
+          "David Bonet",
+          "Benet Oriol Sabat",
+          "Daniel Mas Montserrat",
+          "Alexander G. Ioannidis"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Quantifying Neurophysiological Interpretations of Decoding Models for EEG-Based Brain-Computer Interfaces",
+        "url": "",
+        "authors": [
+          "Param Rajpura",
+          "Yogesh Kumar Meena"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Discovering Circuits by Factorizing Weight-Activation Products",
+        "url": "",
+        "authors": [
+          "Johannes Bertram",
+          "Luciano Dyballa"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Advancing broad learning through structured feature generation",
+        "url": "",
+        "authors": [
+          "Mario Mallea",
+          "Àngela Nebot",
+          "Francisco Mugica"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Controlling Robot Behavior at Inference Time: Weights-based SAE Steering in Vision Language Action Models",
+        "url": "",
+        "authors": [
+          "Sweta Jena",
+          "Shruthi Muthukumar",
+          "Adithya Casichetty Addepalli",
+          "Likhit Bhogadi",
+          "Ronit Jalihal",
+          "Hemang Jain",
+          "Ponnurangam Kumaraguru"
+        ],
+        "date": "2026-12-09"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2026-12-09",
+    "paperCount": 3,
+    "markdown": "# Explainability in the Wild: Token-Level Attributions, Lifecycle Robustness, and Neurosymbolic Grounding\n\nToday's explainability research pushes beyond aggregate metrics toward token-level, lifecycle-aware, and ontology-grounded accounts of model behavior. The papers span hallucination diagnostics, robustness as an explainability-adjacent property, and interpretable reasoning for embodied agents.\n\n## Token-Level Explainability for Hallucination Detection\n\n[1] addresses a well-known limitation of hallucination scoring: scalar scores flag that an LLM response is likely hallucinated but offer no insight into which tokens drove that judgment. The authors exploit generation-time log-probabilities to attribute hallucination assessment to individual tokens within a single response, identifying the \"critical tokens\" that primarily contribute to the detection decision. This shifts feature-importance analysis from dataset-level aggregates to per-response, per-token explanations. The work matters because it makes hallucination detection auditable at the granularity where users and downstream systems can actually intervene—pinpointing the exact spans that triggered suspicion rather than issuing an opaque verdict.\n\n## Robustness as a Lifecycle Property\n\n[2] surveys robustness in foundation models and argues that it cannot be treated as a single property evaluated at deployment time. Instead, the authors frame robustness as emerging across the entire model lifecycle—pretraining, adaptation, deployment, monitoring, and human interaction—and organize the literature under three complementary paradigms into a unified framework. This lifecycle framing is valuable for explainability researchers because it clarifies where interpretability tools intervene: diagnosing pretraining artifacts, validating adaptation, and supporting monitoring and human-in-the-loop oversight. By connecting robustness stages to explanatory needs, the survey provides a scaffold for reasoning about when and why explanations are required.\n\n## Neurosymbolic Explainability for Embodied Agents\n\n[3] targets robot affordance reasoning—determining which action possibilities objects afford—in dynamic and social environments. Existing ontology-based approaches provide interpretable knowledge representation but struggle to integrate low-level hardware descriptions with high-level multi-agent reasoning and human-understandable explanations. The paper presents a consolidated neurosymbolic framework combining these layers, aiming for affordance reasoning that is simultaneously grounded in physical capability, automated, and explainable. This matters for the explainability community as a concrete instance of symbolic structure supplying human-legible justification for learned perceptual and reasoning components in embodied systems.\n\n## Key Takeaways\n- Explainability is moving from aggregate, dataset-level feature importance to instance-level attribution—[1] shows hallucination judgments can be explained at the token level of a single response.\n- Log-probabilities, long used as detection signals, double as an explanation substrate: the same generation-time statistics that flag hallucinations can localize their causes.\n- Robustness is increasingly framed as a lifecycle-spanning property [2], creating natural insertion points for interpretability and monitoring tools at each stage.\n- Neurosymbolic designs [3] offer a route to explanations that are both grounded in physical capability and legible to humans, bridging low-level hardware and high-level multi-agent reasoning.\n- Across all three papers, the recurring theme is actionable explanation: identifying critical tokens, lifecycle stages, or ontological commitments that users can act on.\n- The trifecta of groundedness, automation, and explainability [3] suggests future explainability benchmarks will reward systems that satisfy all three jointly rather than trading them off.",
+    "papers": [
+      {
+        "title": "Explainable Hallucination Detection for Critical Token Identification Based on Log-probs",
+        "url": "",
+        "authors": [
+          "Zohaib Ehtesham",
+          "Tatiana Kalganova",
+          "Nikolaos Boulgouris"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Robustness in Foundation Models",
+        "url": "",
+        "authors": [
+          "Ghassan AlRegib",
+          "Mohit Prabhushankar"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Grounded, Automated, and Explainable: A Neurosymbolic Framework for Robot Affordance Reasoning",
+        "url": "",
+        "authors": [
+          "Bastien Dussard",
+          "Guillaume Sarthou"
+        ],
+        "date": "2026-12-09"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-09",
+    "paperCount": 17,
+    "markdown": "# Multimodal Research Digest — December 9, 2026\n\nToday's research landscape is defined by a decisive shift from *building* multimodal systems toward *interrogating* them: papers probe whether visual grounding actually helps reasoning [3], whether multimodal fusion truly exploits synergy [13], and whether explicit reasoning survives knowledge conflicts [6]. Alongside this critical turn, a strong applied current brings multimodality to bear on real-world deployment—power grids, wireless edge inference, precision medicine, robotics, and scientific measurement—while foundation-model robustness emerges as a lifecycle-spanning discipline rather than a deployment checkbox.\n\n## Diagnosing and Interrogating Multimodal Reasoning\n\nSeveral papers this cycle turn a skeptical eye on assumptions baked into multimodal reasoning models, asking whether claimed capabilities survive controlled scrutiny. [3] revisits visually grounded reasoning—the practice of writing image-region coordinates into reasoning chains—and argues existing evidence is confounded by fine-tuning on distilled or synthesized traces without matched text-only baselines. The authors build a controlled testbed on a multimodal reasoning model that already reasons at length, isolating the contribution of grounding from training artifacts. Their framing questions a widely assumed recipe for accuracy gains and provides a methodological corrective for the field.\n\n[6] introduces KC-Triad, a benchmark covering all pairwise conflicts among visual evidence, textual context, and parametric priors in both directions—addressing the limitation that prior evaluations cover only one source pair or fixed direction. This design lets the authors disentangle source-dependent response patterns from mere correctness. The work matters because explicit reasoning (extra computation before answering) is increasingly standard in multimodal models, and understanding when it helps versus when models \"see the conflict and choose wrong\" is essential for trustworthy deployment.\n\n[4] proposes Hierarchical Capability Diagnosis (HCD), a threshold-free exploration strategy that, given a single image and a target MLLM with no labeled data, characterizes which questions a model answers reliably, sometimes, or never. The authors formalize this as capability–reward discovery, distinct from failure discovery at a fixed cutoff, seeking diverse capabilities across every reward level. This gives practitioners a practical diagnostic for VQA capability profiling without annotation budgets—a useful complement to the conflict-focused analyses above.\n\n[14] observes that backdoor activation alters how deep attention heads allocate attention across system instructions, visual tokens, and user queries—an insight motivating Tri-Component Attention Profiling (TCAP), an unsupervised post-hoc defense, and its training-time extension TCAP++. Unlike defenses relying on spatial attention concentration (which fail on distributed triggers) or post-hoc purification (which needs an extra fine-tuning run), TCAP++ intervenes during fine-tuning itself. This extends the diagnostic lens to security, showing attention structure is a rich signal for both capability and compromise.\n\n## Multimodal Agents and Robotics in the Wild\n\nA cluster of papers deploys multimodal systems into physically consequential settings where trustworthiness and interpretability are non-negotiable. [2] addresses power-line operations and maintenance, arguing that fault detection in UAV imagery is insufficient—defects must be linked to components, severity, engineering knowledge, and operational risk. Their graph-grounded, physics-aware agent fuses structured visual claims (fine-tuned YOLO plus a VLM adapted via Many-Shot In-Context Learning) with an expert-curated knowledge graph of components, defects, and failure modes. The result is a decision-support framework where every claim is traceable to evidence—a template for high-stakes multimodal agents.\n\n[17] tackles the interpretability gap in Vision-Language-Action models, whose failures carry direct physical consequences yet receive far less scrutiny than LLM/VLM interpretability. The authors apply Sparse Autoencoder-based steering directly on weight vectors rather than activations, disentangling polysemantic features to amplify target concepts at inference time without additional robotics data. This is a notable methodological inversion—steering weights, not activations—that sidesteps data scarcity while enabling precise behavioral control.\n\n[15] targets user intent summarization from GUI trajectories, a capability underpinning personalized memory and proactive assistance. Rather than relying on expensive multimodal models, IntentSum combines local OCR with a small text encoder–decoder to infer goals fully offline, using action grounding to identify relevant textual UI elements. The work is a pragmatic reminder that much multimodal signal is textually recoverable, enabling privacy-preserving, compute-light personalization.\n\n[7] confronts the communication bottleneck in wireless-edge VLM inference: transmitting dense visual tokens from multiple devices over a shared uplink under latency constraints. Existing token-reduction methods optimize selection per request but ignore allocation across concurrent, heterogeneous demands; the authors propose demand-aware visual-token transmission that allocates limited wireless resources according to each request's visual information needs. This brings multimodal systems research into the resource-allocation regime that real edge deployments demand.\n\n## Multimodal Foundation Models Across Scientific Domains\n\nMultimodality is increasingly the substrate for scientific foundation models spanning vastly different data types. [9] presents PM1, a patient-level foundation model integrating genetic variants, clinical phenotypes, and medical imaging across 337,129 UK Biobank individuals, explicitly designed to cope with high dimensionality and pervasive missingness. With a focus on ocular and systemic phenotypes, PM1 demonstrates that general patient representations can be learned across heterogeneous modalities at biobank scale—a significant step for precision medicine.\n\n[5] identifies a subtle but critical failure: standard reconstruction objectives in spectrum autoencoders smooth over narrow emission lines carrying most physical information, and quantization worsens this. The authors propose architectures trained with an inverse-variance-weighted Gaussian likelihood respecting flux noise and masks, augmented with two line-targeting terms including an unsupervised component. Since latent spectral tokens are a building block for astronomical multimodal foundation models, faithful line reconstruction directly determines downstream scientific fidelity.\n\n[11] introduces CookLab, a benchmark for multimodal perception of evolving physical and chemical processes, using cooking as a controlled experimental domain. Existing benchmarks emphasize visual, language, and acoustic observations while neglecting olfactory sensing and continuous process evolution—yet underlying states in food manufacturing, biomanufacturing, and materials science are only partially observable and require multi-sensory inference. CookLab fills a genuine coverage gap in process-oriented multimodal benchmarks.\n\n[8] announces the Algonauts Project 2027 Challenge, which models brain activity during video-game gameplay to advance joint perception-and-action modeling—moving beyond the passive-perception paradigms that dominate computational neuroscience. In collaboration with the Courtois Project on Neural Modelling, the challenge convenes AI and biological intelligence researchers around a shared multimodal task. It matters as infrastructure: a community benchmark aligning brain modeling with the active, embodied settings where multimodal agents increasingly operate.\n\n## Fusion, Robustness, and the Limits of Multimodality\n\nTwo papers deliver unusually direct challenges to prevailing assumptions. [13] tests the twin beliefs that molecular views carry complementary information and that exploiting it requires interaction-modeling fusion. Using frozen encoders with late fusion (a chemical language model plus two graph autoencoders) across all eleven MoleculeNet benchmarks over twenty seeds with paired significance tests, they find adding graph encoders changes ROC-AUC by only +0.006 on average, with significant gains only in limited cases. The title's claim—redundancy, not synergy—is a sobering, rigorously evidenced caution for multimodal fusion research broadly.\n\n[10] surveys robustness in foundation models, arguing it cannot be a single deployment-time property but emerges across the entire lifecycle: pretraining, adaptation, deployment, monitoring, and human interaction. The authors offer a unified framework organized around three complementary paradigms, spanning modalities and tasks. As multimodal foundation models enter real systems, this lifecycle view reframes robustness as an ongoing process rather than a benchmark score.\n\n[12] addresses multimodal depression detection under realistic conditions where modalities are missing at inference. DepM³ unifies long-range temporal modeling (via Mamba) with modality-aware conditional computation in a modality-agnostic mixture-of-experts framework, jointly providing adaptive fusion and temporal modeling—two capabilities existing methods rarely offer together. Given that clinical data is chronically incomplete, this modality-agnostic design is directly relevant to deployable mental-health sensing.\n\n[16] evaluates Global Latent Workspace architectures—which connect pretrained frozen specialists through a shared latent space—at ImageNet scale with five heterogeneous specialists spanning vision, language, and symbolic modalities. Prior work showed robustness to input corruption and capability transfer at smaller scale; this benchmark covers classification, spatially controlled class-conditioned image generation, and more. The results characterize where shared-latent multimodal binding succeeds and fails under naturalistic scale, informing the design of modular multimodal systems.\n\n## Key Takeaways\n\n- **Grounding claims need controlled baselines.** Visually grounded reasoning [3] and multimodal fusion [13] both show that widely assumed benefits shrink or vanish under rigorous controls—the field needs matched baselines and paired significance testing before attributing gains to multimodality.\n- **Explicit reasoning is not a panacea under conflict.** KC-Triad [6] reveals that models can perceive conflicting evidence and still answer incorrectly, and that response patterns depend on which sources conflict—motivating source-aware evaluation.\n- **Attention structure is a dual-purpose signal.** The same tri-component attention profiling that diagnoses backdoors [14] reflects how models allocate trust across instructions, images, and queries—useful for both security and capability diagnosis [4].\n- **High-stakes multimodal agents require grounded evidence chains.** Power-grid O&M [2] and VLA steering [17] demonstrate that traceability to knowledge graphs and weight-level interpretability, respectively, are becoming engineering requirements, not luxuries.\n- **Scientific foundation models must respect measurement physics.** Spectral line fidelity [5], biobank-scale missingness [9], and process-evolution sensing [11] show that domain-specific inductive biases—noise models, missingness handling, olfactory modalities—determine whether multimodal science models are actually useful.\n- **Deployment realities reshape architectures.** Missing modalities [12], wireless uplink bottlenecks [7], and offline compute constraints [15] push designs toward modality-agnostic computation and demand-aware resource allocation.\n- **Robustness is a lifecycle property.** The foundation-model robustness survey [10] and the ImageNet-scale GLW evaluation [16] together argue that multimodal systems must be assessed continuously—from pretraining through monitoring—not certified once at deployment.",
+    "papers": [
+      {
+        "title": "Atmosphere-Aware Place Discovery: Semantic Urban Mapping with Multimodal Vibe Enrichment",
+        "url": "",
+        "authors": [
+          "Mikhail Aizinov",
+          "Wanyun Ling",
+          "Evgenii Kniazev",
+          "Chenxi Liu",
+          "Ziyue Li"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Graph-Grounded Multimodal Agent for Trustworthy Power-Line Operations and Maintenance",
+        "url": "",
+        "authors": [
+          "Sania Verma",
+          "Joyjit Chatterjee",
+          "Jing Guo",
+          "Akash Marar",
+          "Rajendra Shankaran",
+          "Garima Sharma",
+          "Zekun Guo",
+          "Anu Mehra"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Seeing Is Not Using: Revisiting Visually Grounded Reasoning in Multimodal Reasoning Models",
+        "url": "",
+        "authors": [
+          "Song Jin",
+          "Jinmin Li",
+          "Chenglei Shen",
+          "Sai Wang",
+          "Haozhe Chi",
+          "Guangting Wang",
+          "Fengyun Rao",
+          "Yong Liu",
+          "Rui Yan"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Hierarchical Capability Diagnosis: Threshold-Free Diagnosis of Multimodal LLMs from a Single Image",
+        "url": "",
+        "authors": [
+          "Bhrij Patel",
+          "Soumya Suvra Ghosal",
+          "Ramasuri Narayanam",
+          "Ananya Sai",
+          "Soumyabrata Pal"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Faithful Reconstruction of Spectral Line Features in Neural Codecs for Astronomical Foundation Models",
+        "url": "",
+        "authors": [
+          "Anagh Pandya",
+          "Anirban Samaddar",
+          "Aidan Simpson",
+          "Zhongyuan Zhang",
+          "Alexander P. Ji",
+          "Michael Maire",
+          "Aggelos K. Katsaggelos",
+          "Sandeep Madireddy",
+          "Aleksandra Ćiprijanović"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Seeing the Conflict, Choosing Wrong: Diagnosing Explicit Reasoning Under Multimodal Knowledge Conflict",
+        "url": "",
+        "authors": [
+          "Xingming Li",
+          "Xixiang He",
+          "Qiyao Sun",
+          "Ao Cheng",
+          "Xuanyu Ji",
+          "Qingyong Hu"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Demand-Aware Visual-Token Transmission for Multi-User Wireless-Edge VLM Inference",
+        "url": "",
+        "authors": [
+          "Na Yan",
+          "Yansha Deng",
+          "Robert Schober"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "The Algonauts Project 2027 Challenge: How the Human Brain Makes Sense of Video Games",
+        "url": "",
+        "authors": [
+          "Domenic Bersch",
+          "Alessandro T. Gifford",
+          "Marie St-Laurent",
+          "Yann Harel",
+          "Basile Pinsard",
+          "Julie Boyle",
+          "Cléo Lam",
+          "Hugo Delhaye",
+          "Aude Oliva",
+          "Lune Bellec",
+          "Gemma Roig",
+          "Radoslaw M. Cichy"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "PM1: A Multimodal Foundation Model for Genomes, Phenotypes, and Images at Biobank Scale",
+        "url": "",
+        "authors": [
+          "Christophe Thomassin",
+          "Marçal Comajoan Cara",
+          "Margarita Geleta",
+          "David Bonet",
+          "Benet Oriol Sabat",
+          "Daniel Mas Montserrat",
+          "Alexander G. Ioannidis"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Robustness in Foundation Models",
+        "url": "",
+        "authors": [
+          "Ghassan AlRegib",
+          "Mohit Prabhushankar"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "CookLab: Benchmarking Multimodal Perception of Evolving Physical and Chemical Processes",
+        "url": "",
+        "authors": [
+          "Yanbaihui Liu",
+          "Zhuorui Jiang",
+          "Boyuan Chen"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "DepM$^3$: Modality-Agnostic Mixture-of-Experts with Mamba for Depression Detection",
+        "url": "",
+        "authors": [
+          "Junyeop Cha",
+          "Eunil Park"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Nothing to Attend To: Redundancy, Not Synergy, in Multimodal Molecular Property Prediction",
+        "url": "",
+        "authors": [
+          "Abrar Zahin Raihan",
+          "Aurchi Chowdhury",
+          "Md Toki Tahmid",
+          "Tanjeem Azwad Zaman",
+          "Sanjida Islam Era",
+          "M Saifur Rahman"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Tri-Component Attention Profiling for Training-Time Backdoor Defense in Multimodal Large Language Models",
+        "url": "",
+        "authors": [
+          "Hao Fang",
+          "Mingzu Liu",
+          "Xiankai Lu",
+          "Xiaochun Cao",
+          "Runmin Cong"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "IntentSum: User Intent Summarization from GUI Trajectories with Lightweight Text Models",
+        "url": "",
+        "authors": [
+          "Yirui Zhan",
+          "Ji Deng",
+          "Jun Gao"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Unlocking Global Latent Workspaces at Scale for Naturalistic Multimodal Datasets",
+        "url": "",
+        "authors": [
+          "Roland Bertin-Johannet",
+          "Rufin VanRullen"
+        ],
+        "date": "2026-12-09"
+      },
+      {
+        "title": "Controlling Robot Behavior at Inference Time: Weights-based SAE Steering in Vision Language Action Models",
+        "url": "",
+        "authors": [
+          "Sweta Jena",
+          "Shruthi Muthukumar",
+          "Adithya Casichetty Addepalli",
+          "Likhit Bhogadi",
+          "Ronit Jalihal",
+          "Hemang Jain",
+          "Ponnurangam Kumaraguru"
+        ],
+        "date": "2026-12-09"
+      }
+    ]
+  }
+]
