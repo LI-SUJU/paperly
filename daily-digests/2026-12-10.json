@@ -1,0 +1,355 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-10",
+    "paperCount": 8,
+    "markdown": "# Interpretability in Applied ML: From Clinical Scoring to Physics-Informed Forecasting\n\nToday's interpretability research spans a striking range of application domains—from intimate partner violence prediction to glacier mass balance—unified by a shared concern for transparent, auditable model behavior. The dominant thread is not post-hoc explanation but interpretable-by-design architectures: additive scores, fuzzy prototypes, physics constraints, and feature-disjoint base learners, alongside continued interest in retrieval and knowledge-graph grounding for LLM transparency.\n\n## Interpretable Models for Clinical and Health Screening\n\nSeveral papers target healthcare screening, where interpretability is a prerequisite for clinical adoption rather than an afterthought.\n\nShangguan et al. [3] address the coarse granularity of Pfirrmann grading for lumbar disc degeneration by deriving a continuous, interpretable score from T2-weighted MRI. Their additive ordinal model combines clinical measurements, radiomic features, deep features, and tensor descriptors, with feature contributions summing to a latent score mapping to an expected Pfirrmann grade. Using 774 patients and 2,322 discs across a hospital cohort and two public datasets, they probe interpretability via stability under image perturbation and across data sources—an unusually rigorous evaluation of whether explanations hold up. This matters because continuous degeneration tracking could enable earlier intervention than five-category grading.\n\nChatzitolios et al. [6] ask whether an actigraphy foundation model can classify mild cognitive impairment without hand-crafted features, where prior feature-engineering approaches plateaued at AUC ≈ 0.70. They fine-tune a pretrained actigraphy transformer and interpret its learned representations in terms of circadian rest-activity patterns relevant to MCI. The work bridges foundation-model transfer with domain-grounded interpretation, offering a low-burden, scalable screening avenue for a prodromal dementia stage.\n\nMedina et al. [8] present SABAY, an end-to-end AI screening pipeline for developmental health in the Philippines, where 61% of students with disabilities lack formal diagnoses. Their key architectural insight is explicitly interpretability-motivated: each base learner in a stacked generalization ensemble should see unique features, yielding a decomposition where ensemble members have disjoint, attributable roles. This design connects ensemble diversity to explainability and addresses a real specialist-shortage context.\n\nIkotun et al. [1] develop an interpretable ML pipeline for predicting intimate partner violence from Ghanaian population survey data, handling missingness via MICE and class imbalance via SMOTE across eight classifiers including Decision Trees and Random Forests. The interpretability emphasis is central given the sensitivity of IPV prediction—stakeholders need to understand which demographic, socioeconomic, and behavioral factors drive risk. The work illustrates how standard interpretable model families remain the pragmatic choice in high-stakes social policy settings.\n\n## Interpretability Through Structure: Physics, Graphs, and Prototypes\n\nA second cluster embeds interpretability into model structure itself—through physical laws, relational graphs, or prototype semantics.\n\nIyer et al. [2] introduce PIKA, a compact Physics-Informed Koopman Autoencoder forecasting five years of annual glacier mass balance from historical observations, climate variables, and glacier attributes—no satellite imagery. Evaluated on a global benchmark of 121 glaciers, PIKA matches a standard LSTM while grounding its latent dynamics in Koopman operator theory, making the learned evolution operator physically interpretable. This matters for climate adaptation planning where sparse, geographically biased in-situ observations demand models whose extrapolations can be trusted.\n\nWang et al. [4] propose GM-RAG, a cross-modal RAG framework with knowledge graph enhancement and a unified multimodal embedding module, arguing that text-only retrieval misses implicit relational structure in multimodal data. By grounding generation in graph-structured multimodal evidence, the framework targets both factual accuracy and interpretability of LLM outputs—the retrieval provenance serving as an audit trail. The contribution is notable for extending RAG's interpretability benefits beyond the text modality.\n\nLei et al. [5] tackle EEG mental workload classification under \"triple uncertainty\"—signal stochasticity, cross-subject/session variability, and semantic ambiguity between neighboring cognitive states. Their class-aware fuzzy multi-prototype framework acknowledges that same-label samples occupy multiple latent neural sub-modes, contrasting with deep methods that pursue stronger feature extraction or global domain alignment. The fuzzy prototype structure provides inherent interpretability: assignments to multiple prototypes expose which neural sub-mode drives a prediction, supporting cross-subject and cross-session generalization.\n\nModdemann et al. [7] present DeepAutoDiag, which learns diagnosis models from time-series data via discretization and dependency extraction, replacing resource-intensive expert-constructed system representations. By deriving interpretable discrete dependencies automatically from cyber-physical system telemetry, the method makes model-based diagnosis scalable while retaining the causal structure that makes diagnosis explanations meaningful. This is interpretability as a byproduct of symbolic structure recovery.\n\n## Key Takeaways\n\n- **Interpretable-by-design dominates post-hoc explanation**: additive scores [3], fuzzy prototypes [5], physics constraints [2], and feature-disjoint ensembles [8] all build transparency into architecture rather than approximating it afterward.\n- **Explanation stability is becoming an evaluation criterion**: [3] explicitly tests score stability under image perturbation and across data sources, a template for rigor too often missing in interpretability claims.\n- **Foundation models are being bent toward interpretability**: [6] shows a fine-tuned actigraphy transformer whose representations map onto circadian patterns, and [2] couples a Koopman autoencoder to physical theory for trustworthy extrapolation.\n- **Interpretability is a deployment prerequisite in health and social screening**: IPV prediction [1], MCI screening [6], and child developmental screening [8] all treat transparency as necessary for stakeholder trust, not optional garnish.\n- **Retrieval and graphs serve as LLM audit trails**: [4] extends RAG's grounding benefits to multimodal, graph-enhanced retrieval, making generative outputs traceable to relational evidence.\n- **Symbolic structure recovery remains a viable interpretability route**: [7] demonstrates that discretization and dependency extraction from time-series can automate what experts previously hand-built for diagnosis.\n- **Uncertainty-aware representations address real-world heterogeneity**: [5]'s fuzzy multi-prototype design directly confronts cross-subject and cross-session variability, showing interpretability and robustness can be co-designed.",
+    "papers": [
+      {
+        "title": "Supervised Machine Learning for Predicting Intimate Partner Violence from Population-Based Survey Data",
+        "url": "",
+        "authors": [
+          "Abiodun M. Ikotun",
+          "Faustin Habyarimana",
+          "Absalom E. Ezugwu"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "PIKA: A Physics-Informed Koopman Autoencoder for Glacier Mass Balance Forecasting",
+        "url": "",
+        "authors": [
+          "Hardik Iyer",
+          "Hetansh Waghela",
+          "Akshat Bhalani",
+          "Ying-Jung Chen"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "Continuous Quantification of Intervertebral Disc Degeneration on T2-Weighted MRI Using Interpretable Additive Models",
+        "url": "",
+        "authors": [
+          "Shichen Shangguan",
+          "Junyi Hu",
+          "Fuan Zhi",
+          "Jie Zhao",
+          "Han Qiao",
+          "Yimin Wei"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "GMM-RAG:A Cross-Modal Retrieval-Augmented Generation Framework via Graph Enhancement and Unified Multimodal Embedding",
+        "url": "",
+        "authors": [
+          "Jie Wang",
+          "Honghua Huang",
+          "Xi Ge",
+          "Jianhui Su",
+          "Wen Liu",
+          "Shiguo Lian"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "Class-Aware Fuzzy Prototype-Based EEG Workload Classification with Cross-Subject and Cross-Session Generalization",
+        "url": "",
+        "authors": [
+          "Ma Lei",
+          "Shi Zhengyang",
+          "Li Ting"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "Fine-Tuning a Pretrained Actigraphy Transformer for Interpretable Mild Cognitive Impairment Classification",
+        "url": "",
+        "authors": [
+          "Vasileios Klearchos Chatzitolios",
+          "Eleni Panagiotopoulou",
+          "Alberto Moreno",
+          "Eva Ntanasi",
+          "Eirini Mamalaki",
+          "Christopher Papandreou",
+          "Nikolaos Scarmeas",
+          "Elias S. Manolakos"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "Data-Driven Diagnosis Model Learning through Discretization and Dependency Extraction",
+        "url": "",
+        "authors": [
+          "Lukas Moddemann",
+          "Alexander Diedrich",
+          "Ingo Pill",
+          "Henrik Sebastian Steude",
+          "Oliver Niggemann"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "Each Base Learner Should Have Unique Features: Interpretable Stacked Generalization in Audio-based Developmental Health Screening",
+        "url": "",
+        "authors": [
+          "Paulo Mario P. Medina",
+          "Lanz Railey Fermin",
+          "James Patrick Verdan",
+          "Jose Marie Antonio Miñoza",
+          "Sebastian C. Ibañez",
+          "Erika Fille T. Legara"
+        ],
+        "date": "2026-12-10"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2026-12-10",
+    "paperCount": 3,
+    "markdown": "# Explainability Research Digest — 2026-12-10\n\nToday's explainability research pushes beyond post-hoc rationalization, embedding transparency directly into model design and system architecture. The papers span formal argumentation frameworks for decision support, data-driven diagnosis model learning, exact computation of feature importance, and governance-oriented explainability infrastructure—collectively signaling a maturation of the field toward rigorous, domain-grounded, and computationally tractable explanations.\n\n## Formal Argumentation and Explainable Decision Support\n\n[1] addresses the opacity of AI-enabled decision support systems (DSSs) by introducing a novel formalism within computational argumentation that embeds explainability into the design process rather than treating it as a post-hoc addition. The authors represent domains explicitly through structured argument, attack, and explanation schemes, and operationalize the formalism with two algorithms—one that constructs argumentation frameworks from domain specifications and another (implied by the abstract's truncation) that generates explanations from them. Key contributions include a principled bridge between scheme-based knowledge representation and formal argumentation semantics, enabling DSSs to justify recommendations through inspectable argument structures. This matters because it reframes explainability as an architectural commitment for high-stakes DSSs, giving designers a formalism to reason about explanations before deployment rather than retrofitting them afterward.\n\n## Interpretable Diagnosis for Cyber-Physical Systems\n\n[2] tackles the resource-intensive construction of model-based diagnosis representations, which domain experts typically hand-craft even as cyber-physical systems generate abundant time-series data that remains underutilized. The authors introduce DeepAutoDiag, an integrated method that automatically derives diagnosis models from operational data through discretization and dependency extraction, learning an expressive system representation suitable for fault identification. By automating what was previously expert-driven modeling work, the approach lowers the maintenance burden for diagnostic systems while grounding learned models in observable system behavior. This matters for industrial deployment: explainable diagnosis demands representations that engineers can inspect and trust, and data-driven model learning that preserves interpretable dependency structure offers a pragmatic path to scalable, maintainable diagnostics.\n\n## Exact and Efficient Feature Importance\n\n[3] confronts a practical weakness of permutation feature importance (PFI) for decision tree ensembles: because PFI relies on random permutations, practitioners must repeat computations and average, yielding noisy estimates. The authors define Expected Permutation Feature Importance (EPFI)—the average over all possible permutations—and present TreeSweeper, an algorithm that computes it exactly and efficiently via a left-to-right traversal of the ensemble (per the abstract's truncated description). The contribution is a deterministic, variance-free importance measure that eliminates the need for repeated sampling while remaining computationally feasible for tree ensembles. This matters because feature importance is among the most widely consumed explainability artifacts in practice; replacing stochastic approximations with exact computation strengthens reproducibility and trust in explanations delivered to downstream stakeholders.\n\n## Key Takeaways\n\n- Explainability is increasingly treated as a design-time property: [1] embeds explanation schemes directly into DSS architecture, and [2] learns inspectable dependency structures rather than bolting explanations onto black boxes.\n- Formal argumentation offers a rigorous vocabulary (arguments, attacks, explanation schemes) for justifying decisions in high-stakes settings, moving beyond saliency-style explanations [1].\n- Automation is reaching the modeling layer itself: DeepAutoDiag shows diagnosis representations can be derived from time-series data, reducing reliance on scarce domain expertise [2].\n- Stochastic explainability methods have exact counterparts: TreeSweeper computes Expected PFI deterministically, eliminating sampling variance in feature importance for tree ensembles [3].\n- Efficiency remains central to adoption—both [2] and [3] emphasize tractable algorithms (discretization-based learning; exact traversal) as prerequisites for practical explainability.\n- Across all three papers, the through-line is trustworthiness: explanations must be inspectable, reproducible, and grounded in domain structure to be actionable for engineers and decision-makers.",
+    "papers": [
+      {
+        "title": "A Scheme-based Formalism for Explainable Argumentation in Decision Support Systems",
+        "url": "",
+        "authors": [
+          "Nadin Kökciyan",
+          "Federico Castagna",
+          "Isabel Sassoon",
+          "Elizabeth Sklar",
+          "Simon Parsons"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "Data-Driven Diagnosis Model Learning through Discretization and Dependency Extraction",
+        "url": "",
+        "authors": [
+          "Lukas Moddemann",
+          "Alexander Diedrich",
+          "Ingo Pill",
+          "Henrik Sebastian Steude",
+          "Oliver Niggemann"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "TreeSweeper: Expected Permutation Feature Importance for Decision Tree Ensembles",
+        "url": "",
+        "authors": [
+          "Ron Wettenstein",
+          "Alexander Nadel",
+          "Udi Boker"
+        ],
+        "date": "2026-12-10"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-10",
+    "paperCount": 14,
+    "markdown": "# Multimodal Research Digest — December 10, 2026\n\nToday's multimodal research pushes in two directions at once: toward richer, harder benchmarks and datasets that stress real-world heterogeneity (cooperative driving, wearable sensing, agricultural IoT, open-world motion editing), and toward deeper architectural understanding of *why* multimodal models behave as they do—from LoRA rank dynamics to gating mechanisms for faint visual inputs. A recurring thread is the move away from static, one-size-fits-all mechanisms (fixed clipping ranges, per-modality encoders, layout-based routing) toward adaptive, context-aware, and structure-exploiting designs.\n\n## Datasets, Benchmarks, and Evaluation Infrastructure\n\nSeveral papers this cycle invest in the measurement infrastructure that multimodal research currently lacks. **Anymotion** [1] tackles controllable human motion editing, arguing that progress is bottlenecked by the absence of large-scale data, benchmarks, and algorithms. The authors introduce a hierarchical label taxonomy spanning six major categories and 527 fine-grained classes, and curate HME-1M—a dataset of 1.04 million editing quadruplets built via systematic data construction—alongside a benchmark and baseline under an open-world paradigm requiring identity consistency across arbitrary scenes and actions. This matters because motion editing has lagged behind image and video editing precisely due to the combinatorial space of identity, scene, and action.\n\n**CoVL-Bench** [7] targets the untapped intersection of multimodal LLMs and vehicle-infrastructure cooperation, introducing the first vision-language reasoning and planning benchmark for cooperative autonomous driving. The benchmark is built through a human-in-the-loop pipeline covering heterogeneous-view alignment, enrichment, annotation, and verification, addressing the coupled demands of cross-view understanding and trajectory generation. The contribution is significant because individual-vehicle intelligence has received far more MLLM attention than cooperative settings, where cross-view reasoning is essential.\n\nOn the sensing side, **W3-PPG** [9] releases a synchronized multimodal wearable dataset from 48 healthy subjects, with PPG and inertial signals from three devices of differing grades (prototype, consumer, research-grade)—two on the forearm and one on the earlobe—plus demographic and biometric metadata such as skin phototype. The heterogeneity of device grades and placement makes this unusually well-suited to studying generalization in physiological signal processing and activity recognition.\n\nFinally, **Layout Complexity Does Not Predict Extraction Loss** [2] offers a pre-registered negative result of direct practical value: it tests whether visible structural complexity of a PDF predicts whether cheap text extraction will lose content, using a five-tier rubric judged from layout alone. The routing signal is meant to decide—before inference—whether a document goes to plain text plus an SLM or to OCR/VLM/larger models. The finding that layout complexity is not a reliable predictor cautions against intuitive but unvalidated routing heuristics in document pipelines.\n\n## Retrieval, Reasoning, and Structured Multimodal Representation\n\nThree papers rethink how multimodal knowledge is represented and retrieved. **GMM-RAG** [3] observes that RAG frameworks remain predominantly text-only, failing to exploit implicit relational features in multimodal data. It proposes a cross-modal RAG framework combining knowledge-graph enhancement with a unified multimodal embedding module, aiming to capture relational structure across modalities rather than treating retrieval as flat nearest-neighbor search over independent encoders. This is a meaningful step toward RAG systems that can reason over jointly structured multimodal corpora.\n\n**OmniSyntax** [14] makes the most radical representational bet: a training-free framework that represents images, video, audio, 3D scans, and robot scenes as *executable programs*. A coding agent (the reconstructor) writes and revises programs to reconstruct each input, verified by execution without access to the source; a reasoning agent (the solver) then reads programs from multiple modalities jointly to answer questions or control a robot. By eliminating per-modality encoders and alignment training entirely, OmniSyntax challenges the default assumption that each new modality demands its own encoder stack—though its reliance on programmatic reconstructability will be the key question for modalities with poor symbolic structure.\n\n**WorldScape 3.0** [11] pursues persistent, interactive world modeling from a single photo, monocular video, natural language, or multimodal input. Built on an executable, versioned, extensible white-box scene representation, the agentic framework unifies spatial structure, physical causality, continuous editing, and real-time photorealistic synthesis around one evolving state. The emphasis on an *editable white-box* representation—rather than an opaque generative latent—is notable for open-ended interaction and agentic construction.\n\n## Understanding and Improving Multimodal Model Internals\n\nA cluster of papers interrogates mechanisms inside multimodal models rather than proposing new pipelines. **When Gates Block Context** [10] asks where visual supervision reshapes gradients in gated language models, finding that shrinking a visual input toward zero raises its answer-loss gradient by up to twenty-three orders of magnitude—yet thirteen released multimodal checkpoints respond very differently. The current-token gate type organizes the split: SiLU or linear gates close as input shrinks (blocking historical context and amplifying gradients), while sigmoid gates behave differently, with some models recovering residual scale in the first block and others staying near the normalization floor until a later context-mixing block. This mechanistic account of \"faint visual input\" failure modes is exactly the kind of diagnostic the field needs.\n\n**Variance-Aware Sequence Policy Optimization** [4] identifies a *Static Dilemma* in RL for visual reasoning in VLMs: DAPO and GSPO apply identical clipping ranges across all prompts, ignoring extreme heterogeneity in multimodal task difficulty, which truncates exploration on hard tasks while failing to suppress noisy updates on easy ones. The proposed variance-aware approach adapts policy-update constraints per prompt rather than relying on static mechanisms. Given how central RL has become to eliciting VLM reasoning, replacing static hyperparameters with difficulty-sensitive ones is a well-motivated direction.\n\n**Rank Directions Matter** [12] addresses continual learning with LoRA, where sequentially updating a shared adapter overwrites prior knowledge while accumulating task-specific components inflates storage and complicates routing. Exploiting LoRA's rank-one decomposition, the method selects a fixed number of active directions from a persistent pool under a global budget, retaining, reallocating, and reactivating important directions. This reframes continual learning as direction management within a fixed capacity—elegant and parameter-efficient.\n\n## Multimodal Safety and Robustness\n\n**GeoHyper** [5] confronts jailbreak defense for VLMs, empirically showing that complex multimodal attack-context variations significantly weaken the safety-reference signals that inference-time defenses rely on. The proposed geometry-constrained hypernetwork generates context-conditioned LoRA weights derived directly from the joint image–text context rather than from isolated reference signals. The insight that defenses must be conditioned on the *joint* attack context—not externally derived safety references—is a sharp critique of current defense design.\n\n**Enhancing Multimodal Emotion Recognition** [8] combines Swin Transformers with Dynamic Weighted Gating (SWIN-DWG), alternating cross-attention and self-attention to fuse EEG-AudioVideo features, achieving 79.24% mean accuracy (an 8.38% improvement over a recent pipeline). It further proposes non-IID multimodal data partitioning criteria for federated learning on edge devices—an underaddressed practical constraint for affective computing deployments.\n\n## Applications: Driving, Agriculture, and Wearables\n\nBeyond the benchmark paper [7] discussed above, **PRESAGE** [13] predicts pathogen infection timing from asynchronous, heterogeneous agricultural IoT observations, combining a hierarchical Dirichlet-process hidden semi-Markov model (capturing recurrent field conditions and uncertain infection timing) with interpretable crop-health evidence. Predicting *before* symptoms are definitive—and connecting warnings to interpretable evidence—distinguishes it from symptom-driven detection. Together with the wearable dataset [9] and the emotion-recognition pipeline [8], these papers show multimodal methods maturing into domains where sensor asynchrony, device heterogeneity, and label ambiguity are the norm rather than the exception.\n\n## Key Takeaways\n\n- **Infrastructure is catching up to ambition**: Anymotion (1.04M quadruplets), CoVL-Bench (cooperative driving), and W3-PPG (multi-grade wearables) each fill genuine data/benchmark gaps; expect rapid follow-on work in motion editing and cooperative driving specifically [1, 7, 9].\n- **Intuitive heuristics fail under test**: layout complexity does not predict extraction loss, a pre-registered negative result that should discourage unvalidated routing signals in document pipelines [2].\n- **Static mechanisms are the common enemy**: fixed clipping ranges in RL [4], fixed rank budgets in continual learning [12], and fixed safety references in jailbreak defense [5] are all being replaced by context- or variance-adaptive alternatives.\n- **Mechanistic diagnosis of MLLMs is maturing**: the gate-type analysis of faint visual inputs [10] provides a concrete, checkpoints-verified account of a failure mode—gate architecture determines whether residual scale is recovered early or late.\n- **The per-modality encoder assumption is being challenged**: OmniSyntax's training-free program-as-representation approach [14] is a bold existence proof, though its coverage of poorly symbolizable modalities remains the open question.\n- **Multimodal RAG is moving beyond flat text retrieval**: GMM-RAG's graph enhancement and unified embeddings [3] signal a shift toward relationally structured cross-modal retrieval.\n- **Applied multimodal ML is converging on messy real-world constraints**: asynchronous IoT [13], non-IID federated edge data [8], and cross-device signal heterogeneity [9] are now first-class research problems rather than afterthoughts.",
+    "papers": [
+      {
+        "title": "Anymotion: A Dataset, Benchmark, and Baseline for Controllable Human Motion Editing",
+        "url": "",
+        "authors": [
+          "Haiyang Yan",
+          "Jianxin Sun",
+          "Yuhan Wu",
+          "Libin Wang",
+          "Zhiwei Li",
+          "Man Zhang",
+          "Jingdong Chen",
+          "DanDan Zheng"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "Layout Complexity Does Not Predict Extraction Loss: A Pre-Registered Test of a Routing Signal for Small and Large Language Models",
+        "url": "",
+        "authors": [
+          "Riddhiman Sherlekar"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "GMM-RAG:A Cross-Modal Retrieval-Augmented Generation Framework via Graph Enhancement and Unified Multimodal Embedding",
+        "url": "",
+        "authors": [
+          "Jie Wang",
+          "Honghua Huang",
+          "Xi Ge",
+          "Jianhui Su",
+          "Wen Liu",
+          "Shiguo Lian"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "Variance-Aware Sequence Policy Optimization",
+        "url": "",
+        "authors": [
+          "Fangxun Shu",
+          "Yue Liao",
+          "Lei Zhang",
+          "Yongjie Ye",
+          "Haiyang Guo",
+          "Gengyuan Liu",
+          "Liang Xiao",
+          "Shuicheng Yan",
+          "Julian McAuley",
+          "Chao Feng"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "GeoHyper: A Geometry-Constrained Hypernetwork for Context-Conditioned LoRA Generation in Multimodal Jailbreak Defense",
+        "url": "",
+        "authors": [
+          "Xi Wang",
+          "Songlei Jian",
+          "Yiming Zhang",
+          "Xiaopeng Li",
+          "Bin Ji",
+          "Ma Jun",
+          "Baosheng Wang",
+          "Jie Yu"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "Class-Aware Fuzzy Prototype-Based EEG Workload Classification with Cross-Subject and Cross-Session Generalization",
+        "url": "",
+        "authors": [
+          "Ma Lei",
+          "Shi Zhengyang",
+          "Li Ting"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "See Together, Understand Better, Drive Smarter: A Vision-Language Reasoning and Planning Benchmark for Cooperative Autonomous Driving",
+        "url": "",
+        "authors": [
+          "Ying Yuan",
+          "Wenze Zhang",
+          "Chunmian Lin",
+          "Lei Yang",
+          "Chuang Zhang",
+          "Kan Guo",
+          "Zhanwen Liu"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "Enhancing Multimodal Emotion Recognition with Swin Transformers and Dynamic Weighted Gating for Federated Learning on Edge Devices",
+        "url": "",
+        "authors": [
+          "Xuan-Phuc Phan-Nguyen",
+          "Khoi Tran-Minh",
+          "Nga Ly-Tu"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "W3-PPG: A synchronized multimodal dataset of PPG and inertial signals from multiple wearable devices",
+        "url": "",
+        "authors": [
+          "Sofia Escobar Londono",
+          "Danna Valentina Barrientos Garcia",
+          "Irene Rechichi",
+          "Gianluca Amprimo",
+          "Gabriella Olmo",
+          "Luigi Borzì"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "When Gates Block Context: Faint Visual Inputs in Multimodal Models",
+        "url": "",
+        "authors": [
+          "Boyuan Sun",
+          "Xin Liu",
+          "Bo-Wen Yin",
+          "Modi Jin",
+          "Derek Li",
+          "Bryan Dai",
+          "Chi Liu"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "WorldScape 3.0: Reality-Grounded Agentic World Models for Open-Ended Interaction",
+        "url": "",
+        "authors": [
+          "Jianjie Fang",
+          "Xin Zhang",
+          "Peizhi Tang",
+          "Zhiheng Zheng",
+          "Zhaolu Wang",
+          "Ziyou Wang",
+          "Liangwei Qin",
+          "Lizhi Sun",
+          "Rongze Tang",
+          "Yuhao Shi",
+          "Jiacheng Xu",
+          "Xuyuan Liu",
+          "Honglin Zhang",
+          "Hongjin Chen",
+          "Haisheng Su",
+          "Chen Gao",
+          "Xinlei Chen",
+          "Wei Wu",
+          "Yong Li"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "Rank Directions Matter: Retaining, Reallocating, and Reactivating LoRA Directions for Continual Learning",
+        "url": "",
+        "authors": [
+          "Hao Yu",
+          "Quan Cheng",
+          "Lijun Zhang"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "PRESAGE: Early Pathogen Detection via Interpretable Neural Sequence Modeling on Multi-Modal Agricultural IoT Data",
+        "url": "",
+        "authors": [
+          "Juan Esteban Vargas",
+          "Adam Piaseczny",
+          "Seohyun Lee",
+          "Mehdi Karbalayghareh",
+          "Jiangshan Wang",
+          "Andrew D. Balmos",
+          "Amit Kumar Barui",
+          "Aaron C. Ault",
+          "Lia A. Stanciu",
+          "Mohit S. Verma",
+          "David J. Love",
+          "James V. Krogmeier",
+          "Christopher G. Brinton"
+        ],
+        "date": "2026-12-10"
+      },
+      {
+        "title": "OmniSyntax: Code as a Unified Multimodal Representation for Agents",
+        "url": "",
+        "authors": [
+          "Yuanhao Ban",
+          "Hengguang Zhou",
+          "Jiaqi Feng",
+          "Xiaohuan Pei",
+          "Justin Cui",
+          "Cho-Jui Hsieh"
+        ],
+        "date": "2026-12-10"
+      }
+    ]
+  }
+]
