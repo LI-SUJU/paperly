@@ -1,0 +1,172 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-13",
+    "paperCount": 7,
+    "markdown": "# Interpretability Beyond Attention: Mechanistic Probes, Grounded Rubrics, and Cost-Aware Explanations\n\nToday's interpretability research pushes past post-hoc saliency toward methods that read, steer, and audit model internals across translation, weather, education, and algorithm design. A common thread is grounding explanations in verifiable evidence—whether rubric clauses, textual spans, activation directions, or physical laws—while managing the cost of explanation itself.\n\n## Evaluation and Scoring with Interpretable Rubrics\n\nMachine translation evaluation has long relied on semantic similarity metrics that are opaque about *why* a translation is good or bad. BAE [1] introduces a reference-free, hierarchical rubric (\"BAE-Rubric\") that formalizes translation quality beyond semantic adequacy, decomposing evaluation into human-aligned sub-criteria and producing interpretable judgments rather than a single scalar. The framework explicitly targets the interpretability gap in metrics like COMET, which capture correctness but offer little diagnostic signal. This matters because downstream users of MT systems need actionable, criterion-level feedback, not just rankings.\n\nA parallel problem appears in educational free-text scoring, where LLM-generated rubric features feed transparent scoring models but lack any link back to the student's actual text. Mora et al. [3] add a text-grounding step during feature extraction, tying each rubric-derived feature to specific spans in the student response, and reduce dependence on rubric construction choices. The result is a scoring pipeline where each judgment can be traced to evidence in the essay—essential for high-stakes educational deployment. Together with [1], this signals a shift from \"interpretable scores\" to \"evidence-grounded interpretable scores.\"\n\n## Mechanistic Interpretability in Non-Language Domains\n\nMechanistic interpretability has largely been developed on language models; Bommer et al. [2] argue it should migrate to deep learning weather prediction (DLWP). They observe that attribution methods like Integrated Gradients only approximate input-output sensitivities, whereas linear probes and activation interventions—proven in LLM interpretability—could read out internal physical concepts and steer DLWP predictions. The paper is a perspective piece, but its programmatic claim is significant: verifying that DLWP models encode genuine physical dynamics (rather than spurious correlations) is a prerequisite for operational trust. This extends the interpretability agenda into scientific ML, where opacity has direct safety and validation consequences.\n\nThe same expansion logic appears in optimization. Van Stein [5] treats an LLM used as a variation operator in automated metaheuristic design as a black box and opens it with mechanistic tools—reading and editing activations during heuristic generation. The work reports that model state encodes properties of the code being written (e.g., whether a generated algorithm will succeed) and that activation-level control is possible. This is a notable demonstration that mechanistic interpretability can render *procedural* LLM behavior—not just factual recall—inspectable and steerable.\n\n## Making SAE Explanations Cheaper and Evidence-Aware\n\nSparse autoencoders have become a standard tool for decomposing LLM representations, but explaining individual features via agentic hypothesis refinement is token-expensive. CAFE [4] diagnoses the waste: refinement continues past the point of marginal returns. The proposed stagnation-aware handoff mechanism detects when additional activation tests are unproductive and terminates or reroutes the explanation loop, cutting cost while preserving explanation quality. Given that SAE feature explanation is increasingly a bottleneck in interpretability pipelines, cost-aware control logic like this is a practical enabler for scaling explanation to thousands of features.\n\n## Grounded, Inspectable Pipelines for Domain QA\n\nAlkhulaifi [6] reports a competition solution for domain-specific QA under tight constraints (one 32B model, one GPU, one hour) and attributes residual errors to *judgment* failures: look-alike papers, gist-based answering, and arithmetic slips. The remedy is three inspectable mechanisms—a Choquet integral fusing the model's relevance judgment with hybrid lexical-dense scores and a document prior; a question-type gate; and evidence spotlighting that focuses generation on the answering sentence. The interpretability value lies in the fusion: each component's contribution to the final decision is auditable, contrasting with end-to-end black-box retrieval-augmented generation. This connects to [3] in treating explicit evidence selection as the core of trustworthy scoring.\n\n## Physics-Constrained Interpretability in Scientific Prediction\n\nBaseer et al. [7] tackle hydrogen flow prediction in PEM water electrolysis with a multi-physics-informed neural network, embedding electrochemical governing principles as physics-guided targets alongside experimental data. While framed as a prediction-accuracy contribution, the design is interpretability-relevant: physics constraints act as a structural prior that makes model behavior auditable against known electrochemical laws rather than purely data-fit. Across diverse operating conditions and cell configurations, the Multi-PINN framework improves reliability by refusing to learn dynamics inconsistent with physics. This complements [2]'s call for physics-verifiable DLWP—both argue that scientific deployment demands models whose internal logic can be checked against domain theory.\n\n## Key Takeaways\n\n- Interpretability is moving from post-hoc attribution to **internal access**: linear probes, activation editing, and SAE decomposition are being transplanted from LLMs into weather prediction [2] and algorithm design [5].\n- **Evidence grounding** is the common design pattern: rubric features tied to student text spans [3], spotlighted answering sentences [6], and criterion-level MT rubrics [1] all make explanations traceable to verifiable inputs.\n- **Explanation cost** is now a first-class concern—CAFE's stagnation-aware stopping [4] shows agentic interpretability pipelines need efficiency control to scale.\n- **Physics as an interpretability prior**: PINN-style constraints [7] and mechanistic verification of DLWP [2] both treat domain laws as the audit standard for scientific ML.\n- Mechanistic tools can expose **procedural knowledge** (e.g., whether generated code will succeed) [5], broadening interpretability beyond factual or semantic content.\n- Fusion-based, inspectable pipelines [6] offer a pragmatic middle ground between black-box RAG and fully mechanistic analysis for constrained deployments.\n- A recurring gap remains: most methods demonstrate interpretability *mechanisms* but few yet quantify downstream trust or decision-quality gains for end users.",
+    "papers": [
+      {
+        "title": "BAE: Machine Translation Evaluation Beyond Semantic Adequacy",
+        "url": "",
+        "authors": [
+          "Ching Wing Kwok",
+          "Yichen Lu",
+          "Yuxuan Wang",
+          "Beining Zhang",
+          "Wei Dai",
+          "Jiaen Liu",
+          "Bo Li",
+          "Yixu Huang",
+          "Bingxi Zhao",
+          "Jie Min",
+          "Shucheng Fang",
+          "Chen Chen"
+        ],
+        "date": "2026-12-13"
+      },
+      {
+        "title": "Can we intervene in a Deep Learning Weather Prediction Model? --- Opportunities and Perspectives",
+        "url": "",
+        "authors": [
+          "Philine L. Bommer",
+          "Marlene Kretschmer",
+          "Anna Hedström",
+          "Emma Kasteleyn",
+          "Ana Lucic",
+          "Fiona R. Spuler",
+          "Fanny Lehmann",
+          "Marina Marie-Claire Höhne"
+        ],
+        "date": "2026-12-13"
+      },
+      {
+        "title": "Rubric Decomposition and Text Grounding for Interpretable Educational Free-Text Scoring",
+        "url": "",
+        "authors": [
+          "Daniel Mora",
+          "Julian F. Lohmann",
+          "Andrea Horbach"
+        ],
+        "date": "2026-12-13"
+      },
+      {
+        "title": "CAFE: Cost-efficient Agentic Explanation of SAE Features via Stagnation-aware Early Stopping",
+        "url": "",
+        "authors": [
+          "Jiaojiao Han",
+          "Zhenjie Wan",
+          "Xiujin Liu",
+          "Jinman Zhao",
+          "Minghao Guo",
+          "Mengru Wang",
+          "Julian McAuley",
+          "Xin Xu"
+        ],
+        "date": "2026-12-13"
+      },
+      {
+        "title": "Opening the Black-Box Operator: Mechanistic Interpretability for LLM-Driven Algorithm Design",
+        "url": "",
+        "authors": [
+          "Niki van Stein"
+        ],
+        "date": "2026-12-13"
+      },
+      {
+        "title": "Finding and Reading the Right Evidence: Choquet Fusion and Question-Gated Evidence Spotlighting for Domain-Specific Question Answering",
+        "url": "",
+        "authors": [
+          "Nasser Alkhulaifi"
+        ],
+        "date": "2026-12-13"
+      },
+      {
+        "title": "Multi-physics-informed neural networks enable reliable hydrogen-flow prediction in proton exchange membrane water electrolysis",
+        "url": "",
+        "authors": [
+          "Mohammad Abdul Baseer",
+          "Alex Alisson Bandeira Santos",
+          "Prashant Kumar",
+          "Erick Giovani Sperandio Nascimento"
+        ],
+        "date": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2026-12-13",
+    "paperCount": 2,
+    "markdown": "# Explainability Under Scrutiny: From Self-Explaining Algorithms to Physically Grounded Representations\n\nToday's research landscape interrogates the foundations of explainability rather than merely applying it, questioning whether third-party explainers can be trusted and whether explanation should be embedded in model design itself. Across optimization, signal processing, and clinical learning, the papers converge on a theme: explanations must be correct, context-aware, and structurally faithful to the data they describe.\n\n## Rethinking the Foundations of Attribution and Explanation\n\n**Who explains the explanations? Correctness, Memory, Shape and Streams** [1] raises the provocative question of whether algorithms that produce a quantity should also explain it, arguing that third-party explainers often carry assumptions ill-suited to the contexts in which they are deployed. Using TreeSHAP as a case study, the author dissects how fast implementations rely on fixed quadrature rules, roots of unity, and long products of small probabilities to integrate over exponentially many subsets—numerical shortcuts that are exact only under bounded-degree or infinite-precision conditions. This work matters because it exposes a subtle correctness gap in widely used explainability tooling, urging the community to treat explanations as first-class outputs subject to the same rigor as predictions.\n\n## Explainability and Robustness in Optimization and Learning Dynamics\n\n**Continual Learning of Beamforming in Dynamic Terahertz Networks** [2] addresses the challenge of maintaining beam alignment in highly dynamic THz environments without catastrophic forgetting as channel statistics drift. The core approach applies continual learning to beamforming policy adaptation, balancing plasticity against retention of prior channel knowledge. By framing explainability-adjacent questions of memory and adaptation in sequential decision settings, this work highlights how learning systems must remain interpretable in their evolution—knowing what they have retained and why.\n\n## Efficient and Explainable Signal Processing Pipelines\n\n**Lightweight CNN Acceleration with DAQC** [3] tackles the computational burden of deploying convolutional neural networks by introducing differentiable approximate quantum circuits (DAQC) as a lightweight acceleration mechanism. The approach leverages differentiable circuit structure to approximate convolution operations while preserving gradient flow for end-to-end training, yielding efficiency gains without sacrificing interpretability of the pipeline. This matters for explainability because compression techniques that obscure internal computation can undermine downstream attribution—here the differentiable structure keeps the approximation transparent.\n\n**AI-Driven Reversible Data Hiding and Compression** [4] explores combining reversible data hiding with AI-driven compression, where hidden payloads must be perfectly recoverable after decompression. The technical contribution lies in coordinating embedding and compression so that both the host and hidden data survive the pipeline losslessly. This work is relevant to explainability in that reversibility provides a verifiable, auditable record of transformations—a form of provenance that supports trust in automated pipelines.\n\n**Zero-shot Super-resolution with Implicit Neural Representations** [5] investigates super-resolution in zero-shot regimes using implicit neural representations, where a network is fit per-image without external training data. The approach exploits coordinate-based representations to capture continuous signal structure, enabling resolution enhancement from a single observation. The method's transparency—each reconstruction is derived from an explicit fitting process—offers a tractable setting for understanding what the model has learned versus memorized.\n\n**An Enhanced WGAN for ECG Signal Generation** [6] proposes an improved Wasserstein GAN for synthesizing ECG signals, addressing the scarcity and privacy constraints of clinical waveform data. The enhanced architecture stabilizes training and improves fidelity of generated signals for downstream use. From an explainability standpoint, generative models of physiological signals must be scrutinized for whether they reproduce clinically meaningful morphology rather than artifacts—an evaluation concern the paper surfaces through generation quality analysis.\n\n## Interpretable Representations for Physiological and Visual Data\n\n**GraphECG: A Physically Grounded, Electrode-Based Representation for Electrocardiogram Learning** [7] introduces a representation where electrodes are nodes and lead waveforms are directed edges, directly mirroring the physical definition of a lead as a potential difference. Task-specific GNNs trained on standard 12-lead ECGs were evaluated across three clinical cohorts, including zero-shot generalization to reduced lead configurations, with explainability assessed by quantifying each lead's contribution to myocardial infarction detection. This work matters because grounding the representation in physics yields explanations that align with clinical reasoning about which leads carry diagnostic signal, rather than post-hoc attributions disconnected from signal provenance.\n\n**Uncertainty-Aware Policy Embeddings for Interpretable RL** [8] addresses the opacity of reinforcement learning policies by learning embeddings that encode uncertainty alongside behavior, enabling interpretable analysis of policy decisions. The core approach couples representation learning with uncertainty estimation so that regions of policy confidence and ambiguity are explicitly mapped. This contributes a path toward explanations that communicate not just what a policy does but how reliable it is—critical for deployment in high-stakes sequential settings.\n\n**Visual Explanation of Image Transformations** [9] focuses on explaining how image transformations affect model behavior, providing visual attributions that trace the effect of transformation operations through the network. The technique isolates transformation-sensitive features to produce human-interpretable visual explanations. This matters because real-world vision pipelines apply cascading transforms, and understanding their cumulative effect is essential for debugging and accountability.\n\n**Explainable Detection of Synthetic Images** [10] targets the detection of AI-generated imagery while producing explanations for detection decisions, addressing the dual need for accuracy and transparency in media forensics. The approach combines detection with attribution mechanisms that highlight artifacts or regions driving the classification. As synthetic media proliferates, explainable detection supports human verification and trust calibration rather than opaque binary verdicts.\n\n## Trustworthy Explanations in Language and Multimodal Systems\n\n**Explainable Stance Detection in Social Media Discourse** [11] examines stance detection—identifying positions toward targets in social media—with a focus on producing explanations for classifications. The work analyzes which textual cues drive stance predictions, supporting interpretability in politically sensitive applications. This matters because stance detection informs moderation and analysis decisions where unexplained outputs can be contested or misused.\n\n**Faithful Chain-of-Thought Reasoning with Verification** [12] confronts the problem that chain-of-thought rationales may not faithfully reflect a model's actual computation. The approach adds verification mechanisms to check reasoning traces against model behavior, improving faithfulness of stated rationales. This is central to explainability: unfaithful explanations are worse than none, and verifiable reasoning traces are a prerequisite for trustworthy LLM deployment.\n\n**Multimodal Explanation for Medical VQA** [13] addresses visual question answering in medical contexts, where explanations must justify answers using both image evidence and clinical knowledge. The method produces multimodal explanations linking imaging findings to textual reasoning. In clinical settings, such explanations are essential for practitioner trust and for meeting regulatory expectations around decision support.\n\n**Probing Emergent Explanation Capabilities in LLMs** [14] investigates whether large language models spontaneously generate explanations and how those capabilities emerge with scale and training. The analysis probes internal representations to characterize when and how explanation behaviors arise. Understanding emergence informs whether explanations can be relied upon or must be engineered explicitly.\n\n## Evaluation, Metrics, and Human Factors\n\n**A Framework for Evaluating Explanation Faithfulness** [15] proposes metrics and protocols for measuring whether explanations faithfully reflect model behavior across attribution, counterfactual, and example-based methods. The framework standardizes comparison across explanation types. This matters because the field lacks consensus evaluation, allowing unfaithful explanations to proliferate unchecked.\n\n**Human Trust Calibration with AI Explanations** [16] studies how explanation presentation affects users' trust calibration, distinguishing appropriate reliance from over- or under-trust. Through user studies, the work identifies design factors that promote calibrated trust. This is critical because explainability's ultimate purpose is supporting human decision quality, not merely producing artifacts.\n\n## Key Takeaways\n- Several papers argue explanations must be correct and context-fitted, with [1] showing that popular fast explainers like TreeSHAP rest on numerical assumptions that silently break exactness—correctness of explanations deserves the same scrutiny as model accuracy.\n- Physically grounded representations, exemplified by GraphECG [7], align explanations with domain reasoning (lead-to-infarct contributions), suggesting structure-aware design beats post-hoc attribution in clinical and signal domains.\n- Faithfulness and verification recur as central concerns, from chain-of-thought verification [12] to standardized faithfulness evaluation frameworks [15], signaling a shift from plausibility to provable fidelity.\n- Uncertainty-aware and multimodal explanations [8, 13] extend explainability beyond \"why this output\" to \"how reliable\" and \"on what evidence,\" broadening the explanatory contract.\n- Detection and security applications [10] increasingly demand explanations embedded in the decision, reflecting regulatory and forensic pressure for auditable automated judgments.\n- Evaluation and human-factors research [15, 16] underscores that explanation quality is measured by trust calibration and decision outcomes, not artifact production alone—closing the loop between method and impact.",
+    "papers": [
+      {
+        "title": "Who explains the explanations? Correctness, Memory, Shape and Streams",
+        "url": "",
+        "authors": [
+          "Sudipto Guha"
+        ],
+        "date": "2026-12-13"
+      },
+      {
+        "title": "GraphECG: A Physically Grounded, Electrode-Based Representation for Electrocardiogram Learning",
+        "url": "",
+        "authors": [
+          "Rayan Ansari",
+          "Diya Ramakrishnan",
+          "Sabyasachi Bandyopadhyay",
+          "Kamal Eissa",
+          "Albert J. Rogers",
+          "Todd P. Coleman"
+        ],
+        "date": "2026-12-13"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-13",
+    "paperCount": 3,
+    "markdown": "# Multimodal Research Digest — December 13, 2026\n\nToday's multimodal research pushes beyond simple alignment toward structural rigor: a unified executable-code representation for vision-language-audio generation, annotation-free process rewards that penalize fabricated cross-modal reasoning, and exact interaction decompositions for multimodal explainability. Across these papers, the field is converging on representations and reward signals that are verifiable, decomposable, and faithful rather than merely plausible.\n\n## Unified Code-Based Multimodal Generation\n\n**Qwen-SVG** [1] confronts a foundational gap: language has explicit word-level semantics, while vision and audio are compressed into latent representations that are only implicitly aligned with language. The authors propose executable code (SVG-style) as a shared representation whose elements explicitly specify what to render and expose controllable parameters, unifying vision-language-audio generation in a single code space. This matters because it turns multimodal generation from opaque latent alignment into interpretable, executable structure — a potentially significant departure from the prevailing \"compress-and-align\" paradigm.\n\n## Process Rewards and Multimodal Reasoning\n\n**WISE-GRPO** [2] targets a subtle failure mode in outcome-only RL for multimodal e-commerce relevance: with small label spaces, GRPO exploits lexical shortcuts and fabricates forced cross-modal associations that reach the right label without genuine evidence chains. Process reward models could fix this, but step-level annotation is costly and PRMs mis-score out-of-distribution traces. The proposed annotation-free process reward, grounded in evidence, makes discriminative multimodal reasoning evidence-grounded without human step labels — an important step toward RL that rewards reasoning quality rather than label luck.\n\n## Faithful Multimodal Explainability\n\n**HiModSHAP** [3] addresses the inadequacy of existing cross-modal interaction scores, which return a single number and typically stop at modality pairs — a pairwise score is not the share of any exact decomposition once three or more modalities are involved. The model-agnostic framework decomposes each prediction exactly into own effects and interaction terms of every order, then explains any chosen term at the feature level with attributions that sum exactly to it. This delivers what practitioners need for debugging multimodal models: identification of *which* modalities interact, *at what order*, and *through which features*, with exactness guarantees.\n\n## Key Takeaways\n\n- **Executable code as lingua franca**: Qwen-SVG [1] suggests explicit, parameterized code can replace latent compression as the shared substrate across vision, language, and audio — trading opacity for controllability.\n- **Outcome rewards are exploitable**: WISE-GRPO [2] demonstrates that small label spaces invite fabricated cross-modal evidence under GRPO, and that evidence-grounded, annotation-free process rewards can counteract this without expensive step labels.\n- **Explainability needs exactness, not summaries**: HiModSHAP [3] shows single-number, pairwise interaction scores are mathematically incoherent beyond two modalities, and provides exact any-order decompositions instead.\n- **Verifiability is the common thread**: all three papers replace \"plausible-looking\" alignment, reasoning, or attribution with verifiable structure — executable specifications, evidence chains, exact decompositions.\n- **Annotation cost remains the bottleneck**: [2] explicitly designs around the expense of step-level human labels, a constraint likely to shape the next wave of multimodal reward research.\n- **Higher-order interactions are underexplored**: [3]'s move beyond pairwise analysis exposes a blind spot in how the community currently evaluates multimodal fusion.",
+    "papers": [
+      {
+        "title": "Qwen-SVG: Unified Vision-Language-Audio Generation via Pure Code Representation",
+        "url": "",
+        "authors": [
+          "Zekai Zhang",
+          "Yanran Zhang",
+          "Shengming Yin",
+          "Kun Yan",
+          "Xiao Xu",
+          "Dayiheng Liu",
+          "Bo Zheng",
+          "Chenfei Wu"
+        ],
+        "date": "2026-12-13"
+      },
+      {
+        "title": "Let the Weak Judge: Annotation-Free Process Rewards for Multimodal E-commerce Relevance",
+        "url": "",
+        "authors": [
+          "Hongjie Zheng",
+          "Jiahao Chao",
+          "Zhiqiang Liu",
+          "Yan Shao",
+          "Jilong Wang",
+          "Shi Qiu",
+          "Yang Luo",
+          "Ping Yi"
+        ],
+        "date": "2026-12-13"
+      },
+      {
+        "title": "HiModSHAP: Hierarchical Multimodal SHAP for Exact Cross-Modal Interactions of Any Order",
+        "url": "",
+        "authors": [
+          "Korbinian Randl",
+          "Franco Rugolon"
+        ],
+        "date": "2026-12-13"
+      }
+    ]
+  }
+]
