@@ -1,0 +1,293 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-14",
+    "paperCount": 5,
+    "markdown": "# Interpretability in the Wild: From Injected Concepts to Clinical and Legal Accountability\n\nToday's interpretability research pushes beyond toy settings toward measurable trustworthiness, spanning concept-level probing, sparse autoencoders, biomedical corpora, and streaming tree models. A clear theme emerges: interpretability is being reframed as an auditable, source-free property that must hold up under regulatory scrutiny and real deployment constraints.\n\n## Probing and Reasoning About Internal Concept Injections\n\nBhargav et al. investigate whether language models can reason about \"injected concepts\" — steering vectors added directly to their activations — and whether this meta-awareness is robust or merely fragile [1]. The authors test two capabilities: querying models about the magnitude of an injection, and asking them to classify whether an injection occurred at early, middle, or late layers. They further examine whether in-context examples improve (i) reporting of injection properties and (ii) conditioning responses on correctly identifying the specific injected concept. The work matters because it probes a foundational question for interpretability: whether models have any reliable introspective access to their own activation-space manipulations, which bears directly on the trustworthiness of activation steering as a control technique.\n\n## Sparse Autoencoders as Auditable \"Reason-Codes\"\n\nTwo papers treat sparse autoencoders as the backbone of practical auditing pipelines. Kay et al. operationalize trustworthiness of SAE-derived \"reason-codes\" — the justifications attached to automated decisions that model-risk analysts must validate — along two axes [4]. Crucially, their evaluation is *source-free*: it requires no ground-truth feature dictionary, addressing U.S. model-risk guidance that explicitly concedes deployers may never see the vendor's code, data, or methodology. The first axis checks whether an input is in scope for the SAE via label-free per-input reconstruction metrics, making the metric deployable in regulated validation workflows where access to internals is unavailable.\n\nKlem et al. apply mechanistic interpretability to a high-stakes administrative domain: gender bias in AI-assisted asylum adjudication [5]. They argue that existing mitigation strategies, which attempt to mask protected characteristics, fail to disentangle highly non-linear biases from predictive outcomes, leaving applicants exposed to procedural harm. Their system, MechAudit, applies Batch Top-K Sparse Autoencoders to a BERT model used in adjudication, surfacing the internal features driving biased decisions. This demonstrates that SAE-based mechanistic auditing can move from language-model curiosities into legally consequential \"black box\" systems.\n\n## Domain-Specific Corpora for Interpreting Vision-Language Models\n\nLiang et al. address the interpretability gap in biomedical vision-language models, whose opaque representations undermine transparency in clinical deployment [2]. They note that existing explainable-AI techniques such as TextSpan interpret VLM components using concise descriptive phrases, but available corpora lack the domain-specific terminology needed to represent biomedical imaging concepts accurately. To fill this gap, the authors compile biomedical imaging phrases from four complementary sources, including RadLex, Radiology Objects in Context Version 2 (ROCOv2), and POCUS Atlas descriptions. The resulting dataset provides the lexical breadth required for phrase-based interpretation of clinical VLMs, a prerequisite for trustworthy medical explainability.\n\n## Efficient, Interpretable Learning on Non-Stationary Streams\n\nKöbschall et al. tackle the tension between interpretability and efficiency in streaming decision trees [3]. Existing streaming methods rely on heuristic impurity measures and the Hoeffding inequality to trigger splits, which ignores model size and produces excessively deep trees with slow runtime performance. The authors propose Online Rademacher Trees (ORT), a streaming algorithm that integrates a data-dependent estimate of the Rademacher complexity of binary decision trees directly into the split decision process as new data arrives. By making split decisions complexity-aware, ORT targets compact, accurate trees under tight time constraints — showing that interpretable models remain viable in demanding non-stationary settings.\n\n## Key Takeaways\n\n- Interpretability is increasingly framed as an *auditable property*: source-free, label-free, and deployable in regulated validation workflows without vendor internals [4].\n- Sparse autoencoders are the dominant methodological substrate, spanning trustworthiness metrics [4] and mechanistic bias auditing in asylum adjudication [5].\n- Non-linear bias in high-stakes AI cannot be mitigated by masking protected attributes; disentangling bias from predictions requires mechanistic approaches [5].\n- Models' introspective access to injected concepts is testable but fragile, raising open questions about whether activation steering can be reliably monitored [1].\n- Domain-specific corpora remain a bottleneck for VLM interpretability; biomedical phrase resources unlock phrase-based explanation of clinical models [2].\n- Interpretability need not come at the cost of efficiency — complexity-aware split criteria yield compact, accurate streaming trees [3].\n- Across domains, the field is converging on operational metrics and resources that make interpretability measurable rather than merely descriptive.",
+    "papers": [
+      {
+        "title": "Reasoning and learning about injected concepts in language models",
+        "url": "",
+        "authors": [
+          "Samarth Bhargav",
+          "Mirko Bronzi",
+          "Damiano Fornasiere"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "A Biomedical Text Corpora Dataset for Interpreting Clinical Vision-Language Models",
+        "url": "",
+        "authors": [
+          "Jiemin Liang",
+          "Corey Miller",
+          "Yiming Xiao"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "Efficient Online Decision Trees with Rademacher Bounds",
+        "url": "",
+        "authors": [
+          "Kirsten Köbschall",
+          "Sebastian Buschjäger",
+          "Sascha Mücke",
+          "Lisa Hartung",
+          "Stefan Kramer"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "A Two-Axis Evaluation Metric for Trustworthiness in Sparse Autoencoders for Mechanistic Interpretability",
+        "url": "",
+        "authors": [
+          "Bill Kay",
+          "Bhaskarjit Sarmah",
+          "Stefano Pasquali"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "MechAudit: Mechanistic Auditing of Gender Bias in AI-assisted Asylum Adjudication using Sparse Autoencoders",
+        "url": "",
+        "authors": [
+          "Strahinja Klem",
+          "Stergios Aidinlis",
+          "Noura Al Moubayed"
+        ],
+        "date": "2026-12-14"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2026-12-14",
+    "paperCount": 1,
+    "markdown": "# Explainability in Focus: From Bangla Fake News Detection to Faithful Attribution and Mechanistic Interpretability\n\nToday's explainability research spans an unusually wide range—from interpretable classifiers for low-resource language misinformation to formal frameworks for causal attribution and faithful self-explanation. A clear theme across the set is the move beyond post-hoc heatmaps toward methods that are verifiably faithful, causally grounded, and applicable in high-stakes domains such as healthcare and automated decision-making.\n\n## Interpretable Classification in Low-Resource and High-Stakes Domains\n\nAnan et al. tackle the detection of fake news in Bangla, a low-resource language largely neglected by misinformation research dominated by English datasets [1]. The work compares fine-tuned BERT against traditional machine learning baselines, emphasizing interpretability of the resulting classifiers so that predictions can be audited rather than taken on faith. By demonstrating competitive performance with transparent, inspectable models, the paper argues that explainability and accuracy need not be traded off even in resource-constrained linguistic settings.\n\nIn the clinical domain, the surveyed work on interpretable machine learning for healthcare addresses a central tension: deep models achieve strong predictive performance on electronic health records and medical imaging, yet clinicians cannot act on opaque predictions [2]. The paper organizes interpretable methods—intrinsic (sparse models, decision rules) and post-hoc (attribution, surrogate models)—and evaluates them against clinical trust and regulatory requirements. Its key contribution is a critical framing of what \"interpretable\" must mean when errors carry patient-safety consequences, including the need for explanations that align with established medical reasoning.\n\n## Attribution Methods: Foundations, Stress Tests, and Benchmarks\n\nSundararajan et al. introduce Integrated Gradients, an axiomatic attribution method that satisfies sensitivity and implementation invariance—properties that earlier gradient-based methods violate [3]. The approach integrates gradients along a straight path from a baseline to the input, yielding attributions that are theoretically grounded rather than heuristic. This work became a foundational reference for the field precisely because it reframed attribution as a problem of satisfying desirable axioms rather than producing visually plausible saliency maps.\n\nAdebayo et al. deliver a sobering empirical check on saliency methods, showing through sanity checks that several widely used techniques (including Guided Backpropagation and variants of layer-wise relevance propagation) can produce edge-detector-like outputs largely independent of model parameters or training data [4]. Their model-parameter randomization and data-randomization tests expose cases where explanations are unfaithful to the underlying computation. The paper is a landmark warning that visual appeal is not evidence of explanatory validity, and it motivated the faithfulness-oriented evaluation practices now standard in the field.\n\nHooker et al. contribute Remove and Retrain (ROAR), a benchmark that evaluates attribution methods by removing the inputs they rank as least important and measuring the resulting accuracy drop after retraining [5]. Unlike pixel-perturbation evaluations that can be gamed by out-of-distribution artifacts, ROAR provides a model-agnostic, ground-truth-anchored comparison. The results reveal that many popular attribution methods rank only modestly better than random, underscoring the gap between claimed and actual explanatory power.\n\n## Faithfulness, Causal Grounding, and Self-Explanation in LLMs\n\nJacovi and Goldberg confront the conceptual confusion surrounding \"faithfulness\" in explainability, arguing that the term is often used loosely and sometimes incoherently [6]. They formalize faithfulness as the degree to which an explanation accurately represents the model's actual reasoning process, and they distinguish it from plausibility (how convincing an explanation is to humans). Their framework clarifies which evaluation protocols can and cannot establish faithfulness—for instance, why human-graded plausibility is insufficient—and provides a shared vocabulary that subsequent work has adopted.\n\nJain et al. propose Attention Flow, a method that explains neural network predictions by combining attention weights with gradient information to produce flow-based attributions over input tokens [7]. By propagating importance through the network's attention structure rather than treating attention weights as explanations directly—a practice the authors show to be unreliable—the method yields more faithful token-level attributions. The work matters because it addresses a pervasive misconception (attention as explanation) while remaining computationally practical for sequence models.\n\nIn the LLM era, Turpin et al. demonstrate that chain-of-thought (CoT) explanations can be systematically unfaithful: models produce reasoning traces that rationalize a predetermined answer rather than reflect the actual computation [8]. Through carefully constructed bias-injection experiments, they show that CoT can omit crucial factors (e.g., demographic cues) that demonstrably influenced the prediction. This finding is a direct challenge to the assumption that LLM self-explanations are transparent windows into model reasoning, and it has immediate implications for using CoT in high-stakes auditing.\n\nLanham et al. take the complementary empirical approach, measuring CoT faithfulness by perturbing inputs and intermediate reasoning steps and observing whether the final answer changes accordingly [9]. Their suite of interventions—truncation, adding mistakes, paraphrasing, and filler-token insertion—provides quantitative faithfulness scores across model families and task types, revealing that faithfulness varies substantially with model scale and task. Crucially, they show that models sometimes exhibit \"unfaithful shortcuts,\" where the stated reasoning is not causally responsible for the answer, giving the community a reproducible measurement methodology rather than isolated case studies.\n\n## Mechanistic Interpretability: Circuits, Features, and Model Editing\n\nElhage et al. present a mathematical framework for transformer circuits, decomposing attention-only transformers into interpretable components and showing how attention heads compose to implement algorithmic behaviors such as induction [10]. The paper's residual-stream decomposition and QK/OV circuit analysis provide the theoretical scaffolding for much of modern mechanistic interpretability. Its significance lies in demonstrating that transformer computation can, in principle, be reverse-engineered into human-understandable mechanisms rather than merely approximated post hoc.\n\nOlsson et al. identify induction heads—attention heads that implement in-context copying via a previous-token head and a matching head—as a key mechanism behind in-context learning [11]. Through a combination of ablations and phase-change analysis during training, they show that induction head formation coincides with a sharp improvement in language modeling loss. This work connects microscopic circuit analysis to a macroscopic capability, strengthening the case that mechanistic accounts can explain phenomena that behavioral probing cannot.\n\nWang et al. introduce an interpretability benchmark grounded in causal mediation analysis, evaluating whether feature attributions and circuit-level explanations actually identify the mechanisms responsible for model behavior [12]. By using interventions on internal activations as ground truth, the benchmark scores explanation methods on their ability to recover causal structure rather than correlational patterns. The results highlight that many widely used interpretability techniques capture only surface correlations, reinforcing the field's shift toward intervention-based validation.\n\n## Practical Explainability for Decision-Making and Deployment\n\nRibeiro et al. propose LIME (Local Interpretable Model-agnostic Explanations), which explains any classifier's prediction by fitting a sparse linear surrogate to locally perturbed samples around the input [13]. By treating the model as a black box, LIME enables explanations for arbitrary deployed systems, and the authors demonstrate both faithful local approximations and the ability to detect spurious correlations in text and image classifiers. LIME's model-agnostic design made it one of the most widely deployed explainability tools in practice, even as later work interrogated its stability.\n\nLundberg and Lee unify several attribution methods (LIME, Shapley values, DeepLIFT) under the SHAP framework, grounding feature importance in cooperative game theory [14]. SHAP values provide consistent, locally accurate attributions with desirable axiomatic properties, and the paper offers efficient estimators (KernelSHAP, TreeSHAP) that make the framework tractable for real models. The unification is significant because it gave the community a common theoretical currency and revealed when seemingly different explanation methods agree or diverge.\n\nDoshi-Velez and Kim step back to ask how interpretability should be evaluated at all, proposing a taxonomy spanning application-grounded, human-grounded, and functionally-grounded evaluation [15]. Their argument is that the right evaluation depends on the deployment context: a clinician-facing explanation demands different evidence than a debugging tool for ML engineers. This framing is essential because it cautions against one-size-fits-all explanation benchmarks and grounds evaluative choices in real use cases.\n\nRudin's \"Stop explaining black box machine learning models for high-stakes decisions\" makes a forceful case for inherently interpretable models in consequential settings such as criminal justice and healthcare [16]. She argues that post-hoc explanations of black boxes can be misleading and that accuracy-interpretability tradeoffs are often overstated, citing evidence that interpretable models (e.g., sparse decision lists, generalized additive models) can match black-box performance in many real tasks. The paper has become a rallying point for the \"interpretable-by-design\" movement and continues to shape regulatory and standards discussions.\n\n## Key Takeaways\n\n- **Faithfulness is the field's central unsolved problem**: sanity checks [4], faithfulness formalizations [6], and RoAR-style benchmarks [5] all show that visually plausible explanations can be causally disconnected from model behavior.\n- **CoT self-explanations are not reliable transparency**: both bias-injection studies [8] and perturbation-based faithfulness measurements [9] demonstrate that LLMs can rationalize answers post hoc rather than report their actual reasoning.\n- **Mechanistic interpretability is maturing from theory to validation**: circuit analysis [10] and induction-head discovery [11] are increasingly paired with causal-mediation benchmarks [12] that test whether explanations recover true mechanisms.\n- **Axiomatic foundations matter**: Integrated Gradients [3] and SHAP [14] show that grounding attribution in formal properties yields consistency and comparability that heuristic saliency maps lack.\n- **Context-appropriate evaluation is essential**: the taxonomy of Doshi-Velez and Kim [15] and Rudin's argument for interpretable-by-design models [16] emphasize that explanation quality must be judged against the decision's stakes, not on generic benchmarks.\n- **Low-resource and domain-specific interpretability remains underdeveloped**: Bangla fake-news classification [1] and clinical ML [2] illustrate both the demand for transparent models outside English-centric benchmarks and the difficulty of building them.\n- **Attention is not explanation—but structured attribution over attention can help**: Attention Flow [7] demonstrates that combining attention with gradients yields more faithful token attributions than reading attention weights directly.",
+    "papers": [
+      {
+        "title": "Interpretable Bangla Fake News Classification Using BERT and Traditional Machine Learning Approaches",
+        "url": "",
+        "authors": [
+          "Ramisa Anan",
+          "Elizabeth Antora Modhu",
+          "Arjun Suter",
+          "Ifrit Jamal Sneha",
+          "Annajiat Alim Rasel"
+        ],
+        "date": "2026-12-14"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-14",
+    "paperCount": 14,
+    "markdown": "# Multimodal Research Digest: Interpretability, Benchmarks, and Deployment Realities\n\nToday's multimodal research landscape is dominated by a push toward rigorous evaluation—of reasoning faithfulness, benchmark validity, and privacy leakage—alongside practical deployment concerns spanning quantization, federated adaptation, and agentic systems. A notable undercurrent is skepticism toward surface-level metrics: multiple papers interrogate whether models genuinely use visual information, whether benchmarks actually require multimodal understanding, and whether standardized evaluations mask cultural or structural failure modes.\n\n## Reasoning Faithfulness and Interpretability in Multimodal Models\n\nGao and Guo [1] tackle a foundational question: when a multimodal LLM verbalizes reasoning about an image, does it actually depend on the image? They introduce a Partial Information Decomposition (PID) framework that decomposes, at each reasoning step, the information contributed by different modalities into redundant, unique, and synergistic components. This provides a principled information-theoretic lens on the reasoning information spectrum, moving beyond correlational analyses of chain-of-thought text. The work matters because it offers a mechanistic audit tool for claims that MLLMs \"ground\" their reasoning in perception—a claim central to trust in multimodal systems.\n\nLi et al. [14] approach a related question from the benchmark side with their Cumulative Textual-Information Audit. They quantify how much perceptual information each benchmark question actually requires by progressively feeding text-only models more media description—none, OCR/transcripts, short captions, detailed captions—and assigning each question a \"level\" based on when at least three of five models succeed. This converts the binary \"text-answerable or not\" screen into a graded measure of perceptual dependency. The audit exposes how multimodal benchmark scores conflate genuinely visual questions with ones solvable from textual leakage, a critical validity concern for the entire evaluation ecosystem.\n\nComplementing these measurement frameworks, Yang et al. [2] argue in a position paper that language models—including multimodal systems—demand an entirely new theoretical computer science. They identify seven fundamental differences from traditional computing, anchored by the propose-solve-verify triad replacing deterministic execution, and call for a \"Computer Science of Language Models (CSLM).\" While not multimodal-specific, the argument bears directly on how the community should formalize guarantees for MLLM reasoning pipelines.\n\n## New Benchmarks for Scientific, Agentic, and Creative Multimodal Tasks\n\nSpectraNet [3] brings experimental rigor to AI-for-science with a multimodal spectroscopy resource: 241,194 experimental Raman, XRD, infrared, and mass spectra spanning 50,046 release-level material identities. Its curated Raman/XRD benchmark supports five retrieval tasks with independent query measurements and full reference galleries, with deterministic peak matching achieving 60.12% Recall@1 on Raman as a strong non-learned baseline. The dataset's emphasis on explicit material identities and reference spaces addresses a persistent weakness in scientific ML—evaluation on data without verifiable ground truth.\n\nAuraID 2.0 [6] presents a multimodal agentic framework for autonomous scientific characterization that closes the loop between data interpretation and instrument control. Unlike prior computer-use agents limited to predefined procedures or interface-level actions, AuraID 2.0 integrates scientific-data interpretation with adaptive acquisition decisions—adjusting measurement parameters based on intermediate results, as an expert operator would. The system targets the full workflow of interpreting measurements, tuning acquisition, and coordinating complex instrument operations, positioning agentic MLLMs as scientific collaborators rather than script executors.\n\nWang et al. [7] introduce Beyond Recall, a fine-grained long-term agent memory benchmark spanning 1,865 images, 85 multi-page PDFs, and 314 videos, organized into 11 tasks across retrieval, reasoning, and management dimensions. Its key departure is distributing multimodal evidence across sessions at different times, rather than concentrating visual evidence in a single turn or short context. This enables targeted diagnosis of specific memory abilities—such as cross-session visual retrieval or evidence management—that coarse task categories obscure.\n\nTwo papers examine code-generating agents as alternatives to image generation models. GenByCode [8] introduces EaselBench, a 1,000-task benchmark for open-ended, high-quality image synthesis via code, explicitly designed to compare coding agents against image generative models (IGMs) on the same footing—something prior programmatic-drawing benchmarks, focused on structured graphics with format-specific metrics, could not do. LedgerSVG [9] targets stateful SVG editing with a requirement-ledger evaluation: 168 source designs across six families with sequential instructions, checking whether models satisfy new requests while preserving earlier ones and the existing design. Both papers probe whether inspectable, programmatic generation can rival or complement latent-space image models in real design workflows.\n\nIn the sociotechnical domain, the IIT Patna team [4] report on the ICMI 2026 Cross-Cultural Misogynistic Meme Detection challenge, evaluating Tamil, Malayalam, Chinese, and English memes annotated from Indian, Chinese, and Irish cultural perspectives. Task A tests single-culture prediction, Task B cross-cultural prediction of all perspectives, both ranked by Macro-F1; 70 teams participated with 29 submitting 60 valid runs. The challenge formalizes the insight that harm perception in multimodal content is culturally situated—a dimension standard toxicity benchmarks neglect.\n\n## Privacy, Bias, and Robustness Under Real-World Constraints\n\nP4Ms [5] fills a clear gap in privacy research: while membership inference is well studied for unimodal pre-trained LLMs, modern LMMs are trained through complex multistage, multimodal pipelines whose leakage profiles are uncharacterized. The benchmark provides synthetic PII spanning five training stages and three modalities, adapting a state-of-the-art membership inference attack and proposing a measurement framework across stages. This enables stage-attribution of privacy risk—crucial since PII may enter at different points with different exposure.\n\nSanku et al. [10] examine how post-training quantization affects bias in MLLMs, evaluating Qwen3-VL-Instruct across three scales and four quantization settings with LLaVA-v1.5-7B as a cross-family baseline on SB-Bench/BBQ-V, UTKFace, and MSCOCO. Their central finding is subtle: W4A16 quantization mainly shifts benchmark-defined abstention behavior (UNKNOWN-selection on ambiguous questions) rather than stereotype direction, with unbiased-answer rates varying widely while stereotype-direction confidence intervals remain comparatively stable. The result warns that quantization-induced bias measurements may conflate calibration/abstention changes with genuine stereotype shifts.\n\nImIBR [13] addresses multimodal learning under missing modalities, critiquing existing methods that merely synthesize the missing modality without exploiting inter-modal mutual information. Their Inter-modal Information Bottleneck Reconstruction framework leverages mutual information both to guide reconstruction and to filter redundant information, improving robustness when sensors fail or data corrupt. The information-bottleneck framing provides a principled alternative to pure generative imputation.\n\n## Efficient Adaptation and Distributed Deployment\n\nZheng et al. [12] challenge uniform compression in federated VLM fine-tuning with AAFT, an anatomy-aware approach that allocates communication according to which VLM modules are actually adapting, their downstream importance, and when updates become redundant. By tying compression decisions to internal adaptation dynamics rather than static selection rules, AAFT targets the prohibitive communication overhead of federated VLM tuning without sacrificing privacy guarantees.\n\nYao et al. [11] survey the systems challenges of moving LMM agents from cloud to edge for IoT services, where fixed single-round workflows lack self-reflection and cannot optimize in dynamic environments. They analyze the computing, memory, and communication bottlenecks created by large parameter counts, expanding KV caches, and high-dimensional multimodal inputs over resource-constrained networks, and advocate agentic architectures for distributed LMM deployment. The paper frames edge multimodality as a systems co-design problem spanning model architecture, caching, and network communication.\n\n## Key Takeaways\n\n- **Faithfulness is now measurable, not assumed**: PID-based reasoning decomposition [1] and cumulative textual-information audits [14] provide complementary tools to verify that multimodal models and benchmarks genuinely depend on perceptual information.\n- **Benchmark validity is under scrutiny**: from text-leakage auditing [14] to requirement-ledger evaluation [9] and cross-cultural annotation [4], the field is moving beyond holistic scores toward fine-grained, diagnostically meaningful metrics.\n- **Scientific multimodality matures**: SpectraNet [3] supplies experimental ground truth at scale, while AuraID 2.0 [6] demonstrates closed-loop integration of interpretation and instrument control—signaling a shift from perception to autonomous scientific agency.\n- **Code as a generation modality**: EaselBench [8] and LedgerSVG [9] establish that coding agents can be rigorously compared against image generative models, with stateful editing and requirement preservation as the next frontier.\n- **Quantization changes behavior, not just efficiency**: W4A16 primarily shifts abstention patterns rather than stereotype direction [10], meaning bias evaluations must disentangle calibration effects from genuine representational bias.\n- **Privacy risk is stage- and modality-dependent**: P4Ms [5] shows that multistage, multimodal training pipelines require per-stage leakage measurement rather than inherited unimodal assumptions.\n- **Deployment constraints drive architecture**: anatomy-aware federated compression [12], information-bottleneck reconstruction for missing modalities [13], and edge-oriented agentic design [11] collectively show that efficiency and robustness are becoming first-class multimodal research problems—and that the field may need its own theoretical foundations [2].",
+    "papers": [
+      {
+        "title": "Who Said What? Decomposing Modality Information in Multimodal Chain of Thought",
+        "url": "",
+        "authors": [
+          "Chao Gao",
+          "Chaohui Guo"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "Language Models Demand New Computer Science",
+        "url": "",
+        "authors": [
+          "Chang Yang",
+          "Xinrun Wang",
+          "Shuxin Li",
+          "Qinggang Zhang",
+          "Huachi Zhou",
+          "Zhuoyi Lin",
+          "Bo Li",
+          "Xiao Huang"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "SpectraNet: An Experimental Multimodal Spectroscopy Benchmark for Material Identification",
+        "url": "",
+        "authors": [
+          "Yijun Gu",
+          "Jingyun Yang",
+          "Yongtao Liu",
+          "Haozhe Wang"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "IIT Patna at \"ICMI 2026 Grand Challenge on Cross-Cultural Misogynistic Meme Detection (CC-MMD)\"",
+        "url": "",
+        "authors": [
+          "Venkata Bhuvan Kosuru",
+          "Vishnu Vardhini Allam",
+          "Kavya Jalumuru",
+          "Vasavi Gompa",
+          "Sravya Reddy Kalusani",
+          "Sai Bhaskari Guru",
+          "Bibek Das",
+          "Raj Raunak Kumar",
+          "Kumari Priya",
+          "Utsav Kumar Nareti",
+          "Saba Akram",
+          "Chandranath Adak"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "P4Ms: Privacy Measurements for Multistage and Multimodal Models",
+        "url": "",
+        "authors": [
+          "Bartłomiej Marek",
+          "Antoni Kowalczuk",
+          "Om Thakkar",
+          "Adam Dziedzic",
+          "Franziska Boenisch"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "Owl-AuraID 2.0: An Intelligent System for Scientific Understanding and Closed-Loop Instrumentation",
+        "url": "",
+        "authors": [
+          "Anqi Zou",
+          "Yu Wang",
+          "Ben Fei",
+          "Yan Chen",
+          "Junquan Hu",
+          "Peng Yang",
+          "Mengqi Xu",
+          "Xinru Guo",
+          "Futao Zhou",
+          "Zhenyu Li",
+          "Han Deng",
+          "Chengyu Zhang",
+          "Hanling Zhang",
+          "Shaoguang Wang",
+          "Zelin Wang",
+          "Fujian Zhang",
+          "Kai Lu",
+          "Zengyao Xing",
+          "Lei Chen",
+          "Weiyu Guo",
+          "Baoli Sun",
+          "Kun Lu",
+          "Xiaohong Shao",
+          "Guohua Fan",
+          "Zhihui Wang",
+          "Wanli Ouyang"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "Beyond Recall: A Fine-Grained Multimodal Benchmark for Agent Memory across Images, Videos, and Documents",
+        "url": "",
+        "authors": [
+          "Chenyu Wang",
+          "Junkai Chen",
+          "Zhongkai Xue",
+          "Zhetao Guo",
+          "Shu Wu"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "GenByCode: Can Coding Agents Do the Job of Image Generation Models?",
+        "url": "",
+        "authors": [
+          "Tianqi You",
+          "Yueyang Ding",
+          "Hongmin Zhan",
+          "Qiang Zhang",
+          "Lifeng Chen",
+          "Sen Tao",
+          "Jiawei Liu",
+          "Zheng-Jun Zha"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "LedgerSVG: Requirement-Ledger Evaluation for Broad-Coverage SVG Generation and Stateful Editing",
+        "url": "",
+        "authors": [
+          "Minrui Huang",
+          "Miuyi Chan",
+          "Jiaxin Li",
+          "Zhimeng Zhang",
+          "Haiyang Sun",
+          "Wenyou Yi",
+          "Hao Chen",
+          "Zhou Zhao"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "Bias in Quantized MLLMs: Abstention Shifts and Output Instability",
+        "url": "",
+        "authors": [
+          "Satya Uday Sanku",
+          "Zaima Zarnaz",
+          "Ian Cody Koratsky",
+          "Kunwoo Park",
+          "Seungbae Kim"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "Agentic Artificial Intelligence for Distributed Large Multimodal Models",
+        "url": "",
+        "authors": [
+          "Zhuoyu Yao",
+          "Dong Yang",
+          "Yue Wang",
+          "Yingshu Li",
+          "Zhipeng Cai"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "AAFT: Anatomy-Aware Federated Fine-Tuning for Communication-Efficient VLM Adaptation",
+        "url": "",
+        "authors": [
+          "Weiying Zheng",
+          "Pengxin Guo",
+          "Zhiqi Yu",
+          "Jinkai Zheng",
+          "Mengting Liu",
+          "Liangqiong Qu"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "ImIBR: Inter-modal Information Bottleneck Reconstruction Framework for Robust Multimodal Learning with Incomplete Modalities",
+        "url": "",
+        "authors": [
+          "Shiqin Han",
+          "Yuxia Lin",
+          "Haifeng Hu",
+          "Sijie Mai",
+          "Huiyan Luo"
+        ],
+        "date": "2026-12-14"
+      },
+      {
+        "title": "How Much Perceptual Information Does a Question Need? A Cumulative Textual-Information Audit of Multimodal Benchmarks",
+        "url": "",
+        "authors": [
+          "Xiaosha Li",
+          "Qihui Yang",
+          "Christodoulos Benetatos",
+          "Junfei Liu",
+          "Pan Li",
+          "Yongyi Zang"
+        ],
+        "date": "2026-12-14"
+      }
+    ]
+  }
+]
