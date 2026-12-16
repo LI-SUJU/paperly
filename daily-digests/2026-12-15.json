@@ -1,0 +1,584 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-15",
+    "paperCount": 16,
+    "markdown": "# Interpretability Research Digest — December 15, 2026\n\nToday's interpretability landscape is defined by a push toward rigor: certifying circuit claims beyond fixed prompt sets, interrogating whether interpretability tools themselves generalize across architectures, and confronting the gap between internal representations and real behavioral evidence. At the same time, interpretability is migrating into applied domains — clinical screening, education, emissions monitoring, aviation, and physiology — where explanations carry operational and safety stakes.\n\n## Certifying and Auditing Interpretability Claims\n\nMechanistic interpretability has matured enough to demand the same scrutiny we apply to the models it explains, and several papers here show what that scrutiny looks like — including its uncomfortable conclusions.\n\n**CircuitPERTURB** [6] tackles a pervasive weakness in circuit analysis: component importance scores are typically measured on a single prompt set and treated as universal facts. The framework borrows perturbation theory from quantum physics to predict how clean/corrupted prompt pairings shift a component's importance, then checks any circuit claim across every traffic mix permitted by request logs — either certifying the claim or abstaining and specifying which additional logs would resolve it. Evaluated at the 7B-parameter scale, this is a meaningful step from one-shot importance rankings toward claims that are validated against real deployment distributions.\n\n**CogFaith** [3] brings counterfactual auditing to clinical LLMs that generate natural-language rationales for cognitive screening (e.g., Cookie Theft picture-description tasks). The authors argue that in clinical and caregiving settings, stated rationales actively shape clinician interpretation and follow-up care, making faithfulness a safety issue rather than an academic one. The framework systematically perturbs inputs to test whether the model's stated reasons actually drive its judgments — a direct attack on the confabulation problem in high-stakes explanation.\n\n**Friedman and Duede** [13] deliver a sharp critique of mechanistic interpretability as currently practiced: attitude attributions (beliefs, desires, intentions) drawn from probing isolated representations face \"severe tests\" that rival hypotheses — such as mere acceptance rather than belief — can pass. Their argument is that interpretability, both propositional and mechanistic, must be grounded in behavior and ecological context, not just internal probes. This paper pairs naturally with [3] and [6]: together they form a theme of interpretability claims being stress-tested against behavioral evidence and deployment conditions.\n\n## Tooling and Transferability of SAE-Based Interpretability\n\nThe SAE/transcoder ecosystem gets two substantial stress tests here — one methodological and one infrastructural.\n\n**JEPA-SAE** [5] identifies a structural flaw in applying sparse autoencoders to time-series foundation models: existing SAEs reconstruct activations position-by-position, discarding exactly the temporal structure a forecaster's internal state encodes. The proposed Joint-Embedding Predictive Sparse Autoencoder trains a sparse encoder jointly with a latent dynamics model inspired by JEPA objectives, so recovered features reflect predictive temporal structure rather than pointwise reconstruction. This extends mechanistic interpretability to TSFMs, a domain where zero-shot forecasting power has outpaced understanding of internal mechanisms.\n\n**Matryoshka Transcoders** [7] tests whether a prominent SAE reliability fix — Matryoshka nested-prefix training, which reduces feature absorption by pushing broad features into early dictionary prefixes — actually transfers to transcoders (which map MLP inputs to outputs for circuit analysis). Training Gemma-2-2B MLP transcoders at 16k width under a matched recipe, the authors find it does not: absorption protection fails to transfer, exposing a \"hierarchy misalignment\" between how SAEs and transcoders organize features. This is a valuable negative result showing that reliability interventions are not architecture-agnostic.\n\n**White-Box Model Serving at Scale** [12] addresses the systems bottleneck for white-box methods (interpretability probes, safety monitors, activation steering) at frontier scale. Production engines like vLLM and SGLang assume no client observes or alters the forward pass, but white-box interventions require per-request control flow and accessible internal tensors — breaking that assumption. The paper presents serving infrastructure that supports white-box interventions for models with hundreds of billions of parameters, closing the gap between interpretability research prototypes and real deployment.\n\n## Representation Dynamics in Multilingual Models\n\n**Uncovering Multilingual Forward-Pass Representation Dynamics** [4] conducts a systematic, cross-family study of the widely cited layerwise hierarchy in multilingual LLMs — where language-dependent signals dominate early/late layers and intermediate layers encode language-independent semantics. Extracting last-token activations from FLORES+ across diverse open-weight model families, the authors measure cross-lingual representational geometry at each layer to locate convergence and divergence points. The systematic multi-family comparison addresses a real gap: prior hierarchy claims rest on limited model coverage, so this work tests whether the pattern is a general property or an artifact of particular architectures.\n\n## Interpretability in High-Stakes Applied Domains\n\nA cluster of papers applies interpretable or constraint-embedded models to domains where explanations and physical consistency are operationally essential.\n\n**PODRA** [16] targets airport delay prediction in open aviation networks, where influences beyond the observed network and alignment of heterogeneous flow-delay observations complicate hybrid forecasting. The dual-branch physics-guided framework couples a structured dynamics branch with representation alignment for multi-step arrival and departure delay forecasting, and includes predictive contribution analysis for interpretability. The work addresses three named challenges — representation alignment, information fusion, and contribution analysis — in a network setting with external drivers.\n\n**PIT-Wind** [10] embeds the fundamental wind power equation into a transformer via a data-driven power coefficient (Cp) in the loss function, then validates physical consistency through the ideal gas relationship between pressure, temperature, and air density. The key interpretability contribution is cross-turbine generalization testing: physical constraints are intended to make the model's behavior auditable and transferable across turbine sites rather than site-overfit.\n\n**Cohrs et al.** [14] tackle equifinality in hybrid physics-ML models — many near-optimal decompositions of data-driven corrections from physical components, leading to unstable inference and unreliable extrapolation. They formalize this via the geometry of Rashomon sets over physical parameters and prove the induced sets vary upper semi-continuously with the strength of auxiliary regularization, yielding a Rashomon-set-controlled approach to principled extrapolation. This gives hybrid modeling a rigorous interpretability foundation: constraining which hypotheses are admissible mechanically improves stability.\n\n**Wrist2HR-Twin** [15] is a three-stage physiology-centered pipeline from wrist inertial sensing to personalized heart-rate trajectories, moving through metabolic-proxy estimation and VO2 estimation to HR with interpretable physiological outputs (validated on 8 participants internally and 33 adults externally). Its contribution is interpretability-as-physiological-plausibility: the intermediate stages ensure the predicted HR corresponds to activity-induced metabolic demand, addressing smartwatches' inability to distinguish activity-appropriate from anomalous heart rates.\n\n**ETHOS** [2], a generative EHR foundation model pretrained on records from over 6 million Mass General Brigham patients (2000–2024), simulates time-ordered clinical trajectories and derives risk as event probabilities across 43 acute-care tasks without task-specific fine-tuning. Evaluated on post-cutoff prediction windows (2025–2026), it demonstrates health-system-scale generative modeling as an alternative to discriminative risk prediction — with trajectory simulation offering an inherently interpretable mechanism for clinical judgment.\n\n**Explainable Federated Carbon Monitoring** [11] combines federated learning with explainability for carbon emission monitoring and policy support, motivated by data decentralization and the need for interpretable policy-relevant outputs. The work fits the broader pattern of interpretability requirements emerging from regulatory and sustainability contexts where opaque predictions cannot inform policy.\n\n## Interpretability for Education and Finance\n\n**KC-Kit** [8] applies an LLM agent to knowledge-component models fitted to student learning records — a task traditionally requiring human expert interpretation of how tasks map to skills and how to fix poorly fitting models. KC-Kit proposes changes, tests them for fit to student responses, writes plain-language rules explaining which tasks require each skill, and verifies that a separate evaluator can reproduce task labeling from those rules. The rule-testability requirement operationalizes interpretability: explanations must be actionable enough to be independently verified.\n\n**Bankruptcy and Default Prediction** [9] constructs a 5.3-million-firm-year dataset of Italian firms (2010–2024) drawing on balance sheets, financial ratios, granular credit information, and firm attributes — described as the richest predictor set in this domain — to forecast both bankruptcy and default one year ahead. A central objective is determining which data types are actually required for accurate prediction, offering transparency about feature requirements in a domain where model explanations must satisfy regulatory scrutiny.\n\n## Key Takeaways\n\n- **Circuit and feature claims are being stress-tested, not assumed**: CircuitPERTURB [6] certifies claims across all traffic mixes request logs allow, CogFaith [3] counterfactually audits clinical rationales, and Friedman & Duede [13] argue interpretability attributions must survive behavioral and ecological tests — three complementary moves toward evidential rigor.\n- **SAE reliability interventions do not automatically transfer**: Matryoshka nested-prefix training, effective for SAEs, fails on Gemma-2-2B transcoders [7], while JEPA-SAE [5] shows standard SAEs systematically miss temporal structure in time-series foundation models.\n- **White-box interpretability now has a serving story**: Infrastructure in [12] enables activation inspection and steering for hundreds-of-billions-parameter models in production engines, removing the deployment barrier for interpretability and safety monitoring.\n- **Physical constraints serve interpretability by controlling hypothesis classes**: Rashomon-set analysis [14] proves regularization semi-continuously restricts the set of admissible hybrid decompositions, giving extrapolation stability a theoretical footing; PIT-Wind [10] and PODRA [16] show analogous constraint-embedding successes in wind and aviation forecasting.\n- **Interpretability must be physiologically or policy-actionable in applied settings**: Wrist2HR-Twin [15] demands physiological plausibility from intermediate metabolic VO2 estimates, and carbon monitoring [11] pairs federated learning with explainability for policy use.\n- **Testable natural-language rules are a practical interpretability target**: KC-Kit [8] requires LLM-generated skill rules to be independently reproducible by a separate evaluator, turning explanations into verifiable artifacts.\n- **Systematic cross-model studies are closing gaps in multilingual interpretability**: [4] moves beyond single-model hierarchy claims by measuring layerwise cross-lingual convergence across diverse open-weight families on FLORES+.",
+    "papers": [
+      {
+        "title": "Tracking Evolving Needs: Discovering and Naming Dynamic Intents in Customer Service Dialogues",
+        "url": "",
+        "authors": [
+          "Tzung-Sheng Lin",
+          "Shu-Yun Chen",
+          "Yun-Nung Chen"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Simulating Patient Trajectories at Health-System Scale with a Generative EHR Foundation Model",
+        "url": "",
+        "authors": [
+          "Pawel Renc",
+          "Florent Pollet",
+          "Matthew McDermott",
+          "Pedram Heidari",
+          "David W. Bates",
+          "Arkadiusz Sitek"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "CogFaith: Counterfactual Auditing of LLM Rationales for Cognitive Screening from Language",
+        "url": "",
+        "authors": [
+          "Xuan Zhang",
+          "Guiling Wang"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Uncovering Multilingual Forward-Pass Representation Dynamics across LLMs",
+        "url": "",
+        "authors": [
+          "Ayu Purwarianti",
+          "Antonio Natthan Krishna",
+          "Wilson Tansil",
+          "Hanif Muhammad Zhafran",
+          "Muhammad Risqi Firdaus",
+          "Nur Ahmadi",
+          "Achmad Imam Kistijantoro",
+          "Rahmat Mulyawan",
+          "Dessi Puji Lestari",
+          "Mehdi Saligane",
+          "Gregory Kielian"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Predictive Sparse Autoencoders: A JEPA Objective for Mechanistic Interpretability of Time-Series Foundation Models",
+        "url": "",
+        "authors": [
+          "Mohamed Zaouidi",
+          "Amel Bouzeghoub",
+          "Sophie Chabridon"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "CircuitPERTURB: certifying circuit claims in LLMs beyond their prompt set",
+        "url": "",
+        "authors": [
+          "Lang Liu",
+          "Minghui Lu",
+          "Xin Heng"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Matryoshka Transcoders and Hierarchy Misalignment: When SAE Absorption Protection Does Not Transfer",
+        "url": "",
+        "authors": [
+          "Quoc Dat Ngo",
+          "Hung Nguyen"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "KC-Kit: Refining Knowledge Components with Testable Natural-Language Rules",
+        "url": "",
+        "authors": [
+          "Alex Archebasov",
+          "Eason Chen",
+          "Ayush Sehgal",
+          "Gautam Yadav",
+          "Ken Koedinger"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Before the Fall: Large-Scale Prediction of Bankruptcy and Default from Heterogeneous Data",
+        "url": "",
+        "authors": [
+          "Loris Cino",
+          "Stefano Piersanti",
+          "Aris Anagnostopoulos"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Physics-Informed Transformer for Cross-Turbine Wind Power Forecasting: Enhancing Generalisability through Embedded Physical Constraints",
+        "url": "",
+        "authors": [
+          "Mohammad Abdul Baseer",
+          "James Mandy",
+          "Prashant Kumar",
+          "Erick Giovani Sperandio Nascimento"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Explainable Federated Model for Carbon Emission Monitoring and Policy Support",
+        "url": "",
+        "authors": [
+          "Aleakhya Pandetia",
+          "Pranav M. Pawar",
+          "Mithun Mukherjeea",
+          "Raja Muthalagu"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "White-Box Model Serving at Scale",
+        "url": "",
+        "authors": [
+          "Zikai Wang",
+          "Jaden Fiotto-Kaufman",
+          "Adam Belfki",
+          "Emma Bortz",
+          "Cheng Tan",
+          "David Bau"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Interpretability (Propositional and Mechanistic) Needs Behavior",
+        "url": "",
+        "authors": [
+          "Daniel C. Friedman",
+          "Eamon Duede"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Enhancement of Physical Models with Rashomon-Set-Controlled Deep Learning for Robust Inference and Extrapolation",
+        "url": "",
+        "authors": [
+          "Kai-Hendrik Cohrs",
+          "Gherardo Varando",
+          "Christian Reimers",
+          "Gustau Camps-Valls"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Wrist2HR-Twin: A Physiology-Centred Inference Pipeline from Wrist Inertial Sensing to Interpretable Personalized Heart-Rate Trajectories",
+        "url": "",
+        "authors": [
+          "Yaowen Zhang",
+          "Libera Fresiello",
+          "Ying Wang"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Physics-Guided Spatiotemporal Dynamics and Representation Alignment for Interpretable Airport Delay Prediction in Open Aviation Networks",
+        "url": "",
+        "authors": [
+          "Chi Li",
+          "Ziying Cai",
+          "Xuhe Zhang",
+          "Haowen Jiang",
+          "Ruitian Yang",
+          "Jianfeng Mao"
+        ],
+        "date": "2026-12-15"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2026-12-15",
+    "paperCount": 3,
+    "markdown": "# Explainability at the Frontier: Contrastive Inference, Federated Carbon Monitoring, and Explanation-Driven Ensembling\n\nToday's explainability research pushes beyond post-hoc attribution toward explanations as first-class training signals—steering representation learning, ensemble construction, and decision-making under data constraints. The papers span reinforcement learning for finance, federated sustainability monitoring, and unsupervised anomaly detection, with a shared emphasis on making explainability operational rather than decorative.\n\n## Explainability in Sequential Decision-Making and Finance\n\nReinforcement learning policies trained on finite experience struggle to generalize in poorly covered states, undermining both reliability and interpretability in high-stakes deployment. [1] introduces a dual-encoder framework—one encoder for macroeconomic states, one for macroeconomically conditioned asset states—that uses contrastive learning to jointly align semantic similarity, latent-space geometry, and reuse of training experience. The proposed semantic state substitution mechanism substitutes poorly covered states with semantically similar well-covered ones, enabling more consistent inference at deployment time. The portfolio allocation case study shows improved out-of-sample performance alongside greater explainability of policy behavior in under-explored regions of the state space. This is notable because it reframes explainability as an inference-time robustness mechanism, not merely a visualization layer.\n\n## Federated and Privacy-Preserving Explainability for Sustainability\n\nContinuous carbon emission monitoring is essential for achieving sustainability goals, but most existing predictive models rely on centralized data collection, raising privacy and data-governance concerns across sectors. [2] proposes an explainable federated learning model for carbon emission monitoring that trains across distributed data sources without centralizing raw emissions data, providing transparent predictions to support informed policymaking. By layering explainability onto the federated architecture, the work addresses a dual barrier to adoption: privacy-preserving training and interpretable outputs that policymakers can act on. The contribution matters as a template for regulatory contexts where both data sovereignty and accountability are mandatory.\n\n## Explanations as Diversity Signals in Unsupervised Ensembles\n\nEnsemble diversity in unsupervised anomaly detection is notoriously hard to measure because no ground-truth labels exist, and naively maximizing diversity among base detectors fails when weak detectors are present. [3] conducts an analytical study shifting diversity evaluation from one-dimensional anomaly scores to internal feature attributions and marginal effects. Across a benchmark of 80 datasets (23 real-world and 57 synthetic variants spanning 4 anomaly types, with feature dimensionalities between 3 and [truncated]), the authors examine how explanation-based diversity metrics correlate with ensemble quality. The key insight is that feature-attribution-level diversity exposes detector weaknesses that score-level diversity obscures, enabling more principled ensemble selection in the label-free regime. This positions explanations as diagnostic tools for model selection, not just user-facing artifacts.\n\n## Key Takeaways\n\n- **Explanations are becoming training and inference signals**: [1] uses semantic alignment and state substitution to improve out-of-sample RL behavior, treating interpretability as a robustness property rather than a post-hoc add-on.\n- **Federated learning plus explainability addresses adoption barriers in regulation-heavy domains**: [2] demonstrates that privacy-preserving training and transparent outputs can be delivered jointly for carbon monitoring and policy support.\n- **Feature attributions outperform score-level analysis for ensemble diagnostics**: [3] shows that explanation-based diversity metrics reveal when weak detectors masquerade as complementary ones in unsupervised settings.\n- **Label-free regimes demand new evaluation axes**: The shift from 1D anomaly scores to attribution space in [3] suggests a broader methodological move for settings without ground truth.\n- **Semantic state substitution is a practical fix for distribution shift in RL**: Reusing training experience via semantically similar states offers a lightweight alternative to retraining when state coverage is sparse [1].\n- **Common thread**: All three works treat explainability as an enabling mechanism for reliability, adoption, and model governance—not an auxiliary visualization task.",
+    "papers": [
+      {
+        "title": "Contrastive Representation Learning and Semantic State Substitution for Improved Out-of-Sample Performance and Explainability in Portfolio Reinforcement Learning",
+        "url": "",
+        "authors": [
+          "Jun-Hyeok Ha",
+          "Dongil Kim",
+          "Bogeon Kim",
+          "Myeonghyeon Son",
+          "Byeongha Han"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Explainable Federated Model for Carbon Emission Monitoring and Policy Support",
+        "url": "",
+        "authors": [
+          "Aleakhya Pandetia",
+          "Pranav M. Pawar",
+          "Mithun Mukherjeea",
+          "Raja Muthalagu"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Explainability-Guided Diversity for Unsupervised Anomaly Detection Ensembles",
+        "url": "",
+        "authors": [
+          "Jordan Levy",
+          "Paul Saves",
+          "Moncef Garouani",
+          "Nicolas Verstaevel",
+          "Benoit Gaudou",
+          "Vincent Talon"
+        ],
+        "date": "2026-12-15"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-15",
+    "paperCount": 28,
+    "markdown": "# Multimodal Research Digest: Long-Context Solar Models, Streaming Interaction Benchmarks, and the Expanding Frontier of Cross-Modal Evaluation\n\nToday's multimodal research landscape is dominated by evaluation and grounding: new benchmarks probe whether models genuinely reason over visual, audio, and document evidence rather than exploiting priors or shortcuts. Alongside this evaluative turn, several papers push architectural frontiers—million-token contexts, modality-compatible MoE merging, and preference optimization for embedding-based rankers—while applied systems extend multimodal AI into clinical, ecological, and cultural-heritage domains.\n\n## Long-Context and Large-Scale Multimodal Foundation Models\n\nSurya 2.0 tackles the token bottleneck in vision foundation models by scaling context beyond 3 million tokens, enabling full-resolution ($4096 \\times 4096$, 13-channel) solar observation without the downsampling that discards small-scale magnetic structures [1]. This is claimed as the first vision foundation model operating at native heliophysics resolution across such extreme context lengths, directly addressing a domain where fine-grained spatial dynamics are scientifically critical [1].\n\nQVăn-30B is a ~29B-parameter open-weight multimodal model targeting Vietnamese Chu Nôm cultural heritage, uniting a LoRA-merged PhoWhisper speech encoder, an audio projector, and a Qwen-based backbone expanded with 6,144 Chu Nôm ideographs across 64 layers [4]. It simultaneously handles degraded woodblock scans, rare CJK Extension A–F ideographs, bidirectional Chu Nôm↔Quốc ngữ philology, and tonal speech—demonstrating how a single repository can serve a low-resource cultural domain by extending a general backbone rather than training from scratch [4].\n\n## Streaming, Interactive, and Embodied Multimodal Evaluation\n\nSVI-Bench reframes streaming vision-language evaluation around continuous interaction trajectories rather than isolated responses, measuring when an assistant should speak or stay silent, its reaction latency, and its memory of evolving scenes [7]. This trajectory-centric framing captures what users actually experience in streaming settings, where behavioral alignment with visual context matters as much as answer correctness [7].\n\nRiverBio is a counterfactual biodiversity benchmark built from 3,267 fish eDNA samples across 1,300 Chinese river sites, paired with Sentinel-2 imagery and 50,271 four-option questions spanning 31 families and six task groups [16]. Each instance pairs an input specification with an executable rule, allowing the benchmark to detect whether models reason from supplied evidence or merely recall species priors—a critical distinction for ecological reasoning [16].\n\nCogSpace proposes a decoupled cognitive agent framework for 3D spatial intelligence, arguing that exposing low-level CV APIs and geometric computation directly to MLLMs creates harmful coupling among perception, reasoning, and computation [8]. By aligning agent roles with human spatial cognition processes, the framework aims to improve generalization over tightly-coupled visual agent baselines [8].\n\n## Document, Retrieval, and Reasoning-Centric Multimodal Systems\n\nHighSchoolBench introduces 9,856 authentic Grade 9–12 assessment questions across 11 subjects, preserving passages, equations, diagrams, charts, maps, and tables, with 30.0% open-ended and 26.7% requiring images; 22 instruction-tuned and reasoning models are evaluated zero- and few-shot [3]. The benchmark tests whether multimodal LLMs can match human high-school-level reasoning over authentic educational materials rather than curated toy problems [3].\n\nATOM addresses Multimodal Document Understanding over hundreds of pages by reformulating the task as inference-time action trajectory planning, avoiding the \"Paradox of Path Length\" where longer cross-modal reasoning chains cause information dispersion and propagated retrieval failures [19]. The training-free framework dynamically chooses among retrieving, reading, and reasoning actions, offering a flexible alternative to one-shot retrieval or fixed iterative RAG pipelines [19].\n\nTravelPlanner integrates Gemini-based itinerary generation with schedule-aware A* multimodal route optimization and cloud-native personalization services to produce coherent, end-to-end travel plans [10]. The system exemplifies how LLM reasoning can be composed with classical optimization and real-time data services for practical, heterogeneous-service coordination [10].\n\n## Affective, Empathetic, and Behavioral Analysis in Multimodal Models\n\nHuang et al. interrogate a methodological issue in affective computing: benchmarks supplying fixed upstream text, acoustic, and visual feature vectors may test whether a pretrained token backbone is \"reading a non-native dense evidence code\" rather than performing genuine multimodal understanding [2]. Framing this as an external dense evidence interface problem, they use coordinate-native feature-space readers on IEMOCAP and CMU-MOSEI to isolate supervised reading from token translation [2].\n\nBAEmpEval probes large audio language models on empathetic response judgment across 5,436 dialogue pairs from three speech sources, scoring listener responses along six fine-grained dimensions spanning vocal perception and genuineness [9]. The framework fills a gap in understanding whether LALMs align with human empathetic judgments in subjective spoken-dialogue settings [9].\n\nJiang et al. show that language involuntarily colors perception in MLLMs: presenting text rendered in colors densely sampled across Munsell space reveals graded semantic influence on ink-color judgments, extending beyond the discrete Stroop-like conflict framing of prior work [12]. This suggests language exerts a general, continuous influence on perceptual judgments rather than merely causing occasional executive-control failures [12].\n\nSTREAM tackles multimodal early depression detection from social media video streams, where models must handle noisy longitudinal signals and decide dynamically whether to alert or wait for more evidence [22]. Its sentiment-enhanced dynamic policy optimization addresses weak temporal user representations and myopic stopping decisions endemic to feature-concatenation and timestep-wise classification baselines [22].\n\n## Safety, Hallucination, and Robustness in Multimodal Generation\n\nCOHPB introduces counterfactual-guided attention interventions to block hallucination propagation during long-form multimodal generation, targeting object-level hallucinations before a false premise seeds a longer chain of elaboration [21]. Its Variational Counterfactual Approximation Framework amortizes counterfactual estimation, making decoding-time intervention practical for detailed captions, accessibility descriptions, and agentic pipelines where generated text becomes evidence for later reasoning [21].\n\nHussain Bangash et al. revisit Urdu multimodal hate speech detection, replacing the concatenation of BiLSTM text/image-text and EfficientNetB1 image features with cross-modal attention and gated fusion that weights the three sources per sample and disables missing image text (absent in 72.7% of data) [20]. This addresses a genuine low-resource failure mode: memes where text and image are only abusive jointly, and where naive concatenation cannot adapt to missing modalities [20].\n\nYoon and Bae reframe multi-concept LoRA composition on multimodal diffusion transformers from adapter blending to adapter binding—assigning each prompt token its own adapter—because blending at tuned ratios merely rescales updates while every token still receives every adapter, causing trait leakage and identity drift [25].\n\n## Efficiency, Adaptation, and Optimization for Multimodal Architectures\n\nLi et al. trace looped Transformers from early weight-sharing and adaptive computation in machine translation to inference-time depth scaling for reasoning, examining when repeated application of a shared block can solve harder problems and at what computational trade-off [6]. The survey-style analysis clarifies the mechanisms and capability boundaries of input-adaptive computation depth [6].\n\nM$^2$-Merge proposes modality-compatible expert merging for multimodal MoE models, observing that modality-agnostic token pooling dilutes scores for experts essential to smaller populations and can mask experts that appear interchangeable while disagreeing on specific modalities [26]. Training-free merging that respects modality-specific expert roles reduces the memory burden of keeping full expert tables resident [26].\n\nJEPO extends preference optimization to VL-JEPA, whose ranker scores candidates by cosine similarity of a predicted embedding rather than token-level likelihood, rendering DPO inapplicable [18]. The method adds preference alignment to a contrastive-pretrained embedding ranker that otherwise has semantic relevance and QA ability but no preference signal [18].\n\nFOCUS enables multimodal ophthalmic diagnosis from unimodal foundation priors under limited paired data via Evidence Decomposition, separating modality-shared General Evidence from modality-specific cues to prevent heterogeneous fusion from amplifying modality dominance [14]. This addresses the practical reality that paired multimodal examinations are scarce and available modalities vary across patients [14].\n\n## Multimodal Fusion in Scientific, Clinical, and Sensor Domains\n\nQ-Spec-Phase reconstructs high-dimensional spectra from partial observations using learned phase interactions and a shared low-rank quadratic readout that produces non-negative source activations, exploiting the low-rank structure shared across spectral channels [13]. Evaluated on simulated X-ray fluorescence data, it offers a compact architecture for structured spectral reconstruction [13].\n\nCatalytOne unifies property prediction and inverse design for catalytic materials in a single graph-text multimodal model, avoiding the distribution shifts and evaluation biases that arise when separate generation and evaluation models occupy mismatched representation spaces [17]. This closed-loop coherence is presented as key to reliable materials discovery [17].\n\nFORGE presents an adaptive multimodal neuro-symbolic paradigm using an expandable production-rule system as a persistent interface between perception and action, with a four-stage auto-formalization workflow converting natural-language experience into a proposition catalog [23]. It addresses the open question of how explicit knowledge can be adaptively acquired from unstructured multimodal experience and realized as continuous actions [23].\n\nDwarampudi et al. audit scanner effects in multimodal MRI-based cognitive prediction for Parkinson's disease, finding clinical-only prediction achieves $R^2=0.090$ and MRI late fusion yields only uncertain gain ($\\Delta R^2=0.012$, 95% CI $[-0.003, 0.028]$), while scanner indicators add explanatory power [24]. The study is a cautionary tale about confounds from acquisition differences masquerading as multimodal predictive gains [24].\n\nHezil et al. present a three-level hierarchical self-supervised framework predicting poor neurological outcome from single-timepoint post-ROSC EEG plus routine clinical variables, pretraining a ConvNeXt-1D/Transformer window encoder on 8-second windows via dual masked objectives without outcome labels [28]. The design targets clinical deployment constraints: heterogeneous montages, variable durations, and missing metadata [28].\n\nMuFASA offers a domain-independent framework representing multimodal fusion systems as Fusion Graphs—directed acyclic graphs—to bridge the gap between fusion taxonomies that describe what fusion should accomplish and executable systems that actually do it [27]. It aims to lower the expertise barrier for rapid prototyping of sensor fusion applications [27].\n\nECHO-AI is an RTMS-powered in-meeting assistant for clinical tele-education within Project ECHO, integrating real-time transcription, biomedical retrieval, and vision-language grounding so community clinicians can query shared slides, recall earlier explanations, and consult literature during live MOUD sessions [5]. It demonstrates multimodal RAG in a high-stakes, interactive clinical education setting [5].\n\nMemoFlow addresses coupled trajectory imputation and forecasting under occlusions, detector dropouts, and packet loss, arguing that missing-history and future-motion uncertainties are structurally coupled and broken by two-stage impute-then-forecast pipelines [11]. Its memory-anchored flow matching preserves multiple plausible past completions and their distinct future distributions rather than collapsing ambiguity into one recovered trajectory [11].\n\nZhang et al. extend conformal prediction for ordinal classification by augmenting coverage-efficiency objectives with a hard per-sample budget of at most $M$ contiguous intervals, controlling fragmentation under multimodal uncertainty [15]. This navigates the trade-off between single intervals that span low-probability valleys and fragmented subsets that are hard to use downstream [15].\n\n## Key Takeaways\n\n- **Evaluation is shifting from static accuracy to process and evidence grounding**: SVI-Bench [7], RiverBio [16], HighSchoolBench [3], and ATOM [19] all target whether models genuinely reason over supplied multimodal evidence—trajectories, counterfactual rules, authentic exam materials, and multi-page documents—rather than exploiting priors or shortcuts.\n- **Extreme context and domain-specific backbones are becoming viable**: Surya 2.0's 3M+ token full-resolution heliophysics model [1] and QVăn-30B's heritage-focused Vietnamese model [4] show that extending general backbones with targeted vocabulary and context scaling can serve demanding scientific and cultural domains.\n- **Modality-aware design beats naive fusion**: M$^2$-Merge [26], FOCUS [14], and the Urdu hate-speech rework [20] all show that pooling or concatenating across modalities dilutes modality-specific signals; gated, decomposed, or modality-compatible mechanisms yield better robustness, especially under missing modalities.\n- **Preference optimization must adapt to the ranker**: JEPO [18] demonstrates that likelihood-based alignment methods like DPO fail for embedding-similarity rankers such as VL-JEPA, opening a broader question about alignment objectives matched to architecture.\n- **Hallucination and safety interventions are moving to decoding time**: COHPB [21] blocks hallucination propagation via counterfactual attention interventions before false premises compound, complementing benchmark-side detection efforts.\n- **Auditing confounds is essential in clinical multimodal claims**: The Parkinson's MRI audit [24] shows scanner effects can masquerade as multimodal predictive gains—a reminder that rigorous multimodal clinical work requires confound controls, echoed by the deployment-constraint focus of the EEG framework [28].\n- **Multimodal composition and agentic decoupling are active architectural frontiers**: One-adapter-per-token binding [25] and CogSpace's decoupled cognitive agent [8] both argue that current coupling mechanisms (adapter blending, exposed low-level APIs) are the bottleneck, not model capacity.",
+    "papers": [
+      {
+        "title": "Surya 2.0: Beyond 3 Million Tokens - A Multimodal Foundation Model for Full Resolution Heliophysics",
+        "url": "",
+        "authors": [
+          "Sujit Roy",
+          "Johannes Schmude",
+          "Ata Akbari Asanjan",
+          "Thorsten Kurth",
+          "Rohit Lal",
+          "Kshitiz Mandal",
+          "Vishal Gaur",
+          "Harris Abdul Majid",
+          "Nikolaos Dionelis",
+          "Berkay Aydin",
+          "Himanshu Patil",
+          "Andrés Muñoz-Jaramillo",
+          "Campbell Watson",
+          "Juan Bernabe-Moreno",
+          "Manil Maskey",
+          "Rahul Ramachandran"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Can Token Backbones Read Fixed Affective Features?",
+        "url": "",
+        "authors": [
+          "Yidan Huang",
+          "Fei Wang",
+          "Yuwen Bu",
+          "Ge Yang"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "HighSchoolBench: Is Your Multimodal LLM Smarter Than a High Schooler?",
+        "url": "",
+        "authors": [
+          "Krishna Rani",
+          "Jennifer D'Souza"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "QVăn-30B: A Unified Bidirectional Vietnamese Speech, Historical Woodblock Vision, and Chu Nôm Cultural Heritage Model",
+        "url": "",
+        "authors": [
+          "Van Le"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "ECHO-AI: An RTMS-Powered Multimodal In-Meeting Assistant with RAG and Vision-Language Grounding for Clinical Tele-Education",
+        "url": "",
+        "authors": [
+          "Qianyi Li",
+          "Binglin Zhou",
+          "Ranjit Paintal",
+          "Laura Felix",
+          "Ashmita Grewa",
+          "Rui Zhang"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Rethinking Depth in Looped Transformers: Mechanisms, Capabilities, and Computational Trade-offs",
+        "url": "",
+        "authors": [
+          "Yulin Li"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "SVI-Bench: Evaluating Human-Perceived Interaction Trajectories in Streaming Video Systems",
+        "url": "",
+        "authors": [
+          "Jianan Lin",
+          "Yidan Huang",
+          "Xiaoyi Qiao",
+          "Dongyi Lv",
+          "Yicheng Wang",
+          "Shi Suo",
+          "Shiying Fan",
+          "Yifei Li",
+          "Dingyu Yao",
+          "Chenxu Yang",
+          "Junhao Zhou",
+          "Chuanyu Qin",
+          "Qingyi Si",
+          "Nan Duan",
+          "Jiaqi Wang"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "CogSpace: Unleashing Spatial Intelligence in MLLMs via Decoupled Cognitive Agent",
+        "url": "",
+        "authors": [
+          "Haolin Yu",
+          "Yingming Li"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "BAEmpEval: A Framework for Probing Large Audio Language Models on Multidimensional Empathetic Response Assessment",
+        "url": "",
+        "authors": [
+          "Jingxi Liang",
+          "Pengze Guo",
+          "Zhiwen Xie",
+          "Qifeng Wang",
+          "Yujia Huo",
+          "Derek F. Wong"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "TravelPlanner: Intelligent Multimodal Route Optimization and LLM-Driven Personalized Itinerary Generation",
+        "url": "",
+        "authors": [
+          "Sundaram",
+          "Sambhav Mishra",
+          "Aggimalla Abhishek",
+          "Nenavath Likhith Naik",
+          "Snehalatha S H",
+          "Animesh Chaturvedi"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "MemoFlow: Memory-Anchored Flow Matching for Coupled Trajectory Imputation and Forecasting",
+        "url": "",
+        "authors": [
+          "Jiayang Wu",
+          "Yonghao Wu",
+          "Jiahao Zhang",
+          "Haitao Yuan",
+          "Wensheng Gan",
+          "Philip S. Yu"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Language Involuntarily Colors Perception: Graded Semantic Influence on Color Judgments in Multimodal Large Language Models",
+        "url": "",
+        "authors": [
+          "Lin-Feng Jiang",
+          "Yi-Long Lu",
+          "Di He",
+          "Hang Zhang"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Q-Spec-Phase: Multimodal Spectral Reconstruction with Phase Encoding and Shared Low-rank Quadratic Readout",
+        "url": "",
+        "authors": [
+          "Yuhan Jiang",
+          "Matthew Otten",
+          "Qunying Huang",
+          "Zichao Wendy Di"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Multimodal Ophthalmic Diagnosis from Unimodal Foundation Priors with Limited Paired Data",
+        "url": "",
+        "authors": [
+          "Xinrong Zeng",
+          "Jianan Wei",
+          "Jiaxing Shi",
+          "Xujie Zheng",
+          "Xiaohui Song",
+          "Yujia Wang",
+          "Wenguan Wang"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Beyond Unimodality: Length-Minimizing Ordinal Conformal Prediction Sets with Controlled Fragmentation",
+        "url": "",
+        "authors": [
+          "Zijian Zhang",
+          "Zichuo Wang",
+          "Yuanjie Shi",
+          "Yan Yan"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "RiverBio: Benchmark for Biodiversity Understanding and Ecological Reasoning",
+        "url": "",
+        "authors": [
+          "Yanlong Chen",
+          "Yining Chen",
+          "Yichen Guo",
+          "Qi Wang",
+          "Xiaowei Zhang",
+          "Yawei Li",
+          "Song Zhang"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "CatalytOne: A Graph-Language Multimodal Model for Catalytic Materials",
+        "url": "",
+        "authors": [
+          "Yanjie Li",
+          "Jian Xu",
+          "Shiming Xiang",
+          "Weijun Li",
+          "Cheng-lin Liu"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "JEPO: Preference Optimization for the Latent Ranking of Joint-Embedding Predictive Architectures",
+        "url": "",
+        "authors": [
+          "Bao Duong",
+          "Kyle Luong",
+          "Zhepei Wei",
+          "Yu Meng"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Retrieve, Read, or Reason? Dynamic Action Trajectory Optimization for Multimodal Document Understanding",
+        "url": "",
+        "authors": [
+          "Jiajun Pan",
+          "Qi Zhu",
+          "Xiaoling Gu",
+          "Jinpeng Chen",
+          "Haobo Wang",
+          "Binhui Yao",
+          "Huan Li"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Beyond Concatenation: Cross-Modal Attention with Gated Fusion and Transformer Encoders for Urdu Multimodal Hate Speech Detection",
+        "url": "",
+        "authors": [
+          "Saqib Hussain Bangash",
+          "Tila Muhammad",
+          "Muhammad Haris Imran",
+          "Javaria Fatima",
+          "Muhammad Atif Saeed"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "COHPB: Blocking Hallucination Propagation via Counterfactual-Guided Attention Interventions in Multimodal Large Language Models",
+        "url": "",
+        "authors": [
+          "Juncong Xiang",
+          "Qingmei Tang",
+          "Xiulei Wang",
+          "Mengmeng Wang",
+          "Jiahao Liu",
+          "Jiaxuan Lu"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "STREAM: Sentiment-Enhanced Dynamic Policy Optimization for Multimodal Early Depression Detection in Social Media Streams",
+        "url": "",
+        "authors": [
+          "Yixin Sun",
+          "Bichen Wang",
+          "Yufei Hou",
+          "Weixiang Zhao",
+          "Yu Zhang",
+          "Yanyan Zhao"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "FORGE: Towards Adaptive Symbolic Learning for Multimodal Neuro-Symbolic System with Hierarchical Action",
+        "url": "",
+        "authors": [
+          "Zihao Deng",
+          "Peijun Ye",
+          "Renrui Zhang",
+          "Jinyi Huang",
+          "Yisheng Lv",
+          "Shanguang Chen"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Auditing Scanner Effects in Multimodal MRI-Based Cognitive Prediction in Parkinson's Disease",
+        "url": "",
+        "authors": [
+          "Jagan Mohan Reddy Dwarampudi",
+          "Karthik Reddy Mettu",
+          "Md Mostafijur Rahman",
+          "Tania Banerjee"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "One Adapter per Token: Plug-and-Play Multi-Concept LoRA Composition on Multimodal Diffusion Transformers",
+        "url": "",
+        "authors": [
+          "Yerin Yoon",
+          "Ho Bae"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "M$^2$-Merge: Modality-Compatible Expert Merging for Multimodal Mixture-of-Experts Models",
+        "url": "",
+        "authors": [
+          "Lin Li",
+          "Jiajun Yu",
+          "Yan Wang"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "MuFASA - A Domain-Independent Framework for Rapid Prototyping of Multimodal Sensor Fusion Systems",
+        "url": "",
+        "authors": [
+          "Michael Hubner",
+          "Kilian Wohlleben",
+          "Jan Nausner",
+          "Julia Pöschl"
+        ],
+        "date": "2026-12-15"
+      },
+      {
+        "title": "Self-Supervised Hierarchical Representation Learning for Neurological Outcome Prediction from Single-Timepoint EEG After Cardiac Arrest",
+        "url": "",
+        "authors": [
+          "Nabil Hezil",
+          "Ahmed Bouridane",
+          "Ahcene Bounceur",
+          "Rifat Hamoudi"
+        ],
+        "date": "2026-12-15"
+      }
+    ]
+  }
+]
