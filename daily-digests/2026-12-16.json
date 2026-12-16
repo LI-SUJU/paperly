@@ -1,0 +1,279 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-16",
+    "paperCount": 3,
+    "markdown": "# Interpretability Research Digest — December 16, 2026\n\nToday's interpretability research pushes on two complementary fronts: making evaluation itself more interpretable, and building scalable infrastructure and diagnostic benchmarks for peering inside models. Across five papers, the community tackles the gap between what leaderboards measure and what users actually care about, the engineering needed for rigorous mechanistic auditing at scale, and the fine-grained question of whether individual factual attributes can be isolated and controlled in vision-language representations.\n\n## Interpreting Evaluation: What Leaderboards Hide\n\nThe first cluster examines interpretability of the evaluation apparatus itself — the leaderboards and preference signals that shape how the field judges model quality.\n\n**What's Lost in Leaderboards? Use-Case-Specific Criteria for Preference-Based LLM Leaderboards** [1] addresses a foundational validity problem: human preference leaderboards record *which* response users prefer but discard *why*, undermining the interpretability and usefulness of the resulting rankings. The authors conduct an exploratory mixed-methods study of the criteria underlying binary preference judgments across three common LLM use cases — searching for specific information, editing provided text, and reflecting on personal relationships. Their core contribution is demonstrating that preference criteria are use-case-specific rather than universal, implying that a single aggregate leaderboard score conflates fundamentally different notions of quality. This matters for anyone who consumes or builds leaderboards, since it suggests rankings may be opaque and potentially misleading about model behavior in specific deployment contexts.\n\n## Infrastructure for Scalable Mechanistic Auditing\n\nA second thread focuses on the systems layer: as models are deployed widely, even rare failure modes can have outsized impact, demanding infrastructure that makes interpretability and evaluation workflows tractable at scale.\n\n**SIEVE: Scalable Interpretability & EValuation Engine** [2] presents open-source infrastructure supporting diverse research workflows, from red-team LLM auditing to real-time model observability. The system provides foundational LLM operations at scale, including harvesting, storing, and viewing conversational data, positioning itself as enabling infrastructure for safety and alignment research rather than a single analysis technique. By lowering the engineering barrier to large-scale behavioral analysis and representation inspection, SIEVE aims to make systematic interpretability work practical across many models and deployment settings. Its significance lies in treating tooling as a first-class contribution — a recognition that interpretability research is often bottlenecked by infrastructure rather than ideas.\n\n## Dissecting Factual Representations in Vision-Language Models\n\nThe third cluster drills into internal representation structure, asking whether specific factual knowledge can be isolated and manipulated independently — a prerequisite for reliable interpretability and control.\n\n**Dissecting Selective Control of Factual Attributes in Vision Language Models** [3] investigates how vision-language models organize factual attributes of visually represented entities, framing the question through disentanglement: can one attribute be controlled without disturbing others? The authors introduce **VADIS**, a diagnostic benchmark that evaluates interpretability methods on three stringent criteria — the intervention must change the target attribute, preserve the entity's other attributes, and preserve the model's identification of the original entity. Across the methods tested, Distributed Alignment Search (DAS) performs best, offering evidence that distributed alignment approaches can achieve selective control where other techniques fail. The benchmark's three-part evaluation protocol is a notable methodological contribution, since many interpretability claims rest on demonstrating change without verifying preservation of everything else.\n\n## Key Takeaways\n\n- **Leaderboard rankings are underspecified**: [1] shows that binary preference judgments mask use-case-specific criteria, meaning aggregate leaderboard scores conflate distinct notions of quality and limit the interpretability of rankings.\n- **Evaluation interpretability is a research problem in its own right**: understanding *why* users prefer responses — not just *which* they prefer — is essential for valid and useful model comparison.\n- **Tooling is becoming a first-class contribution**: [2] positions SIEVE as open-source infrastructure for red-teaming, observability, and large-scale conversation analysis, addressing the engineering bottleneck in safety and alignment research.\n- **Scalable observability matters for rare failures**: as [2] argues, even infrequent failure modes can have outsized impact once models are widely deployed, motivating real-time monitoring infrastructure.\n- **Selective control requires preservation checks**: [3]'s VADIS benchmark enforces that interventions change the target attribute *while* preserving other attributes and entity identification — a stricter standard than most interpretability evaluations apply.\n- **Distributed Alignment (DAS) leads on disentanglement**: across the methods evaluated in [3], DAS best satisfies VADIS's selective-control criteria, supporting distributed-alignment approaches for isolating factual attributes in vision-language models.\n- **A unifying theme**: across evaluation (leaderboards), infrastructure (SIEVE), and representation analysis (VADIS), the field is converging on the idea that interpretability must be built into the *measurement pipeline* — not treated as a post-hoc add-on.",
+    "papers": [
+      {
+        "title": "What's Lost in Leaderboards? Use-Case-Specific Criteria for Preference-Based LLM Leaderboards",
+        "url": "",
+        "authors": [
+          "Rachel M. Kim",
+          "Megan Li",
+          "Anna Kawakami",
+          "Fernando Diaz",
+          "Hoda Heidari"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "SIEVE: Scalable Interpretability & EValuation Engine",
+        "url": "",
+        "authors": [
+          "Jonathan F. Jao",
+          "Victoria R. Li",
+          "Yuxin Xie",
+          "Edward Sun",
+          "Nattaput Namchittai",
+          "Andrew Kyle Lampinen"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "Dissecting Selective Control of Factual Attributes in Vision Language Models",
+        "url": "",
+        "authors": [
+          "Shaveen Silva",
+          "Ilampoornan Raguparan",
+          "Ovindu Atukorala",
+          "Birunthaban Rajendram",
+          "Sandareka Wickramanayake"
+        ],
+        "date": "2026-12-16"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-16",
+    "paperCount": 16,
+    "markdown": "# Multimodal Research Digest — December 16, 2026\n\nToday's multimodal landscape is dominated by a decisive shift away from free-form generation toward structured, calibrated decision-making — across medical diagnostics, moderation, and safety-critical inference. Equally prominent are efforts to interrogate the *foundations* of multimodal systems: whether their evidence is self-consistent, whether their benchmarks capture temporal and causal reasoning, and whether training data keeps pace with evolving model capabilities.\n\n## Direct Decision-Making Over Closed Answer Sets\n\nA striking cluster of papers argues that when outcomes are bounded, autoregressive generation is the wrong interface — models should emit calibrated decisions directly in a single forward pass.\n\n[1] dissects the emerging \"System One\" paradigm (exemplified by Typesafe's Jev), where VLMs choose directly among known outcomes rather than generating tokens and mapping them back to a decision. The authors analyze the design space of such direct-decision models for bounded medical tasks — diagnostic selection and structured clinical questions — contrasting them against standard autoregressive VLM pipelines. This matters because it challenges a default assumption: that generation-then-parsing is the natural interface for multimodal reasoning at all.\n\n[4] introduces MANTA, a family of multimodal decision models that take a medical case (text, images, or both) plus structured questions and return calibrated probabilities over all answer options in one forward pass, eliminating text generation and parsing entirely. MANTA explicitly targets the calibrated confidence needed for uncertain cases, addressing a core weakness of generative clinical models. Together with [1], this signals maturation of the \"decision model\" alternative to generative VLMs in medicine.\n\n[11] extends the direct-decision philosophy to *sequential* clinical decision-making, arguing that Clinical Practice Guidelines should serve as explicit control logic rather than being injected via RAG (\"Guideline as Context\") or baked into parameters. The work targets the dynamic, information-acquiring nature of real clinical care — where guidelines must govern *when* to gather patient information and *what* to decide next.\n\n## Probing the Foundations: Similarity, Consistency, and Reasoning Benchmarks\n\nSeveral papers interrogate whether multimodal representations and benchmarks actually capture what we assume they do.\n\n[2] exposes a surprising failure: multimodal embedding models that align images with text struggle to judge *visual* similarity between two texts, conflating textually specific details with perceptually consequential ones. The authors formalize this as a new task, visual similarity between texts, and release VISTA — a large-scale contrastive benchmark targeting common failure modes — along with VISTA-CLIP, which substantially improves performance. This is a foundational warning for any pipeline that assumes shared embedding spaces encode visual semantics faithfully.\n\n[12] tackles the symmetric assumption on the *input* side: grounded multimodal systems presuppose that images and their accompanying text (titles, bullet points, descriptions in e-commerce) are mutually consistent. SPOT applies multimodal representation learning to detect product inconsistencies at scale, where downstream decisions are only as reliable as the evidence supporting them. The problem generalizes to any domain where structured metadata accompanies visual content.\n\n[13] introduces Orderbench, a unified benchmark for temporal and causal reasoning spanning MLLMs, world models, and vision-language-action systems — domains previously evaluated in isolation despite sharing the prerequisite of reasoning about *when* and *why* events occur. By exposing common limitations in event-progression understanding across all three system classes, it enables cross-paradigm diagnosis of a shared weakness.\n\n[14] identifies a structural flaw in static visual RLVR datasets: each image is tied to a fixed question that yields learning signal only until the policy masters it. VisualReasoningGym reconceptualizes datasets as a *generative process* over images, annotations, and reasoning operations, synthesizing questions at the policy's learning frontier during training and during evaluation. This adaptive, verifiable approach directly addresses signal exhaustion in multimodal reasoning RL.\n\n## Clinical and Scientific Multimodal Systems\n\nDomain-specific foundation models and evaluation frameworks continue to advance, with particular emphasis on staging specificity, modality robustness, and realistic professional workflows.\n\n[8] presents RectalFM, a disease-focused vision–language foundation model pretrained on 21,626 rectal MRI examinations and reports using hierarchical multi-sequence aggregation, multimodal supervision, and random sequence dropout. Across 1,646 patients spanning internal, six external, and prospective cohorts, frozen RectalFM outperformed generalist foundation models — demonstrating that disease-specific pretraining with sequence-robustness mechanisms beats scale alone in staging-critical radiology.\n\n[9] asks whether LVLMs can support multidisciplinary team (MDT) meetings, introducing MDTBench — a multimodal benchmark spanning 5,275 reconstructed case-report transcripts, 245 specialist roles, and 92,489 discussion turns, validated by clinician assessment. It evaluates specialist selection, role-specific contributions, and MDT documentation, extending multimodal evaluation into genuinely collaborative clinical reasoning.\n\n[16] addresses sleep medicine with TNT, a channel-agnostic transformer that jointly scores sleep stages and arousal detection from *any* PSG montage, outputting predictions every second — 30× finer than standard 30-second epochs. By removing fixed-montage requirements and unifying staging and event detection in one multitask model, it targets practical deployability alongside temporal resolution.\n\n[5] introduces QIFSXAI-CGM, a reliability-aware, quantum-inspired feature-selection framework for glucose estimation and glycemic-state classification from multimodal wearable signals. Its key insight is that aggregate performance optimization masks large errors at glycemic extremes; the framework integrates worst-range regression errors, feature redundancy, selector consensus, and modality-aware acquisition burden under an exact feature-budget constraint.\n\n## Multimodal Context, Privacy, and Efficiency\n\nA set of papers optimizes *which* multimodal evidence to use — and when evidence from one source can substitute for another.\n\n[7] formulates context-dependent moderation as selective context acquisition over three nested evidence levels (comment text → + video metadata → + thumbnail), releasing LadderTox with 2,600 YouTube comments, 15,900 human judgments, and 39,000 responses. Rather than attaching context to every decision, the framework learns when additional evidence actually improves agreement with human judgments — reducing user content processed while improving moderation fidelity.\n\n[6] proposes the human-as-a-sensor task: inferring a target individual's internal state *exclusively* from teammates' multimodal behavior, motivated by privacy constraints, occlusion, and sensor failure. Studied in group collaboration settings, this inverts the usual self-centric sensing assumption and offers a privacy-preserving route to state estimation.\n\n[3] presents NeMo Safe Synthesizer, an open-source library generating ordered mixed-type records (numeric, categorical, free-form text) under a shared schema while preserving within-entity order, trainable in customer-managed environments. It enables reuse of sensitive sequential industrial data — where datasets and outcomes remain confidential — for forecasting, workflow modeling, and agentic AI.\n\n## Pretraining, Adaptation, and Self-Awareness\n\nFinally, three papers probe representation learning and the boundaries of MLLM introspection.\n\n[10] studies multimodal JEPA pretraining on Pokemon Red, fusing pixels and game RAM on offline trajectories for use as a frozen feature extractor for downstream PPO. On 48 held-out starting states, frozen JEPA outperforms generic vision pretraining (DINOv3), random initialization, and full-encoder fine-tuning by 2–8× in cumulative reward — evidence that self-supervised multimodal pretraining yields substantially better transfer for long-horizon, partially observable RL.\n\n[15] asks whether MLLMs possess functional self-awareness, operationalizing it via Sensorimotor Agency Matching: inferring \"who am I\" and \"how do I act\" by aligning internal intentions with externally observable consequences, inspired by developmental psychology. The evaluation framework probes embodied grounding of self-modeling — a capability increasingly relevant as MLLMs move into embodied interaction.\n\n## Key Takeaways\n\n- **Generation is losing ground to direct decision-making** in bounded tasks: [1], [4], and [11] collectively argue that calibrated single-pass decisions — and explicit guideline-driven control logic — outperform generate-then-parse pipelines in medical settings.\n- **Foundational assumptions need auditing**: [2] shows multimodal embeddings fail at visual similarity from text, and [12] shows image–text evidence can be mutually inconsistent — both undermine trust in downstream multimodal reasoning.\n- **Evaluation is consolidating across system classes**: [13] unifies temporal/causal evaluation over MLLMs, world models, and VLAs, revealing shared limitations previously hidden by siloed benchmarking.\n- **Static training data is the new bottleneck for RLVR**: [14] demonstrates that generative, policy-adaptive question synthesis recovers learning signal that fixed image–question pairs exhaust.\n- **Disease-specific, modality-robust pretraining beats generalist scale**: RectalFM [8] outperforms generalist foundation models when frozen, using sequence dropout and hierarchical aggregation to handle real-world imaging variation.\n- **Context should be acquired selectively, not attached universally**: [7] and [6] show that choosing *when* to fetch multimodal evidence — or substituting teammates' behavior for direct sensing — improves both efficiency and privacy.\n- **Pretraining transfer extends to long-horizon RL**: [10] provides strong evidence that frozen multimodal JEPA features, fusing perceptual and state signals, dominate generic vision backbones for downstream control.",
+    "papers": [
+      {
+        "title": "Fast Decisions Like Jev: Dissecting System One Modeling for Multimodal Medical Reasoning",
+        "url": "",
+        "authors": [
+          "Raza Imam",
+          "Dwarikanath Mahapatra",
+          "Mohammad Yaqub"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "Seeing Between the Lines: Measuring Visual Similarity from Text Alone",
+        "url": "",
+        "authors": [
+          "Dana Levin",
+          "Tomer Morad",
+          "Dafna Shahaf"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "NeMo Safe Synthesizer: Multimodal Synthetic Time Series Generation for Sensitive Data",
+        "url": "",
+        "authors": [
+          "Sean T. Yang",
+          "Nina Xu",
+          "Marjan Emadi",
+          "Alexa Haushalter",
+          "Aaron Gonzales",
+          "Matthew Kornfield",
+          "Kendrick Boyd",
+          "Maarten Van Segbroeck"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "MANTA: Medical Answers, Natively from Text And images",
+        "url": "",
+        "authors": [
+          "Max Van Puyvelde",
+          "Marija Pizurica",
+          "Ibrahim Gulluk",
+          "Wim Van Criekinge",
+          "Olivier Gevaert"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "QIFSXAI-CGM: Reliability-Aware Quantum-Inspired Feature Selection for Glucose Estimation and Glycemic State Classification from Multimodal Wearable Signals",
+        "url": "",
+        "authors": [
+          "Md Shohel Rana",
+          "Tanoy Debnath"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "Human-as-a-Sensor: Inferring Individual States from Teammates Alone via Latent Group State Modeling",
+        "url": "",
+        "authors": [
+          "Zhaobo Zheng",
+          "Navid Salami Pargoo",
+          "Kumar Akash",
+          "Teruhisa Misu"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "LadderTox: Selective Context Acquisition for Data-Minimizing Inference in AI-Assisted Moderation",
+        "url": "",
+        "authors": [
+          "Yining Wang",
+          "Luwei Xiao",
+          "Stephan Linzbach",
+          "Philipp Mayr",
+          "Erik Cambria"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "A multi-sequence MRI foundation model for rectal cancer assessment",
+        "url": "",
+        "authors": [
+          "Jia Yu",
+          "Qiong Ma",
+          "Liheng Liu",
+          "Danqi Sun",
+          "Jie Yuan",
+          "Jihong Sun",
+          "Fu Shen",
+          "Feng Feng",
+          "Tingdan Hu",
+          "Dandan Li",
+          "Ruiting Li",
+          "Rui Chen",
+          "Yiqun Sun",
+          "Shuo Wang",
+          "Tong Tong"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "MDTBench: Benchmarking Large Vision-Language Models for Multidisciplinary Team Decision-Making Capabilities",
+        "url": "",
+        "authors": [
+          "Pengyu Wang",
+          "Nguyen Anh Thu Tran",
+          "Paulo Valencia",
+          "Khue Van Doan",
+          "Christian Ataiza",
+          "Yupeng Zhang",
+          "Andrew Zhang",
+          "Shuchang Ye",
+          "Xumou Zhang",
+          "Usman Naseem",
+          "Jineel Raythatha",
+          "Tingchao Hu",
+          "Zhiping Zhao",
+          "Yongjin Wang",
+          "Jindian Liu",
+          "Xiaoli Lu",
+          "Yancheng Ye",
+          "Stephen McNamara",
+          "Tian Xia",
+          "Michael Fulham",
+          "Jinman Kim"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "From Offline Trajectories to Online Adaptation: A Multimodal JEPA Pretraining Study on Pokemon Red",
+        "url": "",
+        "authors": [
+          "Stefano Campese",
+          "Alessandro Moschitti"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "Guidelines as Control Logic for Multimodal Sequential Clinical Decision-Making",
+        "url": "",
+        "authors": [
+          "Lujie Zheng",
+          "Jiayong Tu",
+          "Yuxin Zhou",
+          "Huayi Wang",
+          "Chengyu Tang",
+          "Zhuoyun Du",
+          "Hanyu Shen",
+          "Yuanming Shen",
+          "Ying Sun",
+          "Jian Wu",
+          "Haochao Ying"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "SPOT: Spotting Product incOnsistencies Through Multimodal Representation Learning",
+        "url": "",
+        "authors": [
+          "Federico Cocchi",
+          "Virginia Negri",
+          "Brayan Impata"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "Orderbench: A Unified Benchmark for Temporal and Causal Reasoning Across Multimodal, World-Model, and Embodied AI Systems",
+        "url": "",
+        "authors": [
+          "Wanfang Yang",
+          "Zechen Bai",
+          "Weiming Han",
+          "Zijian Zhang",
+          "Rui Yan",
+          "Fuwei Zhang",
+          "Min Li",
+          "Alex Jinpeng Wang"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "VisualReasoningGym: Adaptive and Verifiable RLVR Datasets for Compositional Reasoning Across Scientific and Natural Images",
+        "url": "",
+        "authors": [
+          "Ashkan Mirzaei",
+          "Ximing Lu",
+          "Muhammad Khalifa",
+          "Aviral Kumar",
+          "Karan Sapra",
+          "Atefeh Sohrabizadeh",
+          "Yejin Choi",
+          "Jan Kautz",
+          "David Acuna"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "Evaluating MLLM Self-Awareness via Sensorimotor Agency Matching",
+        "url": "",
+        "authors": [
+          "Shengyu Guo",
+          "Geshan Xu",
+          "Tongrui Ye",
+          "Jianbo Zhang",
+          "Chunyi Li"
+        ],
+        "date": "2026-12-16"
+      },
+      {
+        "title": "TNT: A Channel-Agnostic Transformer for Joint Sleep Staging and Arousal Detection from Any PSG Montage",
+        "url": "",
+        "authors": [
+          "Haoyang Zeng",
+          "Qichen Li",
+          "Kimia Ramezan",
+          "Shenghan Wen",
+          "Nona Rajabi",
+          "Robert J. Thomas",
+          "M. Brandon Westover",
+          "Samaneh Nasiri"
+        ],
+        "date": "2026-12-16"
+      }
+    ]
+  }
+]
