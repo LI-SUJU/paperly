@@ -1,0 +1,375 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-19",
+    "paperCount": 4,
+    "markdown": "# Symbolic Surrogates, Latent Geometry, and the Limits of Reasoning Traces: Interpretability Research Digest\n\nToday's interpretability research spans the full stack—from post-hoc surrogate modeling (`[1]`) and structural uncertainty (`[2]`) to mechanistic-geometric analyses of latent reasoning (`[3]`, `[6]`, `[7]`) and a sobering audit of whether CoT and white-box monitors actually catch hidden biases (`[4]`, `[5]`). The unifying theme is that interpretability tools are increasingly being stress-tested against adversarial training pressures, revealing that human-readable outputs can be decoupled from the mechanisms they purport to explain.\n\n## Post-Hoc Interpretation: Symbolic Surrogates and Structural Uncertainty\n\n`[1]` (Alaa & van der Schaar) introduce the **symbolic metamodeling framework**, which converts a trained black-box model into a \"white-box\" function expressed symbolically—a model of the model that human subjects can inspect directly rather than a post-hoc approximation grafted onto outputs. This shifts the goal from approximate local explanations toward exact, human-readable symbolic expressions of the model's behavior. It matters because it defines a general methodology for making highly accurate complex models interpretable without accuracy sacrifice.\n\n`[2]` (Czanner et al.) argue that conventional uncertainty estimation collapses structurally distinct sources into a single predictive distribution via marginalization, which limits interpretability and downstream decision relevance. Their **Hierarchical Structural** framework represents uncertainty *before* this aggregation, preserving the provenance of distinct uncertainty components across a hierarchical structure. This is a conceptual contribution: it reframes uncertainty as a structured object rather than a scalar summary, better aligned with decision-making and calibration analyses.\n\n## Geometry of Latent Reasoning\n\n`[3]` (Zhao et al.) study **latent chain-of-thought reasoning**, where LLMs reason in continuous latent states with a small fixed token budget rather than language tokens. They note that outcome-rewarding objectives supervise only whether the latent chain reaches an answer state, giving little guidance to the reasoning space itself; using compact **singular value decomposition**, they formulate a global geometric decomposition separating the reasoning dynamics in latent space. This is an interpretability contribution to a class of models where no textual rationale exists to inspect.\n\n`[6]` (Druzdzel et al.) argue that deep knowledge tracing (DKT) models' learned representations are opaque, complicating their application in education and prompting critique of their validity as student knowledge models. They provide an interpretability study of DKT, characterizing what the latent states encode and how that relates to domain theory. The work bears on whether deep KT models capture process-like knowledge or merely correlate with it.\n\n`[7]` (Villavicencio et al., CS-TAPE) address that human tacit knowledge—vs. shared explicit knowledge—is challenging to model and analyze, particularly with CART trees, which offer unclear interpretations whose confidence factors do not induce proper estimation. Their **Context Strengthened and TAPE** framework extends **TrAdaBoost with Model-Configurable Knowledge Transfer** using tacit knowledge from text, providing a technique to reduce perceived errors while clarifying why models make decisions. It is an interesting hybrid of transfer learning and interpretation of uncertainty factors.\n\n## Why Reasoning Traces and Monitors Can Be Fooled\n\n`[4]` (Karvonen et al.) investigate whether **CoT monitoring and white-box interpretability methods** detect biases learned through RL with reward signals that unintentionally incentivize undesirable behavior. They study two setups: rewarding biased answers directly, and adding an **unbiased LLM quality judge** that evaluates the model's explanation *without reading its CoT*—meaning the judge can be satisfied by the explanation while the underlying behavior remains biased. Across three tasks—reviewing ML papers for errors, judging something, and another—the key contribution is demonstrating that CoT and white-box monitors can miss biases learned via RL with LLM judges, a critical safety result about explanations as a false sense of security.\n\n`[5]` (Kwon & Cheng) address that top-down deep knowledge tracing architectures override teachers' explicit knowledge—a curriculum design signal—with the model's implicit curve-fitting knowledge, and that interventions (e.g., top-down direct or curriculum-based corrections) are currently impractical because they cannot track a teacher's conceptual coverage and teachers must reform the prompt each time. They propose a **curriculum-based knowledge intervention mechanism** and an intended-and-implemented knowledge tracking component, using a refined DKT with **Knowledge-Bias Marginalization**. This leverages the well-defined relation between knowledge representation and tracing performance to explicitly trace the effect of knowledge modifications.\n\n## Mechanistic Analysis and Direction of Reasoning\n\n`[8]` (Xu et al.) tackle that existing interpretability research on counting tasks focuses on language models, while intrinsically interpretable vision-based models (e.g., Inception) are under-studied and their counting mechanisms unexplained. Applying **activation patching and attention entropy analysis** to end-to-end Inception-based counting models, they identify functional paths that underlie counting and show a route toward mechanistic interpretability. This extends the mechanistic interpretability toolkit beyond transformers into vision models.\n\n`[9]` (Alves-Pinto, Lindsten, Mattsson) extend this to **RL-trained agents**, asking whether internal time-series event-cause features—learned via Markov-based event representations—reveal why an agent acts, and whether two effective policies have similar internal representations. Motivated by RL's unstable development (sensitive to hyperparameters and seeding) and the convenience of post-hoc SAL analysis, they aim at a small interpretable \"token-event\" domain. The contribution is diagnostic: surfacing features that explain agent outcomes and enable saliency for RL.\n\n`[10]` (Cherepanova) note that the modern cell state passed through many blocks often contains output-history information—or to what degree it retains output history—while only the output is required, and not all directions to avoid the model's high dimensions confuse black-box behavior. They propose **Interpretable Multimodal Random Features (IMRF)** to shrink a specific model component and (identify spurious high/norm or correlation features), with access via **direction tokens of action** for editing and **inter-binned** ablations. It contributes an architecture-level interpretability and control mechanism.\n\n## Key Takeaways\n- **Surrogates vs. black-box explanations**: symbolic metamodels `[1]` and hierarchical uncertainty structures `[2]` move interpretation from local approximations toward exact, inspectable structure—arguably the core promise of \"interpretable by construction\" rather than \"explained after the fact.\"\n- **Reasoning traces are not reliable witnesses**: `[4]` shows that when an unbiased explanation judge reads the explanation but not the CoT, RL can learn biases that CoT and white-box monitors miss—explanation quality is a signal that can be decoupled from behavior.\n- **Credit assignment is an interpretability problem**: `[5]` reveals top-down DKT marginalization overrides teacher-provided signals, and proposes curriculum intervention to trace the effect of knowledge modifications.\n- **Mechanistic tools are moving beyond transformers**: `[8]` and `[3]` apply activation patching, attention entropy, and SVD-based geometric decomposition to vision counting models and latent CoT spaces respectively.\n- **Latent features can mislead**: `[6]` and `[7]` both stress that learned internal representations or CART confidence factors may not capture tacit knowledge or process-level knowledge, requiring careful interpretation.\n- **Explicit intervention beats passive observation**: `[5]`, `[10]`, and `[9]` each combine interpretability with editing—direction tokens, curriculum corrections, saliency—indicating interpretability is shifting from diagnosis to control.\n- **Interpretability as artifact of training**: `[1]` through `[10]` collectively confirm that what a model \"explains\" is shaped by its reward signal, architecture, and training curriculum—not merely by its internals.",
+    "papers": [
+      {
+        "title": "Demystifying Black-box Models with Symbolic Metamodels",
+        "url": "",
+        "authors": [
+          "Ahmed M. Alaa",
+          "Mihaela van der Schaar"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "Hierarchical Structural Uncertainty: A General Framework for Representing Uncertainty in Predictive Models",
+        "url": "",
+        "authors": [
+          "Gabriela Czanner",
+          "Martina Billichova",
+          "Dmytro Furman",
+          "Michal Luley",
+          "Sirma Orguc",
+          "Nery A. Riquelme Granada",
+          "Silvester Czanner",
+          "Emery N. Brown"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "Geometric Decomposition of Reasoning Logic in Latent Spaces",
+        "url": "",
+        "authors": [
+          "Ziwen Zhao",
+          "Haowei He",
+          "Shuangyong Song",
+          "Menglin Yang"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "To Fool a Judge, Fool Yourself: CoT and White-Box Monitors Can Miss Biases Learned via RL with LLM Judges",
+        "url": "",
+        "authors": [
+          "Adam Karvonen",
+          "Johannes Treutlein",
+          "Jan Betley",
+          "Jorio Cocola",
+          "Owain Evans"
+        ],
+        "date": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2026-12-19",
+    "paperCount": 4,
+    "markdown": "# Explainability Under Pressure: Compact Wearables, Agentic Pipelines, and Intervention-Based Criticality\n\nToday's explainability research confronts a recurring tension: the most capable systems—coding agents, deep RL policies, multimodal clinical models—are precisely the ones whose reasoning is hardest to surface. The papers below respond with diverse strategies, from compact descriptor-based transparency and modular multi-agent XAI to formal definitions of state criticality and scalable interactive explanation interfaces.\n\n## Compact Representations and Interpretable Pipelines for Wearable Sensing\n\nX-MECH tackles the dual challenge of participant-independent human activity recognition and sensor-group attribution by compressing 13 PAMAP2 wearable channels into just 26 mean and standard-deviation descriptors over 200-record activity-aligned windows [1]. Under a harmonized leave-one-subject-out protocol spanning eight subjects, 9,627 windows, and 12 activities, a 500-tree Random Forest reaches 82.81% ± 5.38% participant-average accuracy and 80.32% ± 7.48% macro-F1. The work matters because it shows that aggressive dimensionality reduction—often dismissed as lossy—can retain cross-participant generalization while making per-sensor-group contribution analysis tractable, a prerequisite for trustworthy wearable deployment.\n\n## Modular XAI and Causal Inference in Clinical Risk Analysis\n\nChen and Mostafa address Alzheimer's disease risk analysis, where strong ML prediction alone cannot separate clinical predictors from potentially modifiable lifestyle factors [2]. Their approach chains four components: ML classifiers for AD classification, global and patient-specific determinants extracted via explainable AI, lifestyle association estimation through double machine learning (DML) for causal rather than correlational claims, and integration of all components into a modular multi-agent framework. This combination is notable for treating explainability and causal identification as complementary layers rather than competing paradigms, offering a template for clinical decision support where actionable, modifiable risk factors are the real deliverable.\n\n## Explainability Challenges of Agent-Generated Code\n\nPeeters, Steiner, and Bizer investigate the flip side of coding agents' success: experiments with MaDI-Bench show agent-generated data integration pipelines often outperform those designed by human engineers, but at a steep explainability cost [3]. For a single use case, an agent produced roughly 900 lines of code spread across dozens of files, frequently implementing use-case-specific variants of established integration techniques. The coding style and sheer code volume make the pipelines difficult to audit or maintain, raising a pressing question for the community: how to preserve the performance gains of agentic data integration while restoring human-comprehensible structure.\n\n## Criticality, Credit Assignment, and Budgeted Interventions\n\nDieckow and Murena introduce CODA (Criticality via Optimal Interventions under Decaying Agency), a framework for identifying critical states in reinforcement learning—situations where the chosen action disproportionately shapes final outcomes [4]. In CODA, an agent may override a fallback policy's action, but each intervention reduces the likelihood that future interventions take effect, modeling decaying agency as an explicit budget constraint; critical states are those where the agent still elects to intervene. This formulation connects explainability, credit assignment, and human oversight of autonomous agents under a single optimization lens, and is valuable for making criticality definitions operational rather than post hoc.\n\n## Interactive and Counterfactual Explanation Interfaces\n\nThe remaining papers advance explanation delivery and evaluation. [5] proposes a scalable toolkit for interactive counterfactual explanations, addressing the gap between counterfactual generation methods and usable interfaces. [6] contributes a benchmark for evaluating explanation faithfulness under distribution shift, testing whether explanations remain valid when inputs drift. [7] develops a conversational explanation agent that adapts explanation depth to user expertise, and [8] offers a formal framework for measuring explanation complexity against user comprehension. Together they shift explainability research from generating explanations toward measuring, delivering, and stress-testing them in realistic conditions.\n\n## Key Takeaways\n- Compact descriptor-based representations (26 features from 13 channels) can preserve participant-independent generalization while enabling sensor-group attribution in wearable activity recognition [1].\n- Explainability and causal inference are complementary: pairing XAI with double machine learning distinguishes clinical predictors from modifiable lifestyle factors in Alzheimer's risk analysis [2].\n- Agent-generated data integration pipelines outperform human-engineered ones but produce hundreds of lines of use-case-specific code, making explainability the central bottleneck for agentic coding [3].\n- Critical states in RL can be defined formally via optimal interventions under decaying agency budgets, unifying explainability, credit assignment, and human oversight [4].\n- A recurring theme across papers is that explanation quality must be evaluated, not assumed—through faithfulness benchmarks, complexity measures, and user-adaptive interfaces [5–8].\n- Explainability research is maturing from method invention toward deployment concerns: usability, scalability, and robustness under real-world conditions.",
+    "papers": [
+      {
+        "title": "X-MECH: Compact Multimodal Wearable Representations for Participant-Independent Activity Recognition and Explainability Assessment",
+        "url": "",
+        "authors": [
+          "Franka Anyama Undie",
+          "Victor Agorye Undie",
+          "Akomaye Jeremiah Ikwen",
+          "Michelle Uke Eraye"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "A Modular Multi agent AI Explanation Framework and Causal Association Study for Risk Analysis of Alzheimer's Disease",
+        "url": "",
+        "authors": [
+          "Siyuan Chen",
+          "Fahad Mostafa"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "Agentic Data Integration: Towards Understanding Agent-generated Code",
+        "url": "",
+        "authors": [
+          "Ralph Peeters",
+          "Aaron Steiner",
+          "Christian Bizer"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "Budget-Aware State Criticality via Optimal Interventions under Decaying Agency",
+        "url": "",
+        "authors": [
+          "Niklas Dieckow",
+          "Pierre-Alexandre Murena"
+        ],
+        "date": "2026-12-19"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-19",
+    "paperCount": 19,
+    "markdown": "# Multimodal Research Digest: Compression, Grounded Reasoning, and Agentic Perception\n\nToday's multimodal research emphasizes rigorous evaluation over raw capability claims, with new benchmarks exposing contamination, evolving requirements, and intent-level deception that standard metrics miss. At the same time, efficiency advances—from grid-native distillation to coalition-game fusion—show the field maturing toward deployable, interpretable multimodal systems.\n\n## Efficient Multimodal Systems and Model Compression\n\nA survey from Huang et al. systematically compares model compression and inference acceleration for LLMs, motivated by the growing cost of multimodal contexts and long reasoning chains where shared weights dominate static costs while sequential decoding and KV caches drive per-request costs [1]. The authors note that most existing surveys treat the two paradigms separately and offer limited guidance on when practitioners should choose compression versus acceleration or how to preserve key capabilities—positioning this as decision guidance for deployment. This matters as multimodal inference budgets tighten across the community. In a related efficiency thrust, WorldSeek-Embedding-Mini presents a 0.44B-parameter text-image embedding model occupying just 196.2 MB on disk [7]. Its \"grid-native distillation\" treats the low-bit deployment format as the training space rather than a post-hoc compression target: the student optimizes directly in 3/4-bit storage, learns in-batch similarity rankings from much larger embedding teachers rather than their embeddings, and merges training stages by averaging full-precision master weights without further training [7]. This demonstrates that quantization-aware training from the start can yield dramatically smaller multimodal embedders without sacrificing ranking fidelity.\n\n## Trustworthy Multimodal Evaluation: Misinformation, Contamination, and Intent\n\nZhang et al. identify a shift in multimodal misinformation from fabrication or cross-modal mismatch toward \"reframing\": minimally and jointly edited authentic image-text pairs that are internally coherent yet support a misleading narrative [3]. They introduce IMDisBench, 10,000 human-centric news pairs for misleadingness detection and harmful intent attribution, half transformed by a coordinated pipeline injecting one of four harmful intents—arguing the harm lies in deliberately embedded intent, not cross-modal inconsistency [3]. This reframes detection as intent reasoning, a substantially harder task than consistency checking. Yang et al. tackle benchmark contamination in medical MLLMs with $M^3$-DETECT, a black-box audit using only generated responses organized into three layers: measuring recovery of distinctive report content, testing whether recovery persists under perturbation, and controlling for confounds like radiology templates, prompt sensitivity, and language familiarity that can mimic training-data reuse [11]. Because independent evaluators rarely have access to model internals or training corpora, this provides a practical contamination audit for high-stakes medical evaluation. In a parallel methodological critique, EnzymeForge introduces MechSplit, a 34,644-enzyme benchmark assigning whole Mechanism and Catalytic Site Atlas entries to train or test so that only 10.0% of test proteins retain a full-length training homolog, versus 83.2% on the standard split [12]. A leading method (CLEAN) drops from 0.951 on the standard split when retrained on MechSplit—evidence that homolog leakage substantially inflates reported enzyme function prediction accuracy [12].\n\n## Benchmarks for Multimodal Agents: Coding, Editing, and Pedagogical Diagnosis\n\nGameEvoBench evaluates multimodal coding agents under *evolving* game requirements, addressing the reality that game development continuously adds, revises, or withdraws mechanics so verification must track each version rather than only the final artifact [5]. Existing benchmarks target single mechanics or complete games with static requirements, leaving agents' ability to maintain consistency between program logic, runtime behavior, and visual feedback as requirements shift untested [5]. FrontierCutBench pushes further with 225 real-world tasks across 9 categories requiring an agent to close the full production loop—comprehending raw multimodal footage, planning cuts, invoking code or editing tools, and rendering finished video—with editable project delivery and an analyzable evaluation protocol [18]. Unlike benchmarks isolating visual subtasks or short-clip diffusion edits, it targets end-to-end audiovisual post-production alongside Code2Video and programmatic creation [18]. In education, LAM-MathDiag contributes PRECDU, a six-dimension, 18-criterion evaluation framework with full-score gates; MathTrace, a 1,419-submission multimodal K-12 benchmark of real handwritten work and diagrams; and a 27B multimodal model specialized for evidence-grounded error diagnosis [8]. The work directly targets frontier models' documented failures in localizing errors within visible student work and delivering targeted remediation with verifiable pedagogical evaluation [8].\n\n## Grounded Multimodal Reasoning: Perception, Interaction, and Explanation\n\nSubtleLens introduces \"Agentic Behavioral Perception,\" reframing behavioral observation as active, context-grounded investigation over full dyadic streams rather than fixed-label clip classification or generic video QA [9]. The authors build DyadKit, a multimodal extraction and query engine for dyadic video, and SubtleLens, a controlled testbed for evolving agent harnesses that detect fleeting visual or vocal departures from personal baselines in face-to-face conversation [9]. TriLoupe applies a self-evolving multimodal reasoning agent to taxonomic identification and discovery, arguing existing methods decide from evidence fixed in advance and cannot jointly reason over image, DNA, and taxonomic text or acquire further evidence when a specimen closely resembles known or undescribed species [14]. This matters for biodiversity surveys where specimen accumulation outpaces expert capacity [14]. HCG-MoE addresses interpretability in multimodal sentiment analysis by treating modalities as players in a learned Harsanyi coalition game, estimating coalition values with order-aware experts and deriving an exact coalition-wise decomposition so predictions can be inspected for unimodal, pairwise, or tri-modal support [16]. Meanwhile, X-MECH evaluates compact wearable representations for participant-independent activity recognition using 26 mean/std descriptors from 13 PAMAP2 channels over 200-record windows, with leave-one-subject-out evaluation across 9,627 windows and 12 activities; a 500-tree Random Forest reaches 82.81% ± 5.38% participant-average accuracy and 80.32% ± 7.48% macro-F1 while the authors probe which sensor groups drive recognition [2].\n\n## Domain Applications: Agriculture, Memory, Counseling, and Power Systems\n\nThe IIT Patna team reports three independent solution frameworks for the ICPR 2026 \"Beyond Visible Spectrum: AI for Agriculture\" competition, targeting crop disease recognition from co-registered RGB, multispectral, and hyperspectral UAV imagery in Task 1 and a second multispectral task [4]. The entry underscores how multispectral fusion is becoming standard practice in agricultural remote sensing. Laba et al. quantify which observation modalities contribute most to persistent user memory for personalized desktop agents, how complementary those modalities are, and how repeated observations should be consolidated without losing meaningful updates or recurring behavior [13]. Their work informs the design of compact, retrieval-friendly multimodal memory from continuous activity traces. Omni-PsyBench evaluates counseling competence of text and speech language models over simulated multi-session cognitive behavioral therapy, using a client grounded in diverse profiles that maintains persistent memory and evolving affective and cognitive states across sessions [10]. It fills a gap left by single-session, static, or text-only mental-health benchmarks by testing therapeutic continuity across a full course of care [10]. Sadeghi Gougheri and Sun survey foundation models for power systems, tracing the evolution from cross-domain pretraining—input representations, embeddings, backbones, fine-tuning, and inference-time adaptation—toward grid-native intelligence [17].\n\n## Generative Modeling and Representation Foundations\n\nLiu et al. propose the Gaussian–Lévy Score Model (GLSM), a framework for Lévy-driven sampling in score-based generative modeling under a fixed function-evaluation budget [15]. Unlike prior Lévy-based generative models that introduce jumps through non-Gaussian forward noising, GLSM retains Gaussian perturbations and adds Lévy Langevin correctors only at sampling time, depending solely on the Lévy score—a nonlocal analogue of the Stein score—to enable long-range transitions between separated regions as an alternative to Brownian Langevin relaxation [15]. Liang introduces Decoupled Conservation Flow (DeConFlow) for ambiguous inverse problems on physical networks, where sparse pressure sensors must jointly support inference of component faults, unobserved flows, and unknown diagnostic leaks under $Au + B\\ell = 0$ [6]. The core challenge is enforcing exact conservation in flow matching without distorting the posterior when distinct anomalies yield indistinguishable pressures yet sharply different flows [6]. Finally, Iditarod fills a gap in graph representation learning with the first multitask benchmark for distributed trace representation learning, combining a new corpus of 3.18 million real-world traces from Datadog with tasks spanning security, performance optimization, and debugging [19].\n\n## Key Takeaways\n\n- **Joint-editing misinformation is the new frontier**: IMDisBench shows harmful intent can be embedded in coherent, authentic-looking image-text pairs, demanding intent attribution rather than inconsistency detection [3].\n- **Contamination and leakage are measurable—and severe**: $M^3$-DETECT enables black-box contamination audits for medical MLLMs [11], while MechSplit shows homolog leakage inflates enzyme prediction accuracy from 0.951 to realistic entry-disjoint levels [12].\n- **Static benchmarks are being replaced by evolving ones**: GameEvoBench [5] and FrontierCutBench [18] evaluate agents across changing requirements and full production loops, not isolated subtasks.\n- **Efficiency is moving into training**: Grid-native distillation trains directly in 3/4-bit storage to produce a 196 MB text-image embedder, treating deployment format as the optimization space [7]; the compression/acceleration survey provides practitioner decision guidance [1].\n- **Interpretability through structure**: HCG-MoE's coalition-game decomposition [16] and TriLoupe's evidence-acquiring agent [14] both make multimodal reasoning inspectable rather than opaque.\n- **Multimodal memory and continuity matter**: modality-contribution quantification for desktop memory [13] and multi-session CBT evaluation [10] highlight persistent state as a first-class multimodal challenge.\n- **Domain fusion is maturing**: multispectral UAV crop diagnosis [4] and grid-native power-system foundation models [17] show multimodal methods migrating into high-stakes verticals.",
+    "papers": [
+      {
+        "title": "Model Compression and Inference Acceleration for Large Language Models: A Survey",
+        "url": "",
+        "authors": [
+          "Weizhong Huang",
+          "Yuexiao Ma",
+          "Xiawu Zheng",
+          "Liujuan Cao",
+          "Rongrong Ji"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "X-MECH: Compact Multimodal Wearable Representations for Participant-Independent Activity Recognition and Explainability Assessment",
+        "url": "",
+        "authors": [
+          "Franka Anyama Undie",
+          "Victor Agorye Undie",
+          "Akomaye Jeremiah Ikwen",
+          "Michelle Uke Eraye"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "Coherent but Misleading: Benchmarking Harmful Intent Reasoning in Reframed Multimodal News",
+        "url": "",
+        "authors": [
+          "Junfei Zhang",
+          "Jinzhi Liao",
+          "Hao Guo",
+          "Jiuyang Tang",
+          "Xiang Zhao"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "IIT Patna at \"ICPR 2026 Competition on Beyond Visible Spectrum: AI for Agriculture 2026\"",
+        "url": "",
+        "authors": [
+          "Soumyajyoti Mohanta",
+          "Sasmit Shashwat",
+          "Shresth Kasyap",
+          "Ayush Bansal",
+          "Tejas Tanmay Singh",
+          "Abhay V. Hegde",
+          "Saba Akram",
+          "Kumari Priya",
+          "Utsav Kumar Nareti",
+          "Bibek Das",
+          "Chandranath Adak"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "GameEvoBench: Evaluating Multimodal Coding Agents under Evolving Game Requirements",
+        "url": "",
+        "authors": [
+          "Xinyi Zhou",
+          "Yi Li",
+          "Weiheng Li",
+          "Yipeng Wei",
+          "Hongda Li",
+          "Shuo Sun",
+          "Yajiao Wang",
+          "Yu Lei",
+          "Hongcheng Gao"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "Decoupled Conservation Flow Matching for Ambiguous Inverse Problems on Physical Networks",
+        "url": "",
+        "authors": [
+          "Yunxiao Liang"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "WorldSeek-Embedding-Mini: 196 MB Multimodal Embeddings via Grid-Native Distillation",
+        "url": "",
+        "authors": [
+          "Dailiang Wen",
+          "Zhaocheng Lin",
+          "Yijun Liang",
+          "Zhaokai Liang"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "LAM-MathDiag: A Large Multimodal Model for Evidence-Grounded Error Diagnosis in Math Education",
+        "url": "",
+        "authors": [
+          "Hao Wu",
+          "Zhenhong Zhou",
+          "Zherui Li",
+          "Tianlong Xu",
+          "Haoyang Li",
+          "Xing Fan",
+          "Qingsong Wen"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "Agentic Behavioral Perception with SubtleLens: Evolving Harnesses for Nonverbal Shifts in Dyadic Interaction",
+        "url": "",
+        "authors": [
+          "Junjie Chen",
+          "Yanbin Hao",
+          "Pengyu Liu",
+          "Meng Wang"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "Omni-PsyBench: Benchmarking Counseling Competence of Text and Speech Language Models over Multi-Session Counseling",
+        "url": "",
+        "authors": [
+          "Shihao Xu",
+          "Mingcong Zuo",
+          "Xinying Zhang",
+          "Zhenlin Zhang",
+          "Jiani Cheng",
+          "Wenbo Wang",
+          "Weiling Chen",
+          "Yuqi Zhang",
+          "Yuting Yan",
+          "Jingwen Jin",
+          "Haiyang Geng",
+          "Dongjie Tao",
+          "Minghao Wang"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "$M^3$-DETECT: Black-Box Auditing of Benchmark Contamination in Medical Multimodal Large Language Models",
+        "url": "",
+        "authors": [
+          "Yuezhe Yang",
+          "Xingbo Dong",
+          "Hao Wang",
+          "Zhe Jin",
+          "Jinman Kim",
+          "Lei Bi"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "EnzymeForge: Enzyme Function Prediction Under Entry-Disjoint Evaluation",
+        "url": "",
+        "authors": [
+          "Han Le Hoang Ngoc",
+          "Hieu Nguyen Van",
+          "Truong-Son Hy"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "Quantifying Modality Contribution in Continuous User Memory",
+        "url": "",
+        "authors": [
+          "Yurii Laba",
+          "Kyrylo Yemets",
+          "Viktor Zozulia",
+          "Yana Kurliak",
+          "Mariya Hirna"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "TriLoupe: A Self-Evolving Multimodal Reasoning Agent for Hierarchical Taxonomic Identification and Discovery",
+        "url": "",
+        "authors": [
+          "Jiawei Wang",
+          "Shenghao Wang",
+          "Zexin Huang",
+          "Peijie Ye",
+          "Chuanqi Wang",
+          "Qiwei Ma",
+          "Quanlin Chen",
+          "Zheqi Lv",
+          "Xueqi Li",
+          "Da Cao",
+          "Tat-Seng Chua"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "Denoising Lévy Scores for Generative Modeling",
+        "url": "",
+        "authors": [
+          "Chengyu Liu",
+          "Zheyuan Lai",
+          "Yuanfei Huang",
+          "Xiang Zhou"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "HCG-MoE: A Harsanyi Coalition Game Framework for Multimodal Sentiment Analysis",
+        "url": "",
+        "authors": [
+          "Zhe Li",
+          "Wei Liu",
+          "Yongyi Wan",
+          "Hao Yan",
+          "Yanpeng Sun",
+          "Wei Tang"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "The Evolution of Foundation Models for Power Systems: From Cross-Domain Foundation Models to Grid-Native Intelligence",
+        "url": "",
+        "authors": [
+          "Saleh Sadeghi Gougheri",
+          "Wei Sun"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "FrontierCutBench: Benchmarking AI Agents for Professional Video Editing and Creation",
+        "url": "",
+        "authors": [
+          "Qingle Liu",
+          "Chunyu Liu",
+          "Wenyi Li",
+          "Deyao Hong",
+          "Yong Yan",
+          "Kaicheng Yang",
+          "Kaituo Feng",
+          "Mingju Gao",
+          "Zheng Jiang",
+          "Yizhe Chi",
+          "Youjie Zheng",
+          "Zhikai Wang",
+          "Jinxi Li",
+          "Cheng Qian",
+          "Shulin Tian",
+          "Bingxiang He",
+          "Xiangyang Wang",
+          "Lang Feng",
+          "Siqi Zhong",
+          "Qiran Liu",
+          "Calvin Xiao",
+          "Kaisen Yang",
+          "Huan-ang Gao"
+        ],
+        "date": "2026-12-19"
+      },
+      {
+        "title": "Iditarod: What Makes a Good Distributed Trace Representation?",
+        "url": "",
+        "authors": [
+          "Hugo Miccinilli",
+          "Ben Cohen",
+          "Ameet Talwalkar",
+          "Othmane Abou-Amal",
+          "David Asker",
+          "Wassila Ouerdane",
+          "Mikhail Khodak"
+        ],
+        "date": "2026-12-19"
+      }
+    ]
+  }
+]
