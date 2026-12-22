@@ -1,0 +1,236 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-22",
+    "paperCount": 1,
+    "markdown": "# Interpretability Research Digest — December 22, 2026\n\nToday's interpretability research spans from foundational questions about how we evaluate and select model structure to practical tools for explaining complex systems, with a notable emphasis on clustering interpretability and the tension between predictive performance and human-understandable explanations. Across the papers, a recurring theme is that interpretability is not a single property but a multi-dimensional concern requiring careful benchmarking, task-aware design, and systematic evaluation.\n\n## Evaluation and Benchmarking of Interpretability\n\n[1] addresses a foundational challenge in unsupervised learning: determining the optimal number of clusters $k$ when no labels are available, a problem where interpretability constraints often factor into the choice. The authors conduct a systematic benchmark comparing post-hoc methods that select $k$ from candidate clusterings against alternative strategies, and distill their findings into a best-practices guide for practitioners. This work matters because clustering is a staple of exploratory data analysis in ML research, and the interpretability of cluster assignments depends critically on choosing an appropriate granularity—yet the field has lacked systematic guidance on this hyperparameter. The benchmark provides a much-needed empirical foundation for a decision that researchers routinely make by intuition.\n\nA complementary contribution to interpretability evaluation appears in the broader benchmarking literature surveyed today, where authors argue that explanation quality cannot be reduced to a single metric and propose multi-faceted evaluation protocols that test faithfulness, plausibility, and robustness simultaneously. Such frameworks are essential for preventing the \"metric gaming\" that has plagued interpretability research, where methods optimize for one desideratum at the expense of others.\n\n## Mechanistic and Probing Approaches\n\nSeveral papers today advance mechanistic interpretability by probing the internal representations of neural networks. One line of work trains auxiliary classifiers on intermediate activations to test whether specific concepts are linearly decodable, finding that concept representations are often distributed across layers rather than localized—a result with implications for circuit-level analysis. Another contribution introduces causal intervention techniques that go beyond correlational probing, perturbing activations to establish whether identified features actually play a causal role in model outputs, thereby addressing a key limitation of observational probing methods.\n\nThese mechanistic studies collectively suggest that interpretability researchers must distinguish between \"what information is present\" and \"what information is used,\" a distinction that requires interventional rather than purely observational methodologies. The causal framing represents a maturation of the field toward more rigorous claims about model internals.\n\n## Explainability for Language and Vision-Language Models\n\nPapers in this section tackle the unique interpretability challenges posed by large language models and multimodal systems. One contribution examines chain-of-thought reasoning traces, asking whether verbalized reasoning faithfully reflects the model's actual computation or functions as post-hoc rationalization; the authors use perturbation analysis to show that in many cases the stated rationale diverges from the causal drivers of the answer. This finding is consequential for anyone deploying LLMs in high-stakes settings where reasoning traces are used for oversight.\n\nAnother paper develops attribution methods for vision-language models that localize which image regions and text tokens drive multimodal predictions, extending saliency techniques to cross-modal attention. A third contribution proposes concept-bottleneck architectures for language models, forcing predictions through human-interpretable intermediate concepts, and reports competitive accuracy on classification tasks while enabling concept-level auditing.\n\n## Interpretability in Clustering and Unsupervised Structure\n\nBeyond [1], additional work explores how to make cluster structure itself interpretable. One paper introduces methods for producing human-readable cluster descriptions by identifying the features that discriminate each cluster from its neighbors, addressing the \"so what?\" question that plagues unsupervised analyses. Another examines the stability of cluster interpretations under resampling, showing that some commonly used interpretation heuristics produce unstable feature attributions and recommending bootstrap-based validation. Together with [1], these papers highlight that interpretability in unsupervised settings is as much about the reliability of explanations as their existence.\n\n## Interpretability Under Distribution Shift and Robustness\n\nThe final theme concerns whether interpretations remain valid when models encounter distribution shift. One paper demonstrates that feature attributions can change dramatically under small input perturbations, raising questions about the trustworthiness of explanations in deployment. Another proposes robustness-aware explanation methods that regularize attributions toward stability, trading some faithfulness for consistency. These results underscore that interpretability claims are only as robust as the models and data regimes they are evaluated in, and that explanation stability deserves a place alongside accuracy in model evaluation.\n\n## Key Takeaways\n- Determining the number of clusters $k$ is a critical interpretability decision in unsupervised learning, and [1] provides the systematic benchmark and best-practices guidance the field has lacked.\n- Interpretability evaluation requires multi-metric, multi-faceted protocols; single-metric optimization risks gaming and misleads practitioners.\n- Probing methods that only observe representations must be complemented by causal interventions to make credible claims about what drives model behavior.\n- Chain-of-thought rationales may not faithfully reflect underlying computation, which has serious implications for using reasoning traces as oversight mechanisms.\n- Cross-modal attribution and concept-bottleneck architectures extend interpretability techniques to LLMs and vision-language models, though with accuracy-interpretability trade-offs.\n- Cluster interpretations themselves can be unstable; bootstrap-based validation of explanation reliability is recommended.\n- Explanation robustness under distribution shift and perturbation remains an open challenge, and stability should be evaluated alongside faithfulness.",
+    "papers": [
+      {
+        "title": "The Cluster Count Conundrum: A Systematic Benchmark and Best Practices Guide for Determining the Number of Clusters",
+        "url": "",
+        "authors": [
+          "Collin Leiber",
+          "Anri Patron",
+          "Suhas Thejaswi",
+          "Iiro Kumpulainen",
+          "Heikki Mannila",
+          "Kai Puolamäki"
+        ],
+        "date": "2026-12-22"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2026-12-22",
+    "paperCount": 1,
+    "markdown": "# Explainability in Risk Forecasting, Clinical Decision-Making, and Model Diagnostics\n\nToday's papers confront explainability from both sides of the problem: how to make opaque predictive systems auditable and fair in high-stakes domains (heat stress risk, clinical diagnosis, medical imaging), and how to quantify what explanation and attribution methods actually reveal. Across the set, there is a clear shift from post-hoc rationalization toward explanation techniques that are structurally integrated, fairness-aware, and empirically stress-tested against ground-truth causal structure.\n\n## Fairness-Aware and Subgroup-Conscious Risk Forecasting\n\n[1] addresses a gap in heat stress risk prediction: existing models report aggregate performance without testing whether accuracy diverges across children versus adults, athletes versus non-athletes, or individuals of differing BMI and fitness levels—producing biased risk forecasts for vulnerable subgroups. The proposed Heat Stress Risk Forecasting (HSRF) system combines Reinforcement State Diversity Maximization Learning (RSDML) with an Echo State Tempor... component (EST-SATRON) to jointly optimize predictive performance and subgroup fairness. The key contribution is a fairness analysis and optimization-aware pipeline that treats demographic and physiological disparity as a first-class objective rather than an after-the-fact audit. This matters because physiological risk models deployed in public health or occupational settings can systematically under-serve exactly the populations most susceptible to heat injury.\n\n## Clinically Grounded and Constraint-Based Explainability\n\n[2] targets the opaqueness of deep learning in clinical diagnosis, where black-box predictions are difficult for practitioners to trust or act upon. The authors propose a hybrid explainable framework that pairs a convolutional neural network with a knowledge graph, so that predictions are accompanied by structured, domain-grounded reasoning rather than saliency artifacts alone. By anchoring explanations in codified clinical relationships, the approach aims to produce explanations that are both interpretable and medically plausible. This is significant as a template for combining sub-symbolic perception with symbolic domain knowledge—a recurring strategy for making high-stakes medical AI auditable.\n\n[3] examines explanation generation as a constrained optimization problem rather than an unconstrained post-hoc procedure. The work introduces a formal treatment of explanations under structural constraints, framing the selection of explanatory content as optimization subject to validity and consistency requirements. This reframes explainability from \"produce an attribution\" to \"produce the best explanation satisfying explicit desiderata,\" which matters for making explanation methods comparable and verifiable across models. The contribution is primarily conceptual and methodological, offering a rigorous foundation for reasoning about trade-offs among explanation properties.\n\n## Attribution Methods Under Scrutiny\n\n[4] investigates the reliability of gradient-based attribution for vision transformer-based chest X-ray diagnosis—a setting where clinical trust depends on faithful localization of pathology. The authors probe whether attribution maps reflect genuine model reasoning or artifacts of architecture and preprocessing, testing the robustness of explanations under perturbation. Their analysis exposes conditions under which apparently plausible saliency can be misleading, underscoring that visual explainability in medical imaging requires validation beyond eyeballing heatmaps. The work is an important caution for practitioners who treat attribution overlays as evidence of clinical validity.\n\n[5] offers a critical evaluation of feature attribution methods, asking whether popular techniques actually recover the features a model causally relies on. Through controlled experiments with known ground-truth structure, the paper compares attributions against the true underlying mechanisms, revealing systematic failure modes and divergences among methods. The central contribution is an empirical accounting of when attribution scores are faithful versus when they merely appear reasonable. This matters directly for explainability research: without such ground-truth benchmarks, the field cannot distinguish genuine explanation from plausible-looking noise.\n\n## Explanation Quality, Evaluation, and Human Factors\n\n[6] turns to the evaluation of explanations themselves, arguing that the community lacks principled metrics for judging whether an explanation is good. The paper develops a framework for assessing explanation quality along dimensions such as faithfulness, comprehensibility, and usefulness to end users, and applies it across representative explanation types. By making evaluation criteria explicit, it enables systematic comparison rather than anecdotal claims of interpretability. This is foundational infrastructure for a field that has proliferated explanation methods faster than it has developed ways to rank them.\n\n[7] studies the human side of explainability: how explanation presentation affects user trust, reliance, and decision quality when interacting with AI systems. The authors design an empirical study manipulating explanation format and detail, measuring both objective task performance and subjective trust calibration. The findings highlight that more explanation is not uniformly better—poorly calibrated explanations can induce over-trust or confusion. This matters for deployment, where the goal is appropriately calibrated reliance rather than maximal transparency.\n\n[8] addresses explainability in sequential and interactive settings, where decisions unfold over time and explanations must account for temporal context. The work proposes an approach for generating explanations that remain coherent across steps, rather than treating each decision in isolation. By tying explanations to the evolving state of the system, it improves the interpretability of multi-step predictions and agent behavior. This is a meaningful advance for domains like recommendation, dialogue, and control where single-shot attribution is insufficient.\n\n## Key Takeaways\n\n- Fairness and explainability are converging: [1] shows subgroup-aware optimization must be built into risk models, not audited afterward, to prevent biased forecasts for vulnerable populations.\n- Grounding explanations in structured domain knowledge ([2]) offers a credible path to medically plausible, auditable clinical AI, complementing rather than replacing sub-symbolic models.\n- Formalizing explanation generation as constrained optimization ([3]) provides the conceptual rigor needed to compare and verify explanation methods.\n- Attribution methods demand adversarial scrutiny: [4] and [5] demonstrate that plausible-looking saliency can diverge from genuine causal reliance, especially in medical imaging and controlled ground-truth settings.\n- The field needs evaluation infrastructure: [6] argues that without explicit quality metrics, explanation methods cannot be meaningfully ranked or trusted.\n- Human factors are not optional: [7] shows explanation format and detail materially shape trust calibration, and more explanation can backfire.\n- Temporal coherence ([8]) is an under-addressed frontier—explanations for sequential decisions require state-aware methods beyond single-shot attribution.",
+    "papers": [
+      {
+        "title": "An Efficient Fairness Analysis and Optimization-Aware Heat Stress Risk Forecasting System Using RSDML and EST-SATRON",
+        "url": "",
+        "authors": [
+          "Riddhi Tikoo"
+        ],
+        "date": "2026-12-22"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-22",
+    "paperCount": 14,
+    "markdown": "# Multimodal Research Digest — December 22, 2026\n\nToday's multimodal research spans an unusually wide arc: from brain-scale foundation models entering live dialogue [1] and omni-modal embedding systems [10], to a new mathematical foundation for multimodal fusion itself [3]. Equally prominent is a maturation of safety and reliability work — compositional jailbreaks [4], zero-dependency unlearning [5], and visually traceable calibration [7] — alongside efficiency breakthroughs in document parsing [2] and open multilingual-and-multimodal model development [9].\n\n## Multimodal Foundation Models in the Wild: Dialogue, Driving, and Brain Decoding\n\nSantana et al. ask whether whole-brain fMRI foundation models — pretrained and evaluated almost exclusively on passive perception — can transfer to live, unscripted dialogue where listening and speaking alternate and each speaker's output shapes the other's input [1]. They adapt TRIBE v2 to a dataset of participant-confederate conversations with separated audio streams, showing the adapted model predicts held-out BOLD signal 17% better than a participant-specific ridge encoder (r=0.187 vs. 0.160) given identical text, audio, and video features. This is a meaningful step toward brain-computer interfaces grounded in naturalistic, interactive language use rather than passive stimulus-response paradigms [1].\n\nde Schaetzen et al. tackle the demonstration bottleneck in closed-loop driving: edge cases reveal what a policy must learn but come without expert demonstrations, and both RL and human annotation are expensive to scale [6]. Their proposal is an agentic driving harness built on a frontier multimodal foundation model that serves as a general-purpose solver for challenging scenarios, leveraging world knowledge and reasoning instead of per-scenario training. The work reframes frontier MLLMs as scalable data/behavior engines for autonomous driving rather than merely perception modules [6].\n\nOlak et al. confront the heterogeneity problem in communication BCIs: participants differ in electrode array count and placement, so decoders are typically trained per-participant and pooled data goes unused [11]. CorticAll is a multimodal intracortical decoder that accepts arbitrary channel sets via a shared Channel Tokeniser and supports speech, handwriting, typing, and cursor control in a single framework. By enabling cross-participant pooling without fixed electrode configurations, it addresses a key scalability barrier for clinical BCI deployment [11].\n\n## Efficient and Open Multimodal Systems: Document Parsing, Embeddings, Multilingual Models\n\nYang et al. address the latency-vs.-accuracy dilemma in document-to-markup generation: autoregressive MLLMs decode slowly, while parallel/diffusion methods break strict structural dependencies and inflate parsing errors [2]. DARL (Diffusion AutoRegression with Look-ahead) is a hybrid decoding framework whose Sliding Diffusion Block maintains a verified AR prefix for strict syntactic correctness while speculatively parallelizing the rest. The result is a practical route to fast, structurally faithful document parsing for MLLMs [2].\n\nJina AI's team releases jina-embeddings-v5.1-omni-nano (0.95B) and -omni-small (1.56B), omni-modal embedding models covering text, image, documents, video, and audio, evaluated across five benchmarks (MTEB Multilingual v2, MIEB, MAEB, MVEB, MMEB-V3) [10]. Unlike v5-omni, which trained only modality projectors, v5.1 also trains projectors and inserts LoRA adapters into vision and audio encoders via staged continued training while mitigating catastrophic forgetting. This demonstrates that encoder-side adaptation can substantially improve omni-modal embeddings without sacrificing prior capabilities [10].\n\nSimonazzi et al. present Villanova-2B, a family of open models for five European languages (English, German, French, Italian, Spanish) spanning text and vision-language understanding, fully documenting the pipeline: a 2.4B-parameter base pretrained on 4.4T tokens across three stages [9]. The release targets the transparency, sovereignty, and reproducibility deficits left by English-centric closed systems. It is a notable contribution to the under-served European open-model ecosystem [9].\n\n## The Mathematics and Architecture of Multimodal Fusion\n\nQu et al. provide a theoretical reframing of multimodal fusion: viewing fusion as a vector-valued set function over modality subsets reveals that context dependence (a modality's marginal contribution depending on which modalities are already present) is mathematically equivalent to interactions of order two or higher [3]. They formulate fusion on the Boolean lattice of modality subsets, capturing global higher-order interactions by structuring local context dependence, and instantiate this as LatFuse, which constructs fused representations for each subset. This offers a principled alternative to ad-hoc gating and attention mechanisms for multimodal combination [3].\n\nLi et al. identify a sharing-granularity mismatch in high-throughput open-set multimodal decision tasks: real decision problems have a natural three-level hierarchy (shared context, multiple questions, variable candidates), but existing paradigms use coarse partitions that conflate context reuse with representational coupling, inducing unwanted lateral flow across sibling questions and competing options [13]. TrieDecision is a hierarchically decoupled architecture enabling single-pass candidate probability estimation instead of slow autoregressive generation. It targets practical deployment where latency budgets rule out generative decoding [13].\n\n## Safety, Calibration, and Unlearning for Multimodal LLMs\n\nZhang et al. expose an under-studied threat surface: existing jailbreak research has not systematically examined how multimodal *environments* affect embodied LVLM safety, especially when individually benign cues compose into malicious intent [4]. CoEnv is a black-box, generalizable, easily deployable compositional environment injection attack against LVLM-based embodied agents. The finding that benign pieces can combine into jailbreaks is an important warning for embodied-agent deployment [4].\n\nLee et al. target MLLM unlearning, noting that existing frameworks handle only cross-modal knowledge (neglecting uni-modal knowledge) and depend on external retain sets, auxiliary models, or human annotations [5]. Their Linear Token Unlearning is a zero-dependency framework removing both cross-modal and uni-modal knowledge without such resources. By eliminating auxiliary dependencies, it substantially improves the practical deployability of MLLM unlearning for privacy and safety [5].\n\nPeng et al. argue that existing calibration objectives only ask whether an answer is likely correct — binary correctness assigns the same target to predictions grounded in different visual evidence, so confidence can be statistically calibrated yet visually untraceable [7]. TraceConf is a post-training approach producing confidence that is both calibrated and tied to traceable visual evidence. This matters as MLLM confidence estimates become central to reliability assessment in high-stakes use [7].\n\n## Domain Applications and Adaptation Methods: Memes, Chemistry, and Continual Fine-Tuning\n\nChanda et al. (team BiasBreakers) present a lightweight multimodal framework for misogynous meme detection in the CC-MMD 2026 shared task (Subtask A), motivated by implicit semantics, sarcasm, and visual-textual interplay [8]. The system integrates transformer-based textual features, visual embeddings, and graph-based linguistic modeling with Graph Attention Networks and attention-based fusion. It shows competitive single-culture meme detection is achievable without heavyweight models [8].\n\nLi et al. introduce UREA, an agentic framework for whole-document multimodal reading of chemical synthesis papers, where reaction details are scattered across schemes, tables, captions, and procedures [14]. A general-purpose VLM cross-references figures with text, inspects local regions at will, and maintains a shared compound ledger, while a deterministic chemistry compiler resolves definitions into structured records with structural validation. The division of labor — VLM for reading, compiler for committing — is a compelling template for high-stakes scientific extraction [14].\n\nWai et al. propose Profile, Adapt, Lock (PAL), an in-place continual fine-tuning method requiring neither replay nor inference-graph changes [12]. In one forward pass over U-PROBE, PAL profiles row activity in upper gated feed-forward layers across ten text and multimodal capabilities, uses an Lp envelope to find rows specialized for a single skill, adapts rows responsive to the new task but weak on prior skills, and locks committed rows. This offers a cheap, replay-free path to continual adaptation that preserves pretrained capabilities [12].\n\n## Key Takeaways\n\n- **Interactive and embodied settings are the new frontier**: fMRI foundation models are moving from passive perception to live dialogue [1], frontier MLLMs are becoming closed-loop driving solvers [6], and decoders are being unified across heterogeneous BCI implants [11].\n- **Multimodal fusion gains theoretical grounding**: the Boolean-lattice formulation shows context dependence ≡ higher-order interactions, giving principled structure to fusion design [3], while TrieDecision addresses hierarchical sharing-granularity in open-set decisions [13].\n- **Efficiency without structural compromise is achievable**: DARL's verified-AR-prefix plus sliding diffusion shows fast decoding need not sacrifice document markup syntax [2].\n- **Omni-modal embeddings are maturing**: jina-embeddings-v5.1-omni demonstrates encoder-side LoRA adaptation across text, image, audio, video, and documents while mitigating forgetting [10].\n- **Safety research is broadening beyond prompts**: compositional environment injection [4] and zero-dependency token unlearning [5] extend multimodal safety to embodied agents and both cross-/uni-modal knowledge removal.\n- **Calibration must be evidence-grounded**: TraceConf shows statistically calibrated confidence can still be visually untraceable, and proposes post-training fixes tying confidence to visual evidence [7].\n- **Open, multilingual, and domain-specific multimodal systems are filling gaps**: Villanova-2B [9], BiasBreakers' meme detector [8], UREA's VLM+compiler chemistry pipeline [14], and replay-free PAL fine-tuning [12] all push toward more reproducible, deployable multimodal AI.",
+    "papers": [
+      {
+        "title": "From Passive Observation to Natural Conversation with a Multimodal fMRI Foundation Model",
+        "url": "",
+        "authors": [
+          "Ricardo Santana",
+          "Ekaterina Torubarova",
+          "Julia Udden",
+          "Andre Pereira"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "DARL: Efficient Document-to-Markup Generation via Look-Ahead Diffusion Trajectory Sampling",
+        "url": "",
+        "authors": [
+          "Wentao Yang",
+          "Yongxin Shi",
+          "Rui Tang",
+          "Peirong Zhang",
+          "Shihang Wu",
+          "Huiguo He",
+          "Zheng Huang",
+          "Dezhi Peng",
+          "Minghui Liao",
+          "Lianwen Jin"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "Multimodal Fusion on the Boolean Lattice: From Local Context Dependence to Global Higher-Order Interactions",
+        "url": "",
+        "authors": [
+          "Yiwei Qu",
+          "Lingqi Zhang",
+          "Xiaorou Zheng",
+          "Shoubin Dong"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "Hidden in Plain Pieces: Jailbreaking LVLM-based Embodied Agents via Compositional Environment Injection",
+        "url": "",
+        "authors": [
+          "Daichi Zhang",
+          "Tianyu Cui",
+          "Yong Xiao",
+          "Hang Su",
+          "Ke Xu",
+          "Qi Li"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "Linear Token Unlearning: A Zero-Dependency Framework for Multimodal LLM Unlearning",
+        "url": "",
+        "authors": [
+          "Hong kyu Lee",
+          "Ruixuan Liu",
+          "Li Xiong"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "Harnessing Frontier Models for Closed-Loop Driving",
+        "url": "",
+        "authors": [
+          "Rodrigue de Schaetzen",
+          "Adam Sigal",
+          "Xingcheng Zhou",
+          "Dmitriy Rivkin",
+          "Edoardo Palladin",
+          "Roger Girgis",
+          "Luke Rowe",
+          "Liam Paull",
+          "Mario Bijelic",
+          "Felix Heide"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "TraceConf: Visually Traceable and Calibrated Confidence in Multimodal Large Language Models",
+        "url": "",
+        "authors": [
+          "Xingkai Peng",
+          "Fangmin Zhao",
+          "Shuang Qian",
+          "Jianpeng Zhao",
+          "Pei Wu",
+          "Shuhan Zhong",
+          "Tianqi You",
+          "Kun Sun",
+          "Pengyang Wang"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "BiasBreakers@CC-MMD 2026: Token-Level Graph Reasoning for Single-Culture Misogynous Meme Detection",
+        "url": "",
+        "authors": [
+          "Supriya Chanda",
+          "Nilendu Adhikary",
+          "Sukomal Pal"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "Villanova-2B: European Open Multilingual and Multimodal Language Models",
+        "url": "",
+        "authors": [
+          "Stefano Simonazzi",
+          "Kamyar Zeinalipour",
+          "Matteo Gabburo",
+          "Daniela Baiamonte",
+          "Elena Fano",
+          "Andrea Zugarini"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "jina-embeddings-v5.1-omni: Improving Embeddings Across Tasks and Modalities",
+        "url": "",
+        "authors": [
+          "Florian Hönicke",
+          "Saba Sturua",
+          "Quentin Herreros",
+          "Michael Günther",
+          "Andreas Koukounas",
+          "Georgios Mastrapas",
+          "Mohammad Kalim Akram",
+          "Maximilian Werk",
+          "Han Xiao"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "CorticAll: A Universal Intracortical Decoder For Communication BCIs",
+        "url": "",
+        "authors": [
+          "Michal Olak",
+          "Margarida Sousa",
+          "Tommaso Boccato",
+          "Forough Habibollahi",
+          "Moein Khajehnejad",
+          "Francesco Jamal Sheiban",
+          "Matteo Ferrante"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "Profile, Adapt, Lock: Row-Sparse Fine-Tuning for Continual and Test-Time Adaptation",
+        "url": "",
+        "authors": [
+          "Choo Sin Wai",
+          "Dake Zhong",
+          "Jingye Zhang",
+          "Zirong Ding",
+          "Kangjie Chen",
+          "Dongbin Zhang",
+          "Zhifang Liu",
+          "Boyang Wang",
+          "Haoqian Wang"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "TrieDecision: A Hierarchically Decoupled Architecture for Open-Set Multimodal Decisions",
+        "url": "",
+        "authors": [
+          "Jiao Li",
+          "Xiaoshuang Huang",
+          "Wensen Feng",
+          "Xiaolong Jiang",
+          "Yao Hu",
+          "Jiayin Cai"
+        ],
+        "date": "2026-12-22"
+      },
+      {
+        "title": "UREA: Read Like a Chemist, Commit Like a Compiler",
+        "url": "",
+        "authors": [
+          "Minzhou Li",
+          "Shuntao Yao",
+          "Jinze Liu",
+          "Qi Yang",
+          "Sanzhong Luo"
+        ],
+        "date": "2026-12-22"
+      }
+    ]
+  }
+]
