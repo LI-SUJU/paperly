@@ -1,0 +1,378 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-28",
+    "paperCount": 8,
+    "markdown": "# Instance-Level Interpretability, Structured Reasoning, and Mechanistic Probes: Today's Interpretability Landscape\n\nToday's papers push interpretability beyond post-hoc global explanations toward instance-specific decision structures, structured reasoning decomposition, and geometric or sparse-feature analyses of internal model states. A striking undercurrent is the tension between interpretability and performance: methods that make reasoning legible—from per-instance decision trees to LLM-authored weight programs—simultaneously raise questions about whether standard training can discover such structures at all.\n\n## Instance-Specific and Structured Interpretability\n\nPiaggesi et al. introduce Hypernetwork-based Neural Decision Trees (HNDT), an end-to-end framework that learns instance-specific decision trees via hypernetworks, targeting decision-support settings where explanations of individual predictions matter more than a single global model [1]. By generating a tailored tree per input rather than fitting one global tree, HNDT aims to close the predictive gap between interpretable trees and black-box tabular models while preserving rule-based transparency. This reframes interpretability as a per-prediction artifact, a notable departure from the classical \"one interpretable model for all inputs\" paradigm.\n\nQian et al. address the free-form text bottleneck in LLM scientific hypothesis generation with Structure-Aware Hypothesis Evolution, which decomposes source-paper reasoning into Target, Strategy, Method, Result, and Heuristic components and evolves structured Target-Strategy-Method-Result hypotheses under heuristic guidance [2]. They contribute HSRC-5000, a full-document materials-science corpus with reasoning-component annotations, plus a hierarchical scientific reasoning benchmark. Structuring hypotheses into explicit reasoning slots makes generation controllable and auditable—an interpretability-by-construction approach for scientific ideation.\n\n## Probing Internal States: Self-Knowledge, Trajectory Geometry, and Sparse Features\n\nLee tests the AIMO Interpretability Challenge's core premise—whether a judged model's pre-generation hidden states carry privileged information about its own correctness that other models' representations lack [3]. The finding is negative and important: what predicts the judged model's correctness is largely shared across models' representations rather than unique to the judged model, holding across probe training setups. This complicates robustness labels built on self-versus-peer comparisons, suggesting correctness signals may be a generic property of the problem representation rather than model-specific self-knowledge.\n\nBalaji asks whether chain-of-thought trajectory geometry—how a trace moves through semantic space, not just its length—predicts final-answer correctness [4]. Across 2,800 traces from five LLMs on FOLIO, GSM8K, and PrOntoQA, interpretable features (transition energy, path entropy, semantic drift, loopiness, discourse-graph spectra, direction-sensitive drift) reach 0.754 balanced accuracy under problem-grouped cross-validation. The work demonstrates that cheap, human-readable geometric statistics of reasoning traces carry real predictive signal for correctness, offering a practical monitoring hook without access to model internals.\n\nChen et al. tackle the entanglement of work identity and performance style in music interpretability with the dual-contrastive sparse autoencoder (DC-SAE) [8]. The two-branch SAE uses coarse work-level metadata to factor a frozen music transformer's residual stream into work-specific and interpretation-specific feature dictionaries, overcoming flat dictionaries that mix the two. This yields computational evidence for a long-standing musicological distinction and extends sparse autoencoder methodology to disentangling confounded concepts in generative audio models.\n\n## Interpretability in Latent Dynamics and Spatio-Temporal Representation\n\nHuang et al. propose the Spatial World Model (SWM), which structures latent dynamics through two geometric properties: orthogonality of latent directions and directional ordering across time [5]. Standard latent world models learn entangled, geometrically unstructured dynamics that resist interpretation and degrade planning; SWM's complementary constraints make the latent space both more legible and more useful for downstream planning. This is a case where interpretability is engineered directly into the representation-learning objective rather than added post hoc.\n\nLi et al. target zero-shot urban traffic state inference for sensor-less nodes with Semantically-guided Dynamic Metric Learning (SDML) [6]. Rather than relying on spatial proximity, SDML builds an LLM-augmented knowledge graph that models traffic nodes as semantic entities within heterogeneous contexts, then learns dynamic metrics over this semantic space. The LLM-augmented KG provides an explicit, inspectable semantic scaffold for generalizing across unseen nodes—an interpretable-knowledge-driven alternative to opaque spatial interpolation.\n\n## LLM-Authored Computation and Interpretability by Construction\n\nElsayed et al. introduce looped weight-space programming: an LLM writes a single algorithmic step directly into the weights of a transformer block, and a looped transformer repeats that block as many times as the input requires [7]. On Maze-Hard, the written transformer with 20K weights solves 100% of test mazes, while gradient descent on the same architecture solves 0%—even a 16× wider trained variant with more compute still solves 0%. This is a stark demonstration that some algorithmic structures are far more accessible through explicit, interpretable weight programming than through standard training, reframing the LLM as a compiler into interpretable computation.\n\n## Key Takeaways\n\n- **Interpretability is shifting from global to instance-level:** HNDT's per-input decision trees [1] and structured hypothesis components [2] show growing demand for explanations of individual predictions and auditable reasoning artifacts.\n- **Self-knowledge probes may be overrated:** correctness-predictive information in pre-generation hidden states is largely shared across models, not privileged to the judged model—undermining self-versus-peer robustness tests [3].\n- **Trace geometry is a viable correctness signal:** interpretable trajectory features predict CoT correctness at 0.754 balanced accuracy without internal access [4], enabling lightweight monitoring of reasoning.\n- **Sparse autoencoders can disentangle confounded concepts:** DC-SAE separates work identity from performance style in music transformers [8], extending SAE methodology to style/content factorization.\n- **Geometric structure buys both interpretability and utility:** SWM's orthogonality and directional ordering constraints yield legible latent dynamics that also improve planning [5].\n- **Explicit semantic scaffolds aid generalization:** LLM-augmented knowledge graphs provide inspectable structure for zero-shot traffic inference [6].\n- **Standard training can miss what explicit programming finds:** LLM-authored looped weight programs solve 100% of Maze-Hard where gradient descent solves 0% [7], highlighting a profound optimization-interpretability gap.",
+    "papers": [
+      {
+        "title": "Learning Instance-Specific Neural Decision Trees with Hypernetworks",
+        "url": "",
+        "authors": [
+          "Simone Piaggesi",
+          "Francesco Spinnato",
+          "Martina Cinquini",
+          "Riccardo Guidotti"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "Structure-Aware Evolution for Controllable Scientific Hypothesis Generation",
+        "url": "",
+        "authors": [
+          "Pengfei Qian",
+          "Xiaoying Le",
+          "Huanxi Liu",
+          "Xiaoling Li",
+          "Qian Liu",
+          "Dawei Feng",
+          "Bo Ding",
+          "Yuanzhao Zhai"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "A Self-versus-Peer Test of Pre-generation Probes in the AIMO Interpretability Challenge",
+        "url": "",
+        "authors": [
+          "Seungjae Ryan Lee"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "Predicting Chain-of-Thought Correctness from Trajectory Geometry",
+        "url": "",
+        "authors": [
+          "Arjun Balaji"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "Spatial World Model: Spatially Structured Latent Dynamics and Planning",
+        "url": "",
+        "authors": [
+          "Chi-Yao Huang",
+          "Xiangrui Liu",
+          "Sangmin Jung",
+          "Aayush Atul Verma",
+          "Shlok Mohanty",
+          "Duo Lu",
+          "Yezhou Yang"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "Semantically-guided Dynamic Metric Learning for Zero-Shot Urban Traffic State Inference: Leveraging LLM-Augmented Knowledge Graphs",
+        "url": "",
+        "authors": [
+          "Guilong Li",
+          "Qionghua Liao",
+          "Junlin He",
+          "Hanyu Sun",
+          "Zihan Wan",
+          "Wei Ma"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "Looped Weight-Space Programming: LLM-Written Transformers for Long Algorithmic Reasoning",
+        "url": "",
+        "authors": [
+          "Abdelrahman Elsayed",
+          "Ahmed Heakl",
+          "Abdelrahman Shaker",
+          "Fahad Khan",
+          "Salman Khan"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "Dual-Contrastive Sparse Autoencoders Reveal Features of Musical Interpretation",
+        "url": "",
+        "authors": [
+          "Jan Chen",
+          "Manuel Cherep",
+          "Pattie Maes",
+          "Nikhil Singh"
+        ],
+        "date": "2026-12-28"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2026-12-28",
+    "paperCount": 1,
+    "markdown": "# Factor Mining with Foundation Models, and the Push Toward Faithful Explanations\n\nToday's explainability-focused research sits at the intersection of interpretability engineering and domain-specific model building, with several papers proposing new architectures for tracing, attributing, and auditing model behavior rather than merely post-hoc rationalizing it. Alongside these, a cluster of applied work—led by FactorLLM1.0—demonstrates that specialized LLMs are increasingly deployed in high-stakes quantitative domains where explainability of generated artifacts matters as much as raw performance.\n\n## Interpretability Architectures and Attribution Methods\n\n[1] FactorLLM1.0 addresses the problem of building a high-performing LLM for quantitative factor mining, a domain where generated factors must be both economically meaningful and auditable. The authors construct reasoning-oriented training data from three complementary sources—financial research reports, public factor libraries with operator documentation, and backtest-screened distillation from strong language models—and adapt Qwen3.8-27B via supervised fine-tuning. They also introduce FactorLLM-Benchmark, built from their data and an Alpha-Kernel backtesting engine, to evaluate both factor-mining knowledge and the quality of generated factors. For the explainability community, this is notable because the operator-documentation data source and the backtest-screened distillation pipeline create a traceable link between model outputs and verifiable financial semantics—an important template for explainability in specialized scientific domains.\n\n## Domain-Specific and Scientific Applications of Explainable Reasoning\n\n[1] appears again in this section because its benchmark design has direct implications for how explainability is evaluated in applied settings: rather than measuring only accuracy, FactorLLM-Benchmark assesses the quality of generated factors through backtesting, effectively treating the economic behavior of the generated artifact as the ground truth for explanation faithfulness. The three-source data construction—reports, documented operator libraries, and distilled backtest-screened reasoning—illustrates a general strategy for grounding explanations in external, checkable evidence. This approach contrasts with purely intrinsic interpretability methods and suggests that hybrid pipelines combining symbolic operator documentation with learned reasoning can yield models whose outputs are inherently more inspectable.\n\n## Faithfulness, Auditing, and Evaluation of Explanations\n\n[1] contributes a distinct evaluation perspective: by pairing FactorLLM-Benchmark with the Alpha-Kernel backtesting engine, the authors operationalize \"explanation quality\" as downstream task validity rather than human-judged plausibility. This is a meaningful methodological move for the explainability field, where faithfulness is notoriously hard to measure, and it offers a concrete example of building domain-native verification harnesses. The report's framing—evaluating both knowledge and generated-factor quality—parallels the dual evaluation protocols emerging across the explainability literature.\n\n## Foundations and Theoretical Perspectives on Explanation\n\n[1] is relevant here as a case study in what might be called \"constructive explainability\": the training data deliberately includes operator documentation and research-report reasoning traces, so the model learns to produce explanations that reference named operators and documented semantics. This design choice embeds interpretability into the training distribution rather than relying on post-hoc attribution. The supervised fine-tuning of Qwen3.8-27B against this curated corpus demonstrates that foundation-model adaptation can be steered toward explainable output conventions at reasonable scale.\n\n## Benchmarks, Datasets, and Evaluation Infrastructure\n\n[1] delivers FactorLLM-Benchmark, a benchmark constructed from the paper's multi-source data and backed by the Alpha-Kernel backtesting engine. This adds to the growing ecosystem of domain-specific explainability benchmarks that test whether model reasoning survives contact with executable verification. The benchmark's dual focus—factor-mining knowledge and generated-factor quality—provides a reusable blueprint for evaluating specialized LLMs where explanations must be validated against real-world simulators.\n\n## Key Takeaways\n\n- Specialized LLMs are being built for domains like quantitative factor mining, where explainability must be grounded in verifiable semantics rather than post-hoc plausibility [1].\n- Curating training data from documented operator libraries and research reports embeds interpretable reasoning conventions directly into the fine-tuning distribution [1].\n- Backtest-screened distillation offers a practical pathway for aligning model-generated explanations with external, checkable ground truth [1].\n- FactorLLM1.0's dual evaluation—knowledge plus generated-factor quality—models how explainability benchmarks can be operationalized via domain-native simulators [1].\n- Adapting mid-scale foundation models (Qwen3.8-27B) with supervised fine-tuning on curated reasoning data is sufficient for strong specialized performance [1].\n- The Alpha-Kernel backtesting integration demonstrates that explanation faithfulness can be measured through downstream artifact validity, a promising template for other high-stakes domains [1].",
+    "papers": [
+      {
+        "title": "FactorLLM1.0 Technical Report",
+        "url": "",
+        "authors": [
+          "Yuehan Jin",
+          "Ziyang Xu",
+          "Kaiqi Zhong",
+          "Xiyuan Zhang",
+          "Gaochen Wu",
+          "Junhui Liu",
+          "Dingbin Huang",
+          "Hengyu Zhang",
+          "Yu Lei",
+          "Ze Gong",
+          "Dongting Xie",
+          "Zixiao Zhao",
+          "Junqing He",
+          "Yi Pang",
+          "Zhiyi Chen",
+          "Min Yang"
+        ],
+        "date": "2026-12-28"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-28",
+    "paperCount": 17,
+    "markdown": "# Multimodal Research Digest — December 28, 2026\n\nToday's multimodal research landscape is dominated by a push toward reliability, efficiency, and real-world deployment: papers interrogate whether multimodal robustness is genuinely multimodal, compress and accelerate VLMs via distillation and hybrid attention, and extend multimodal agents into embodied, CAD, and full-duplex interaction settings. A notable undercurrent is the shift from static benchmarks to verifiable, risk-controlled evaluation—from calibrated temporal grounding to self-evolving critics for video generation.\n\n## Robustness, Reasoning, and Verification Under Degraded or Correlated Inputs\n\nA cluster of papers examines how multimodal models behave when inputs degrade or when confidence signals are unreliable, proposing interventions and verification schemes that go beyond surface accuracy. [1] identifies a robustness-utility mismatch in multimodal sentiment analysis: similar error rates under degradation can conceal fundamentally different modality-use patterns. Their method RUMI derives sample-wise supervision from error differences between full, no-vision, and no-audio predictions of a fixed reference model on the same degraded utterance, using visual-preservation and audio-restraint objectives to guide native fusion. This matters because robustness benchmarks that only measure task performance can mask brittle modality reliance. [4] clarifies the long-debated value of chain-of-thought in multimodal models, showing image quality is the missing variable: across five benchmarks, nine degradation types, three severity levels, and seven MLLMs, CoT better preserves accuracy than direct responses under degradation, with gains growing with severity. Paired-image analysis shows CoT increasingly preserves sensitivity to visual content as images degrade, reframing CoT as a robustness mechanism rather than just a reasoning aid. [13] tackles correlated errors in multimodal geometry reasoning, where majority voting fails because all candidates perceive the same diagram and perceptual biases cascade into confident wrong consensus. Their SKETCH format decomposes candidates into a neural pathway (stated claim) and a symbolic pathway (visual grounding → typed DSL → deterministic execution), enabling compositional consensus verification that separates genuine reasoning from shared perceptual failure.\n\n## Efficient Architectures and Compression for Vision-Language Models\n\nScaling multimodal models to long contexts and deployment budgets drives three complementary contributions. [5] presents the first dedicated survey of knowledge distillation for VLMs, arguing that existing LLM-focused KD surveys miss the unique challenges introduced by the visual modality. The paper proposes a systematic taxonomy covering distillation sources, targets, and alignment strategies for VLM compression—an important reference as multimodal deployment costs mount. [16] addresses the quadratic bottleneck of softmax attention for long-context VLM understanding and video generation with HyLin, a modality-aware hybrid attention scheme. Their analysis reveals substantial heterogeneity across modalities, heads, and depth (e.g., visual rows behaving differently from text rows), motivating a combination of global context compression with exact token-level retrieval—unlike inter-layer hybrids that retain expensive full-attention layers or sparse video methods that keep the full KV cache. [2] targets retrieval for multimodal knowledge graph-augmented generation, where dense retrievers apply fixed additive fusion to isolated triplets and ignore two graph-specific signals: the candidate's relation (which dictates evidence modality) and local topology (which disambiguates generic candidates). GRAM is a training-free, parameter-free framework that injects these signals through score composition over frozen CLIP encoders, including Structural Context Verbalization and a modular design space for relation-conditioned, graph-aware retrieval.\n\n## Multimodal Learning with Tabular, Embodied, and Multi-Agent Systems\n\nSeveral papers rethink training dynamics and supervision granularity across diverse multimodal settings. [3] exposes a subtle distribution shift in multimodal tabular learning: fine-tuning pretrained image/text encoders on the same data as the downstream tabular head lets the encoder overfit training labels, so the head is fit on embeddings more predictive than those seen at test time. They show that out-of-fold cross-fitting—the standard leakage remedy—does not carry over to embeddings, and that multiview ensembles via mixing outperform cross-fitting as a remedy. [12] brings diffusion policies to cooperative multi-agent RL, where diffusion's strength (representing multimodal joint action distributions) is undermined because existing methods supervise only the final executed action, leaving intermediate denoising steps unguided and causing poor coordination. DiMAC injects centralized coordination supervision directly into the denoising process via a Denoising Process Critic (DPC) that evaluates intermediate denoised actions—a clean example of leveraging generative structure for credit assignment. [8] poses a foundational question for physical AI: what objective and architecture make embodied intelligence scalable? ORIGIN-0 proposes action-centric self-supervised next-latent prediction over physical interactions, unifying vision-language-action models, world-action models, and action-conditioned world models under a single action-centric pretraining rationale—analogous to next-token prediction for MLLMs. [15] formalizes reliable video temporal grounding as a risk control problem, observing that MLLM timestamp outputs are equally fluent whether accurate or erroneous. Their approach converts point estimates into intervals with a bound on the risk of missing the queried event, adapting interval width to per-query difficulty by estimating potential boundary deviation—turning sampling uncertainty into calibrated guarantees.\n\n## Multimodal Agents: Games, CAD, Safety, and Real-Time Interaction\n\nAgentic applications of multimodal models feature heavily, spanning creation, professional workflows, safety, and continuous interaction. [7] introduces PlayForge, an online test-time training framework for end-to-end game creation that addresses two failures of existing LLM-agent pipelines: frozen visual perception with fixed review orders cannot locate brief visual bugs in long playtest videos without massive token budgets, and static pre-deployment policies break working features during blind multi-round repair. Test-time training on the unseen game closes this loop. [9] presents CADFlow, a benchmark evaluating multimodal agents on complete professional CAD workflows rather than simple parts and isolated operations, targeting a productivity domain that demands visual-spatial reasoning and long-horizon tool use while providing explicit constraints for reliable evaluation. [10] contributes ForeGuard, a task-grounded predictive multimodal safety framework for embodied agents, arguing that external messages can distort an agent's task interpretation and that each action reshapes future observations. ForeGuard combines text and action-conditioned spatial views of risk and avoids fixed-action-sequence prediction, which misses how agents respond to future observations. [11] introduces DuplexOne, a 9.5B full-duplex multimodal model unifying continuous speech, live screen observation, tool invocation, and GUI control on a shared real-time timeline—bridging the gap between full-duplex speech models (which cannot call tools or control GUIs) and turn-based tool/GUI agents (which struggle with pause timing and mid-execution redirection). [17] probes interactive multimodal reasoning with MurdokuBench, pairing floor-plan and text views on 1,000 verifiable logic puzzles: three models solved 98.1–98.7% in a text interface but only 47.3–71.0% in a screenshot interface, and adding an accurate description to the screenshot raised solve rates by 33–59 percentage points on medium/hard puzzles. This dramatic modality gap — and the partial rescue via description — underscores how much visual interface friction still limits agentic reasoning.\n\n## Evaluation Infrastructure and Self-Evolving Critics\n\nFinally, two papers address the evaluation bottleneck for the generative and agentic frontier. [14] tackles the dual non-stationarity of omni-modal video generation evaluation—evolving generators shift defect modes while applications change evaluation rules—which renders prompt-driven workflows bounded by frozen MLLM perception and per-criterion reward models obsolete. OneCritic is a self-evolving evaluation system built around a bidirectional harness-RL flywheel, where harnesses and rewards co-adapt. [6] introduces InstructCD, a unified instruction-following framework for remote sensing change detection that recasts all four paradigms (binary, semantic, referring, reasoning) under one interface and extends referring change detection to simultaneous multi-category queries; existing unified models cover only part of this spectrum, and none handles all four in one model.\n\n## Key Takeaways\n\n- **Robustness and reasoning are entangled with input quality**: CoT's benefits in MLLMs materialize primarily under image degradation [4], while measured robustness can mask divergent modality-use patterns [1]—evaluation must audit *how* models use modalities, not just final accuracy.\n- **Correlated perception breaks standard verification**: Majority voting and naive consensus fail in multimodal geometry because shared perceptual biases cascade [13]; decomposition into neural claims and verifiable symbolic paths is a promising antidote.\n- **Efficiency work is becoming modality- and depth-aware**: First dedicated VLM distillation survey [5] and HyLin's finding of heterogeneity across modalities, heads, and depth [16] signal a shift from uniform compression to structure-informed design; GRAM achieves training-free, graph-aware retrieval through score composition alone [2].\n- **Supervision granularity matters**: Both the tabular leakage analysis [3] and diffusion MARL's Denoising Process Critic [12] show that *where* supervision is applied (embedding space, intermediate denoising steps) is as important as the loss itself.\n- **Agents face a persistent screenshot-vs-text gap**: MurdokuBench's 47–71% screenshot solve rate versus ~98% in text [17] quantifies the visual interface bottleneck for multimodal agents, with accurate descriptions partially closing the gap.\n- **Real-time and embodied deployment is the next frontier**: DuplexOne unifies speech, screen, tools, and GUI on one timeline [11]; ForeGuard predicts safety risks from task-grounded multimodal signals [10]; ORIGIN-0 proposes action-centric latent prediction as the scaling recipe for physical AI [8].\n- **Evaluation itself is becoming adaptive**: OneCritic's harness-RL flywheel [14] and risk-controlled temporal grounding intervals [15] point to evaluation and uncertainty quantification as first-class research contributions rather than afterthoughts.",
+    "papers": [
+      {
+        "title": "Is Multimodal Robustness Really Multimodal? Auditing and Matching Modality Utility under Text Degradation",
+        "url": "",
+        "authors": [
+          "Tianqi Xia",
+          "Luyan Zhang"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "GRAM: Graph-Aware Relation-Conditioned Multimodal Retrieval for Knowledge Graph-Augmented Generation",
+        "url": "",
+        "authors": [
+          "Haji Gul",
+          "Debayan Banerjee",
+          "Ricardo Usbeck"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "Mixing Beats Cross-Fitting: Multiview Ensembles for Multimodal Tabular Learning",
+        "url": "",
+        "authors": [
+          "Renat Sergazinov",
+          "Georgii Bulgakov",
+          "Artem Babenko"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "Chain-of-Thought Helps Multimodal LLMs See Through Degraded Images",
+        "url": "",
+        "authors": [
+          "Chaerin Kong",
+          "Nojun Kwak"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "A Survey on Knowledge Distillation of Vision-Language Models",
+        "url": "",
+        "authors": [
+          "Hoang Tran Vuong",
+          "Dat Dao",
+          "Pham Khanh Chi",
+          "Minh-Phuc Truong",
+          "Quyen Tran",
+          "Linh Ngo Van",
+          "Thien Huu Nguyen",
+          "Thanh-Toan Do",
+          "Trung Le"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "InstructCD: A Unified Instruction-Following Frameworkfor Remote Sensing Change Detection",
+        "url": "",
+        "authors": [
+          "Haoran Wang",
+          "Xu Yang",
+          "Jing Yao",
+          "Yang Zhang",
+          "Zhengchao Chen"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "PlayForge: Test-Time Training of Multimodal Agents for End-to-End Game Creation",
+        "url": "",
+        "authors": [
+          "Zheng Zhang",
+          "Qi Chai",
+          "Yibo Gu",
+          "Yezhang Huang",
+          "Lu Yang",
+          "Zixun Sun",
+          "Hao Wang"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "ORIGIN-0: Embracing Action-Centric Physical AI Pretraining",
+        "url": "",
+        "authors": [
+          "Zikang Zhou",
+          "Chantong Wang",
+          "Hongxin Chen",
+          "Liang Zhong",
+          "Yangxin Wu",
+          "Yiming Wan",
+          "Bin Zhang",
+          "Ruixiang Sun",
+          "Yi Sun",
+          "Kai Liang",
+          "Ruoyu Chen",
+          "Hua Hu",
+          "Xingtai Gui",
+          "Chuangrong Chen",
+          "Jianming Li",
+          "Hao Sun",
+          "Haokun Wang",
+          "Linjunhao Xiao",
+          "Lu Zhang",
+          "Wei Zhang",
+          "Zhaoyuan Zou",
+          "Zichao Guo",
+          "Peiliang Li",
+          "Xiaozhi Chen"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "CADFlow: Evaluating Multimodal Agents on Productivity Tasks via Professional CAD Workflows",
+        "url": "",
+        "authors": [
+          "Yuchi Wang",
+          "Xinyu Fang",
+          "Rongyao Fang",
+          "Tiancheng Gu",
+          "Weihao Yu",
+          "Xilin Wei",
+          "Yizhou Wang",
+          "Dayiheng Liu",
+          "Hongsheng Li",
+          "Shuai Bai"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "ForeGuard: Task-Grounded Predictive Multimodal Safety for Embodied Agents",
+        "url": "",
+        "authors": [
+          "Bohao Liao",
+          "Boyu Deng",
+          "Qipeng Song",
+          "Jin Cao",
+          "Jieling Wang",
+          "Jingchao Wang"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "DuplexOne: Real-Time Tool and Computer Use with a Single Full-Duplex Policy",
+        "url": "",
+        "authors": [
+          "Yuxiao Cheng",
+          "Xinxin Song",
+          "Zhao Yang",
+          "Kaidi Yang",
+          "Shiyu Zhang",
+          "Jingduo Pan",
+          "Yinan Shi",
+          "Yawei Jueluo"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "Coordinated Denoising Stabilizes Cooperation in Diffusion Multi-Agent Reinforcement Learning",
+        "url": "",
+        "authors": [
+          "Antao Xiang",
+          "Hohei Chan",
+          "Jiexin Wang",
+          "Ningning Ding",
+          "Huiping Zhuang",
+          "Deheng Ye",
+          "Mengchen Zhao"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "CCV: Compositional Consensus Verification for Multimodal Geometry Reasoning",
+        "url": "",
+        "authors": [
+          "ShaoWei Huang",
+          "Yuting Yu",
+          "Zefei Gao",
+          "Ziyu Yang",
+          "Hao Yang",
+          "Yu Guo"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "OneCritic: Unified Video Generation Evaluation via Self-Evolving Harnesses and Verifiable RL",
+        "url": "",
+        "authors": [
+          "Hongyi Fu",
+          "Bin Wen",
+          "Kai Cheng",
+          "Haonan Fan",
+          "Changyi Liu",
+          "Zeyu Wang",
+          "Xuanyu Zheng"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "Turning Sampling Uncertainty into Risk Guarantees for MLLM-Based Video Temporal Grounding",
+        "url": "",
+        "authors": [
+          "Ao Li",
+          "Yongxin Ge",
+          "Huijun Liu",
+          "Shuanghong Huang",
+          "Heng Zhao",
+          "Joey Tianyi Zhou"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "HyLin: Modality-Aware Hybrid Attention for Efficient Long-Context Vision-Language Models",
+        "url": "",
+        "authors": [
+          "Xuerui Qiu",
+          "FangZhi Zhong",
+          "Shaowei Gu",
+          "Jianing Liu",
+          "JiaKui Hu",
+          "Jiabo Tong",
+          "Anjie Hu",
+          "Yitong Duan",
+          "Bo XU",
+          "Guoqi Li"
+        ],
+        "date": "2026-12-28"
+      },
+      {
+        "title": "MurdokuBench: Interactive Multimodal Reasoning with Verifiable Solutions",
+        "url": "",
+        "authors": [
+          "Kefei Yan",
+          "Ziyi Yang",
+          "Hanlong Liu"
+        ],
+        "date": "2026-12-28"
+      }
+    ]
+  }
+]
