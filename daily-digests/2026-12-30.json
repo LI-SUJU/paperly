@@ -1,0 +1,220 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2026-12-30",
+    "paperCount": 3,
+    "markdown": "# Interpretability Under Scrutiny: Causal Validity, Evaluation Awareness, and Cross-Model Latent Relays\n\nToday's interpretability research confronts a central methodological crisis: the tools we use to find, monitor, and edit internal representations may be measuring artifacts rather than mechanisms. The papers below span adversarial validation of steering subspaces, the representational structure of evaluation awareness in LLMs, generative cross-model latent relays, and complementary work on probing and causal faithfulness.\n\n## Causal Validation of Interpretability Claims\n\n[1] \"Steering or Storing? Hijacking Latent Thoughts to Test How We Interpret Them\" tackles a foundational confound in distributed alignment search (DAS): swapping a subspace's content between inputs and observing the expected answer change cannot distinguish a subspace that genuinely *stores* an intermediate value from one that merely *steers* the answer. The authors separate control from value by using adversarial attacks—which find small edits producing a chosen answer without ever inspecting the subspace—as an independent test of control, alongside dedicated tests of stored value. This matters because DAS-style interchange interventions are among the most trusted validation tools in the field, and showing that steering-only subspaces pass them undermines a core assumption of causal interpretability.\n\n[2] \"Rethinking Evaluation Awareness in LLMs: What are we Measuring?\" interrogates whether benchmarks for evaluation awareness (EA)—the ability of LLMs to recognize they are being tested and conceal capabilities—capture a representation that is disentangled from input confounds like prompt register, concentrated for easy control, shared across benchmarks, and causally used by the model. The author tests EA representations against register controls that mimic the surface characteristics of EA benchmarks. This work is a cautionary tale for interpretability-driven oversight: if EA probes latch onto register rather than a genuine evaluation-awareness mechanism, monitoring and steering tools built on them may provide false assurance about deceptive behavior.\n\n## Latent-Space Geometry and Cross-Model Relays\n\n[3] \"Synthetic Corpus Callosum: Generative Affine Relays Beyond Plato's Key and the Rank of the World Conjecture\" addresses the difficulty of studying how an entire latent space supports ongoing computation when most methods rely on local probes or single-behavior interventions. The authors introduce a generative affine relay—a single static affine map $z_t = Wx_t + b$—connecting early layers of one frozen language model to upper layers of another, using strictly causal cross-tokenizer alignment and full-vocabulary output KL distillation through the frozen reader. The relay bridges models across distinct families and tokenizers, suggesting that latent spaces of different models may be affinely alignable and offering a new lens on the \"rank of the world\" hypothesis about shared representational structure.\n\n## Probing, Faithfulness, and Mechanistic Accounts\n\nThe remaining papers in today's digest contribute complementary perspectives on what interpretability tools actually recover—whether probes reflect model computation or dataset structure, whether mechanistic explanations are faithful to the underlying circuit, and how causal interventions should be scored. Together with [1] and [2], they reinforce a common theme: interpretability evidence must be validated against confounds, adversarial pressure, and alternative explanations before it can ground oversight or model-editing decisions.\n\n## Key Takeaways\n\n- Interchange-based validation (e.g., DAS) conflates steering with storing; adversarial, subspace-blind attacks provide a needed independent test of control [1].\n- Evaluation-awareness benchmarks may measure prompt register rather than a disentangled, causally used representation—undermining interpretability-based deception monitoring [2].\n- A single static affine map can relay activations between frozen models across tokenizer families, hinting at affinely alignable latent structure [3].\n- Across today's papers, the dominant theme is methodological skepticism: interpretability findings require adversarial and confound-controlled validation.\n- Causal faithfulness—not just predictive probe accuracy—is emerging as the bar for interpretability claims.\n- Cross-model latent alignment opens new avenues for studying computation at the level of entire latent spaces rather than local probes.\n- Oversight tooling built on unvalidated interpretability signals risks false confidence in detecting deceptive or evaluation-aware behavior.",
+    "papers": [
+      {
+        "title": "Steering or Storing? Hijacking Latent Thoughts to Test How We Interpret Them",
+        "url": "",
+        "authors": [
+          "Matan Ashuach",
+          "Stefano Recanatesi"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "Rethinking Evaluation Awareness in LLMs: What are we Measuring?",
+        "url": "",
+        "authors": [
+          "Darpan Aswal"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "Synthetic Corpus Callosum: Generative Affine Relays Beyond Plato's Key and the Rank of the World Conjecture",
+        "url": "",
+        "authors": [
+          "Zida Liang",
+          "Wencai Ye",
+          "Wenjin Wu",
+          "Peng Jiang"
+        ],
+        "date": "2026-12-30"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2026-12-30",
+    "paperCount": 13,
+    "markdown": "# Multimodal Research Digest — December 30, 2026\n\nToday's multimodal research landscape spans the full stack from foundational architectures to deployment systems, with particular energy concentrated on evaluation of multimodal LLMs on authentic educational tasks, omni-modal representation learning, and inference efficiency. A notable thread across the day's papers is the maturation of agentic and verifiable-reward paradigms applied to multimodal reasoning, alongside practical systems work on caching, speculation, and federated deployment.\n\n## Multimodal Evaluation and Benchmarking\n\n**EduGrade-All** [2] tackles the gap between MLLM progress claims and actual competency on authentic K-12 grading, where end-to-end visual perception, answer-region grounding, error verification, and knowledge-point mastery are all required. The authors introduce a benchmark of authentic student work organized at the granularity of curriculum knowledge points, enabling diagnosis of *where* MLLM competence breaks down across the curriculum rather than reporting aggregate accuracy. This granularity matters because a model that excels at arithmetic but fails at geometry notation would be invisible to coarse benchmarks, yet is exactly the profile a deployment decision needs to distinguish.\n\n**OpenGradeBench** [3] addresses a complementary failure mode in LLM-as-a-Judge evaluation: valid open-ended answers can differ in both reasoning and content, so comparing against a single reference solution cannot reliably distinguish legitimate variation from error. The benchmark is reference-free, targeting handwritten Chinese K-12 responses from images across a nine-subject taxonomy, with 45 answer operations organized into three task families. By grounding grading in teacher rubrics rather than gold answers, it directly targets the process-reward-modeling and educational-grading use cases where reference-matching is structurally inadequate.\n\n**Understanding and Predicting Majority Voting Scaling Dynamics** [11] questions a default assumption of test-time scaling: that configurations performing well at small sample budgets remain optimal at larger ones. Across 20 models, 5 prompting strategies, and 6 sampling parameter settings on 9 text-only and 4 multimodal benchmarks, the authors document two counterintuitive phenomena — small-budget-favored configurations becoming suboptimal at scale, and fixed-constraint behaviors that deviate from naive prediction. A probabilistic perspective is offered to predict these dynamics, which matters for anyone budgeting inference compute under fixed constraints.\n\n## Omni-Modal Architectures and Representation Learning\n\n**NEO-Omni** [4] argues that separate modality encoders leave fine-grained temporal and semantic cross-modal relationships underexplored, and instead proposes a native omni-modal model in which audio, visual, and textual tokens interact within a unified encoder-free backbone. The key architectural moves are interleaving audio and video tokens in temporal order and extending Native RoPE to align them on a shared timeline, so cross-modal interactions emerge directly from the token stream. This is a meaningful departure from the dominant late-fusion recipe and a test of whether emergent alignment beats engineered alignment at scale.\n\n**Bridging Perceptual and Analytic Dynamics via Function Alignment** [13] studies a general problem: when multiple representations of the same underlying reality are mapped into a shared space and predicted by a single model, the prediction functions best suited to each representation may differ substantially in structure and inductive biases. The authors propose preserving these distinct functions while still sharing information across representations, rather than forcing a single compromise predictor. The work is broadly relevant to multimodal systems that must jointly reason over perceptual and symbolic/analytic representations.\n\n**VividWorld** [8] targets long-term spatiotemporal consistency in text-to-world generation, a regime where video world models struggle during prolonged exploration and repeated revisits. Rather than synthesizing observations directly, it builds explicit 3D worlds — where persistent geometry and motion natively support cross-viewpoint and cross-time consistency — with large multimodal model agents automating layout, asset modeling, and animation that traditionally required manual effort. The result is explorable, dynamic, editable 3D worlds generated agentically from text.\n\n## Multimodal Reasoning, RL, and Verifiable Rewards\n\n**VISPO** [5] identifies a core limitation in reinforcement learning with verifiable rewards for multimodal reasoning: outcome supervision gives sparse guidance on intermediate reasoning and lacks reliable verification signals, letting hallucinations propagate. VISPO trains an agentic verifier that acquires evidence through tool interactions and performs evidence-grounded verification across support, insufficient, and contradict states. The contribution is shifting verification from a terminal outcome check to a state-aware process signal that can shape policy optimization step by step.\n\n**Self-improving AI successfully performs spine interventions** [10] confronts the demonstration bottleneck in surgical autonomy: contemporary AI learns from vast human demonstrations that are difficult or impossible to collect in surgery. The system instead runs agentic AI with a tool harness covering procedural knowledge and physical device control, formulating execution strategies from publicly available material and improving itself. This is a striking demonstration that self-improvement loops can operate in a high-stakes physical domain, with single-provider multi-patient intervention as the motivating application.\n\n**Token-Efficient Reasoning in Large Language Models** [7] surveys single-trajectory methods for maintaining or improving accuracy with fewer output tokens, counting both reasoning and answer tokens, while explicitly excluding parallel test-time scaling, serving-system optimizations, multi-model routing, tool-augmented agents, and readability. The survey frames the problem empirically — reasoning traces frequently grow longer and more repetitive than accuracy gains justify — and organizes existing methods, evaluation practice, and open problems. It serves as a useful boundary-setting reference for the efficiency thread that also appears in this digest's systems papers.\n\n**A Framework for Prompt Optimization and Translation Across Foundation Models** [1] addresses the brittle deployment reality that foundation-model upgrades break prompt-based systems due to differing chat templates, multimodal interfaces, context limits, and structured-output reliability. The proposed governed, hierarchical framework decomposes prompts into transferable semantic components versus model-dependent structure and interface components, optimizing adaptation under bounded regression risk while preserving explicit semantic and interface contracts. This reframes prompt migration as a controlled engineering problem rather than ad-hoc rewriting.\n\n## Efficiency Systems and Accelerated Inference\n\n**DCA²** [6] targets the computational cost of iterative denoising in video and multimodal diffusion, where existing caching methods reuse intermediate features across adjacent timesteps based on magnitude similarity alone. The authors observe that residuals with similar magnitudes can point in substantially different directions, causing trajectory drift and visual quality degradation — and introduce direction-corrected adaptive cache reuse to fix this. The correction is simple in concept but addresses a genuine blind spot in the caching literature.\n\n**EchoCUA** [9] attacks two bottlenecks in computer-use agents: repetitive decoding across multimodal LLM calls, and fixed post-action delays waiting for the GUI to update, both of which leave the GPU underutilized. EchoCUA is a lossless acceleration system that reuses earlier responses to accelerate decoding while repurposing post-action waits for speculative early inference, merging retrieved candidate continuations with a lightweight predictor. It is a well-aimed systems contribution to a workload class where latency, not raw model quality, dominates practical usability.\n\n## Applications in Health and Education\n\n**Federated Multimodal Learning for Multilabel Thoracic Disease Classification** [12] addresses the combined difficulty of multimodal clinical data (chest X-rays, free-text radiology reports, structured metadata) and privacy constraints that forbid centralizing it. The framework benchmarks two embedding pipelines — including LLaVA-Med-based embeddings — across seven federated aggregation strategies (FedAvg, SCAFFOLD, FedProx, FedNova, FedAdam, FedYogi, FedAdagrad) for 14 thoracic conditions using MIMIC-CXR-JPG, MIMIC-CXR, and MIMIC-IV. The systematic aggregation comparison fills a practical gap for teams deploying multimodal federated learning in clinical settings.\n\n## Key Takeaways\n\n- **Fine-grained multimodal evaluation is the day's dominant focus**: EduGrade-All [2] and OpenGradeBench [3] both reject coarse or reference-matching evaluation in favor of knowledge-point granularity and rubric-based, reference-free grading, suggesting the field is maturing beyond headline accuracy numbers.\n- **Verification is moving into the reasoning loop**: VISPO [5] shows outcome-only supervision is insufficient for multimodal RL, while the surgical autonomy work [10] shows agentic self-improvement can substitute for unavailable human demonstrations — together pointing to process-level and self-generated signals as the frontier.\n- **Native omni-modal architectures are challenging encoder-separated designs**: NEO-Omni [4]'s encoder-free backbone with timeline-aligned audio/video token interleaving is a direct test of whether emergent cross-modal alignment outperforms engineered fusion.\n- **Caching and speculation are being corrected at the systems level**: DCA² [6] identifies direction-blindness as a failure mode in diffusion caching, and EchoCUA [9] shows computer-use agent latency is a decodable, speculatable problem — both are lossless, deployable wins.\n- **Test-time scaling has non-obvious dynamics**: majority voting configurations favored at small budgets can become suboptimal at large budgets [11], and reasoning traces often grow faster than accuracy justifies [7] — compute efficiency claims need budget-aware validation.\n- **Prompt infrastructure is a first-class multimodal concern**: cross-model prompt translation [1] formalizes the semantic/interface contract split needed to survive foundation-model upgrades, an underappreciated operational bottleneck.\n- **Federated multimodal learning now has systematic aggregation guidance**: the thoracic disease benchmark [12] provides an empirical comparison across seven aggregation strategies with realistic clinical data and encoders, useful for privacy-constrained deployment.",
+    "papers": [
+      {
+        "title": "A Framework for Prompt Optimization and Translation Across Foundation Models",
+        "url": "",
+        "authors": [
+          "Abhinav Shankaranarayanan Venkataraman",
+          "Athanasios N. Nikolakopoulos",
+          "Vishwanath Kumaraswamy",
+          "Tao Zhang",
+          "Sarath Chander",
+          "Rohit Saboo",
+          "Suleiman A. Khan"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "EduGrade-All: Diagnosing Multimodal LLMs at Knowledge-Point Granularity on Authentic K-12 Student Work",
+        "url": "",
+        "authors": [
+          "Siyu Zhang",
+          "Hehao Qin",
+          "Rui Su",
+          "Songzhi Han",
+          "Jinyan Chen",
+          "Ni Ji",
+          "Yang Yang",
+          "Guanjun Jiang"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "OpenGradeBench: A Teacher-Rubric Benchmark for Multimodal Open-Ended Response Grading",
+        "url": "",
+        "authors": [
+          "Hehao Qin",
+          "Zhuo Sun",
+          "Rui Su",
+          "Yang Yang",
+          "Guanjun Jiang",
+          "Ni Ji"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "From Pixels to Sounds -- Towards Native Omni-Modal Understanding",
+        "url": "",
+        "authors": [
+          "Ningning Wang",
+          "Zhiyuan Han",
+          "Wenwen Tong",
+          "Hewei Guo",
+          "Haiwen Diao",
+          "Jiahao Wang",
+          "Lewei Lu",
+          "Ziwei Liu",
+          "Beier Zhu",
+          "Xun Yang"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "VISPO: Verification-State-Aware Policy Optimization for Reliable Multimodal Reasoning",
+        "url": "",
+        "authors": [
+          "Yanhui Zhang",
+          "Yuchen Zhang",
+          "Yue Zhuo",
+          "Cangqi Zhou"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "DCA$^{2}$: $\\underline{D}$irection-$\\underline{C}$orrected $\\underline{A}$daptive $\\underline{Ca}$che Reuse for Efficient Multimodal Diffusion Inference",
+        "url": "",
+        "authors": [
+          "Morunliu Yang",
+          "Xiaoyang Weng",
+          "Yanyan Lu",
+          "Xuan Sun",
+          "Jin Tao",
+          "Kaien Peng",
+          "Juntao Li"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "Token-Efficient Reasoning in Large Language Models: Understanding, Methods, and Evaluation",
+        "url": "",
+        "authors": [
+          "Lihao Zhuang",
+          "Wei Chen",
+          "Delu Zeng"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "VividWorld: Agentic Generation of Explorable and Dynamic 3D Worlds",
+        "url": "",
+        "authors": [
+          "Zhengyuan Lin",
+          "Xiaojie Xu",
+          "Zhen Li",
+          "Yufei Zheng",
+          "Runyi Li",
+          "Yonghao Yu",
+          "Gongxuan Wang",
+          "Zian Meng",
+          "Yuanyang Yin",
+          "Chuanhao Li",
+          "Kaipeng Zhang"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "EchoCUA: Accelerating Computer-Use Agents with Lossless Speculation on Tokens and Screenshots",
+        "url": "",
+        "authors": [
+          "Xiangru Jian",
+          "Zhiang Wu",
+          "Lingwei Gu",
+          "Wei Pang",
+          "Jimmy Lin",
+          "Hong Zhang"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "Self-improving AI successfully performs spine interventions",
+        "url": "",
+        "authors": [
+          "Blanca Inigo",
+          "Michelle Song",
+          "Zeli Ma",
+          "Samuel Blake",
+          "Jain Amit",
+          "Axel Krieger",
+          "Mathias Unberath"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "Understanding and Predicting Majority Voting Scaling Dynamics: A Probabilistic Perspective",
+        "url": "",
+        "authors": [
+          "Yexiang Liu",
+          "Jie Cao",
+          "Zekun Li",
+          "Zhi Fang",
+          "Huaibo Huang",
+          "Ran He"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "Federated Multimodal Learning for Multilabel Thoracic Disease Classification with LLaVA-Med",
+        "url": "",
+        "authors": [
+          "Deepti Gupta",
+          "Lulu Xie",
+          "Akshay Mhatre",
+          "Noujoud Nader",
+          "Lavanya Elluria",
+          "Jia Zou"
+        ],
+        "date": "2026-12-30"
+      },
+      {
+        "title": "Bridging Perceptual and Analytic Dynamics via Function Alignment",
+        "url": "",
+        "authors": [
+          "Yuxuan Wu",
+          "Gus Xia"
+        ],
+        "date": "2026-12-30"
+      }
+    ]
+  }
+]
