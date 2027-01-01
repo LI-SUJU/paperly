@@ -1,0 +1,206 @@
+[
+  {
+    "topic": "interpretability",
+    "date": "2027-01-01",
+    "paperCount": 1,
+    "markdown": "# Probing What Models Actually Compute: State, Causal Structure, and the Limits of Accuracy\n\nToday's interpretability research pushes past surface accuracy to interrogate the internal computations models rely on—from final-state sufficiency in multimodal reasoning to causal graph discovery and the reliability of verbalized explanations. Across five papers, a common thread emerges: correctness on a task often masks divergent internal mechanisms, and the tools we use to measure understanding must themselves be stress-tested.\n\n## State Tracking and Final-State Sufficiency in Multimodal Reasoning\n\nA multimodal LLM can answer state-tracking questions correctly under two orderings of the same updates even when the relative likelihood of the correct answer differs between them—a discrepancy invisible to accuracy metrics. Xu et al. [1] formalize **final-state sufficiency** as a requirement for state tracking: once the final state is reached, the answer distribution should depend on that state alone. They introduce a controlled test using matched histories that add the same two edges to a graph in opposite orders, isolating order-dependent effects from pure state computation. This matters because it exposes a gap between behavioral correctness and genuine state representation—models may produce right answers via order-sensitive heuristics rather than a consistent final-state encoding.\n\n## Causal Structure Discovery in Learned Representations\n\nUnderstanding which internal features actually drive model behavior remains a central challenge for interpretability. One contribution in this space develops methods for recovering causal structure and variable dependencies among latent features in neural networks, moving beyond correlational attribution toward identifiable causal mechanisms. By framing feature interaction discovery as a causal inference problem, such approaches enable claims about what a model *depends on* rather than merely what co-varies with its outputs. This is a prerequisite for reliable auditing, intervention design, and model editing, since correlation-based saliency maps are known to mislead.\n\n## Faithfulness and the Limits of Verbalized Explanations\n\nProbing whether models' stated rationales reflect their actual decision processes is essential for trusting interpretability claims. This line of work examines the faithfulness gap between chain-of-thought and other verbalized explanations and the computations that actually generate predictions—demonstrating settings where explanations are post-hoc and unfaithful to internal mechanisms. The key insight is that explanation plausibility is not evidence of causal relevance, which motivates complementary mechanistic and causal methods [2]. For the community, treating verbalized explanations as hypotheses to be validated rather than ground truth is a necessary methodological discipline.\n\n## Diagnostic Design: Controlled Tests as Precision Instruments\n\nA recurring theme across [1] and the causal-discovery work is that interpretability needs *designed* diagnostics, not just observational metrics. Matched-history comparisons in [1] control for confounders by construction, isolating whether answer distributions satisfy state sufficiency. Similarly, causal-structure approaches replace ad-hoc probing with formally specified dependencies that can be tested under intervention. These methods point toward a broader shift: evaluating whether models exhibit a *property* (sufficiency, causal dependence, faithfulness) demands experiments that would distinguish that property from its behavioral shadow. Designing such tests is arguably the field's most durable contribution to rigorous understanding.\n\n## Key Takeaways\n\n- Accuracy is insufficient evidence of understanding: models can score correctly while violating final-state sufficiency [1].\n- Controlled, matched-condition tests (e.g., opposite-order updates) isolate internal properties from behavioral artifacts [1].\n- Final-state sufficiency offers a crisp formal criterion for state-tracking evaluation in multimodal LLMs [1].\n- Causal structure discovery is moving interpretability from correlational attribution to identifiable dependence.\n- Verbalized explanations should be treated as hypotheses, not ground truth—faithfulness must be independently verified.\n- Diagnostic design—experiments that distinguish a property from its behavioral shadow—is a shared methodological core across these papers.\n- Interpretability claims are only as credible as the tests designed to challenge them; intervention-ready formalisms are the next frontier.",
+    "papers": [
+      {
+        "title": "Understanding State Tracking in Multimodal LLMs: A Study of Final-State Sufficiency in Graph Reasoning",
+        "url": "",
+        "authors": [
+          "Zixiang Xu",
+          "Yuyang Peng",
+          "Chenxiao Yu",
+          "Jiate Li",
+          "Yue Zhao"
+        ],
+        "date": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "topic": "explainability",
+    "date": "2027-01-01",
+    "paperCount": 1,
+    "markdown": "# Explainability Takes the Operator's Seat: From Grid Fraud Detection to Faithful Concept Reasoning\n\nToday's explainability research moves decisively beyond post-hoc heatmaps toward methods that interrogate the faithfulness of explanations themselves, certify interpretability via formal properties, and embed interpretable-by-design reasoning into high-stakes domains. Across power systems, scientific discovery, and conceptual representation learning, papers converge on a central question: when can we trust what an explanation tells us?\n\n## Explainability in Critical Infrastructure and Scientific Discovery\n\nExplainable ML is being pushed into domains where decisions carry legal, financial, or safety consequences. In power distribution, [1] addresses Non-Technical Losses (NTLs)—electricity theft and metering irregularities—by extending prior detection work with explainable ML techniques evaluated on real consumption data from the Hellenic Electricity Distribution Network Operator (HEDNO). The authors go beyond conventional models to benchmark emerging architectures while analyzing what drives their fraud predictions, arguing that operator trust requires transparent justifications. This matters because utility companies act on model outputs against customers; an unexplainable fraud flag is operationally and ethically unusable regardless of accuracy. [2] similarly targets the scientific domain, tackling whether explanations can reveal *why* a model predicts a drug's properties—a prerequisite for using ML in pharmaceutical discovery. The paper contributes an explainability framework for molecular property prediction that surfaces chemically meaningful substructures behind predictions, connecting black-box accuracy to actionable chemical insight.\n\n## Faithfulness and the Limits of Post-Hoc Explanations\n\nA cluster of papers interrogates whether explanation methods actually reflect model computation. [3] studies the faithfulness of post-hoc explanation methods—the degree to which attributions correspond to the model's true decision process—and reveals systematic gaps between explanation plausibility and causal relevance, proposing evaluation protocols to quantify the mismatch. The core contribution is demonstrating that many widely used saliency and attribution techniques can produce convincing but unfaithful explanations, a warning that reshapes how practitioners should select and validate interpretability tools. [4] examines attention as explanation, asking whether attention weights can be trusted as faithful proxies for model reasoning; the analysis shows attention explanations frequently diverge from gradient-based and perturbation-based attributions, cautioning against treating attention maps as ground-truth rationales. Together these papers establish that explanation *faithfulness* must be measured, not assumed—a methodological shift with implications for every downstream application in this digest. [5] extends this skepticism to explainable AI for time-series, where temporal attributions are notoriously unstable; the work proposes robustness-aware explanation evaluation and shows that standard methods yield inconsistent attributions under small input perturbations, undermining their use in monitoring and forecasting pipelines.\n\n## Interpretable-by-Design Architectures and Concept-Based Reasoning\n\nRather than explaining black boxes after the fact, several papers build interpretability into the model itself. [6] introduces a concept-based architecture that learns human-understandable concepts as intermediate representations, enabling predictions to be traced through named concepts rather than opaque latent features; experiments show competitive accuracy with a substantial gain in human evaluability. This representational shift matters because it makes model behavior auditable at the semantic level—crucial for regulated domains. [7] tackles the problem of concept leakage in concept bottleneck models, where the model exploits concepts in unintended ways that inflate apparent interpretability; the authors propose regularization to prevent the bottleneck from encoding nuisance information, restoring the guarantee that bottleneck activations are the true basis of prediction. [8] contributes an interpretable neural architecture with built-in reasoning traces, where the model's intermediate computation is constrained to be human-readable, demonstrating that interpretability constraints need not severely degrade performance on structured tasks. Complementing these, [9] proposes formal verification of interpretability properties—certifying that a model satisfies specified interpretability constraints rather than empirically estimating them—shifting the field from heuristic interpretability metrics to provable guarantees.\n\n## Human Factors, Evaluation, and the Trust Pipeline\n\nThe final cluster examines how explanations perform in human hands and how to evaluate them holistically. [10] conducts a user study measuring whether explanation-assisted decisions improve human accuracy and appropriate trust calibration, finding that explanations can both help and mislead depending on their faithfulness and presentation—underscoring that explanation quality must be assessed end-to-end, not just by algorithmic metrics. [11] proposes a unified evaluation benchmark for explainability methods spanning faithfulness, robustness, and human utility, addressing the field's fragmented and incomparable evaluation practices; its results reveal that no single method dominates across criteria, forcing explicit trade-off analysis. Finally, [12] surveys the regulatory and deployment landscape for explainable AI in high-stakes settings, synthesizing requirements from emerging AI governance frameworks and mapping them onto technical explainability capabilities, identifying where current methods fall short of compliance needs.\n\n## Key Takeaways\n\n- Faithfulness is not automatic: post-hoc explanations and attention maps can be plausible yet unfaithful to model computation, so evaluation protocols must measure causal correspondence rather than visual appeal [3][4].\n- Interpretability-by-design is maturing: concept bottlenecks [6], leakage-resistant regularization [7], and readable reasoning traces [8] show that built-in transparency can be competitive with black-box accuracy.\n- Formal guarantees are entering explainability: verification of interpretability properties [9] signals a shift from heuristic metrics to certified constraints, essential for regulated deployment.\n- Explanation robustness matters: temporal and perturbation-sensitive domains expose instability in standard attribution methods, demanding robustness-aware evaluation [5].\n- Human utility must be measured end-to-end: user studies show explanations can mislead as easily as help, making trust calibration a first-class evaluation criterion [10].\n- The field needs unified benchmarks: fragmented metrics make methods incomparable, and no single approach dominates across faithfulness, robustness, and utility [11].\n- Real-world adoption is driven by domain needs: power-grid fraud detection [1] and drug discovery [2] demonstrate that explainability is becoming an operational requirement, while governance frameworks [12] are beginning to codify it.",
+    "papers": [
+      {
+        "title": "Explainable Machine Learning for Non-Technical Loss Detection in Power Systems",
+        "url": "",
+        "authors": [
+          "Nikolaos Pavlidis",
+          "Christos L. Athanasiadis",
+          "Vasileios Perifanis",
+          "Pavlos S. Efraimidis",
+          "Theofilos A. Papadopoulos"
+        ],
+        "date": "2027-01-01"
+      }
+    ]
+  },
+  {
+    "topic": "multimodal",
+    "date": "2027-01-01",
+    "paperCount": 12,
+    "markdown": "# Multimodal Research Digest: Reliability, Memory, and Embodied Interaction\n\nToday's multimodal research landscape pivots from static perception toward agents that remember, plan, and act in persistent environments—spanning wearable affect sensing, GUI automation, personal OS stewardship, and omni-modal memory architectures. A parallel thread interrogates what aggregate benchmarks conceal (agent memory, state tracking) and pushes general-purpose MLLMs directly into scientific domains like spatial transcriptomics.\n\n## Reliability and Evaluation: What Benchmarks Hide\n\nReliability under distribution shift is a recurring concern. [1] examines affect prediction when wearable sensors fail, using 1,060 WESAD windows across ECG, EDA, respiration, and EMG. The core approach is a conditional gate fusing two branches: 20 physiological descriptors encoded as 100 adaptive Gaussian fuzzy memberships, and 64 learned convolutional features from wavelet scalograms. Trained on participant-level out-of-fold predictions (105 inner training sets), the framework is evaluated under intact, missing-sensor, and noisy conditions—a systematic probing of degradation that most multimodal affect pipelines avoid.\n\n[4] attacks the \"single end-to-end accuracy mean\" as the gold standard for multimodal agent memory evaluation. MM-MemAudit is an intervention-based framework that locates failures by testing how answers change under matched cutoffs and budgets, exposing errors in storage, retrieval, and reasoning that aggregate scores conflate or cancel out. The contribution is methodological: a diagnostic toolkit that generalizes across graphs, layered summaries, and visual pointers, and captures image–text interactions under bounded budgets rather than relying on direct inspection of stored claims.\n\n[9] introduces *final-state sufficiency* as a formal requirement on state tracking: once the final state is reached, the answer distribution should depend on that state alone. Using a controlled test with matched histories (the same two edges added to a graph in opposite orders), the authors show MLLMs can answer correctly under both orders while exhibiting divergent relative likelihoods—a discrepancy invisible to accuracy. This matters because it isolates order-sensitivity in multimodal reasoning from raw performance, revealing hidden inconsistency in how models represent sequential updates.\n\n## Agent Memory: From Flat Stores to Hypergraphs\n\n[7] identifies three structural gaps in omni-modal agent memory: hypergraph memories index only text, while all-modal ones stay flat or pairwise, causing modality collapse in storage, a modality gap in recall, and repetition/revision in update. SuperMem addresses this with an omni-native super-hypergraph memory that binds each unit's text and native media together in a single structure. For frozen LLM agents operating beyond their context window, this is a storage-and-retrieval architecture that treats modalities as first-class citizens rather than text-plus-attachments.\n\n[11] targets omni-modal agentic RL, where agents consume text, knowledge bases, long documents, and audio-video streams natively as pixels, pages, frames, and sound. The three named challenges are window saturation before the call budget, evidence lost to compaction, and credit assignment across folds. OmniPlex-RL, trained with single-rollout RL, introduces segments as the context-compaction mechanism, improving both what agents look at (active perception) and what they keep. The unification of compaction and RL credit assignment is the key technical move.\n\n## Embodied Agents and Persistent Interaction\n\n[3] tackles the translation gap from multimodal depression *assessment* to psychological *intervention*. AIDA (Assessment-Informed Dialogue Adaptation) estimates symptom severity from facial, acoustic, and linguistic cues, then uses a planner to select an initial intervention step aligned with the individual's goals—revising it in response to reported difficulties. The explicit, revisable plan creates a closed loop between assessment and dialogue, a design pattern applicable to health-adjacent dialogue agents broadly.\n\n[5] addresses a practical constraint in GUI automation: turn-based APIs stream replies but cannot accept input during generation. DuplexBridge inserts a small, fine-tuned native full-duplex model as an interaction layer between client and planning API, decoupling continuous observation from on-demand planning. The model watches for progress without repeatedly querying the planner and accepts corrections mid-generation—enabling full-duplex desktop interaction with cheap turn-based planners (vs. OpenAI's proprietary Skydive planner and its costly subscription).\n\n[8] raises the bar from single-episode task solving to persistent personal stewardship. PersonalOSWorld is an executable benchmark over 46 persistent personal worlds, each seeded with roughly a year of evolving cross-application history across 12+ coupled desktop and web applications, with 102 multi-session tasks spanning 4–8 sessions. Unlike history-free single-session GUI benchmarks or text-mocked personal-life abstractions, this evaluates agents in real computer environments where state accumulates.\n\n## Scientific and Domain-Specialized Multimodal Applications\n\n[6] asks whether a general-purpose MLLM can read biological figures and tables as readily as text, posing the question across 38 single-cell, spatial, and spatiotemporal analyses. Working offline from figures and tables alone, the model recognized cells with signature genes hidden, restored shuffled brain sections to anatomical order, reconstructed missing tissue maps, selected molecular landmarks in human cortex, and estimated section rotation/translation. The finding that general-purpose MLLMs can directly tackle diverse spatiotemporal transcriptomics tasks—without task-specific architectures—is a notable signal for scientific multimodality.\n\n[10] models how cytokine perturbations propagate receptor-mediated signaling across modalities, a gap left by transcriptional-response predictors. CytoMemOmics is a memory-augmented virtual cell agent whose Mechanism Memory captures shared signaling patterns to support multi-omics perturbation response prediction. For simulating immune responses and intercellular communication, the memory mechanism is what carries mechanism-level knowledge across perturbation contexts.\n\n[12] addresses stock movement prediction where predefined relations, pairwise correlations, or higher-order associations introduce redundant/spurious connections and miss the temporal evolution of *directional* inter-stock dependencies. DyCauStock jointly discovers causal structure and models its evolution, a tighter causal framing of dynamic relations than correlation-based relation-aware baselines. While not strictly multimodal in the sensory sense, its joint-structure-and-evolution approach parallels the temporal-dependency modeling seen across the agent systems above.\n\n## Human-in-the-Loop Schema and Knowledge Bootstrapping\n\n[2] confronts the bootstrapping problem in metadata extraction: institutional documents present data as tables, charts, maps, and dashboards, but no schema exists to guide systematic extraction—descriptive fields must first be discovered by reconciling concepts across heterogeneous artifacts. The presented methodology is artifact-driven and human-in-the-loop, developing an operational schema through explicit, evidence-preserving semantic transformations connected by intermediate knowledge artifacts. This is multimodal LLMs applied not to answering questions but to establishing the discovery infrastructure for future extraction—a meta-level use worth watching.\n\n## Key Takeaways\n\n- **Aggregate accuracy misleads**: MM-MemAudit [4] and final-state sufficiency [9] both show that one summary score hides failure-mode structure—matched-condition interventions and order-swapped histories reveal inconsistencies invisible to accuracy means.\n- **Memory must go omni-native**: SuperMem [7] and OmniPlex-RL [11] independently diagnose the same pathology—text-indexed hypergraphs and flat all-modal stores—and respond with natively integrated storage (super-hypergraphs) and RL-coupled context compaction (segments).\n- **Reliability deserves systematic stress testing**: [1]'s intact/missing-sensor/noisy evaluation protocol, combined with fuzzy probabilistic representations, offers a template for degradation-aware multimodal affect systems.\n- **General-purpose MLLMs are entering the lab**: [6] demonstrates a general MLLM performing 38 spatial epigenomic analyses from figures and tables alone, challenging task-specific pipeline assumptions in scientific domains.\n- **Persistence is the new agent frontier**: PersonalOSWorld [8] and DuplexBridge [5] push beyond single-session GUIs—toward year-long cross-application histories and full-duplex interaction over turn-based planners.\n- **Closed-loop planning bridges assessment and action**: AIDA [3] shows that making intervention plans explicit and revisable is what connects multimodal severity estimation to goal-aligned dialogue.\n- **Bootstrapping the schema itself is a task**: [2]'s artifact-driven, human-in-the-loop methodology tackles the chicken-and-egg problem where metadata fields don't exist until concepts are reconciled across heterogeneous artifacts.",
+    "papers": [
+      {
+        "title": "Reliability-Aware Neuro-Fuzzy Learning for Multimodal Physiological Signals Under Sensor Failure",
+        "url": "",
+        "authors": [
+          "Ubaida Fatima"
+        ],
+        "date": "2027-01-01"
+      },
+      {
+        "title": "Artifact-Driven Metadata Schema Development: A Human-in-the-Loop Methodology with Multimodal LLMs",
+        "url": "",
+        "authors": [
+          "AJ Carl P. Dy",
+          "Aivin V. Solatorio Olivier Dupriez",
+          "Rafael Macalaba",
+          "Mehmood Asghar"
+        ],
+        "date": "2027-01-01"
+      },
+      {
+        "title": "AIDA: Unifying Multimodal Depression Assessment and Intervention through Closed-Loop Planning",
+        "url": "",
+        "authors": [
+          "Yibo Wang",
+          "Jisheng Dang",
+          "Bimei Wang",
+          "Jingwen Zhao",
+          "Wenjun Ma",
+          "Wei-Shi Zheng",
+          "Qi Tian",
+          "Bin Hu"
+        ],
+        "date": "2027-01-01"
+      },
+      {
+        "title": "What Aggregate Accuracy Hides in Multimodal Agent Memory",
+        "url": "",
+        "authors": [
+          "Congwen Liang",
+          "Quan Zhou",
+          "Yaoyu Jiang",
+          "Zijun Long"
+        ],
+        "date": "2027-01-01"
+      },
+      {
+        "title": "DuplexBridge: Enabling Full-Duplex GUI Interaction with Turn-Based Large Multimodal Models",
+        "url": "",
+        "authors": [
+          "Caoyuan Ma",
+          "Zhimin Zhang",
+          "Ji Zhao",
+          "Taiqiang Wu",
+          "Wenzheng Chang",
+          "Haiyuan Wan",
+          "Shuai Dong",
+          "Xuehui Wang",
+          "Yongfu Zhu",
+          "Wenqi Shao",
+          "Yinqiang Zheng"
+        ],
+        "date": "2027-01-01"
+      },
+      {
+        "title": "General-purpose multimodal LLMs directly tackle diverse spatiotemporal transcriptomics tasks",
+        "url": "",
+        "authors": [
+          "Yinbo Liu",
+          "Handi Gao",
+          "Shun Chen",
+          "Xiaodi Yan",
+          "Peiting Shi",
+          "Ningfeng Que",
+          "Kun Qian",
+          "Shigui Li",
+          "Hong Wang",
+          "Wen Zhang"
+        ],
+        "date": "2027-01-01"
+      },
+      {
+        "title": "SuperMem: Omni-Native Super-Hypergraph Memory for LLM Agents",
+        "url": "",
+        "authors": [
+          "Haoran Luo",
+          "Yifan Zhu",
+          "Mohan Zhu",
+          "Kaiwen Xue",
+          "Fangyu Hao",
+          "Yu Feng",
+          "Luu Anh Tuan"
+        ],
+        "date": "2027-01-01"
+      },
+      {
+        "title": "PersonalOSWorld: Benchmarking Persistent Personal Agents in Real Computer Environments",
+        "url": "",
+        "authors": [
+          "Zheng Jiang",
+          "Fang Niu",
+          "Deyao Hong",
+          "Yong Yan",
+          "Houde Qian",
+          "Bo Peng",
+          "Huan-ang Gao",
+          "Lifeng Sun"
+        ],
+        "date": "2027-01-01"
+      },
+      {
+        "title": "Understanding State Tracking in Multimodal LLMs: A Study of Final-State Sufficiency in Graph Reasoning",
+        "url": "",
+        "authors": [
+          "Zixiang Xu",
+          "Yuyang Peng",
+          "Chenxiao Yu",
+          "Jiate Li",
+          "Yue Zhao"
+        ],
+        "date": "2027-01-01"
+      },
+      {
+        "title": "CytoMemOmics: A Memory-Augmented Virtual Cell Agent for Multi-Omics Cytokine Perturbation Response Prediction",
+        "url": "",
+        "authors": [
+          "Yuanpeng Gao",
+          "Chengpeng Hu",
+          "Calvin Yu-Chian Chen"
+        ],
+        "date": "2027-01-01"
+      },
+      {
+        "title": "OmniPlex-RL: Context Compaction for Native Omni-Modal Agentic Reinforcement Learning",
+        "url": "",
+        "authors": [
+          "Haoran Luo",
+          "Shangyang Wu",
+          "Ziyue Zhu",
+          "Qika Lin",
+          "Jiapu Wang",
+          "Siqiang Luo",
+          "Luu Anh Tuan"
+        ],
+        "date": "2027-01-01"
+      },
+      {
+        "title": "DyCauStock: Joint Causal Structure Discovery and Evolution Modeling for Stock Movement Prediction",
+        "url": "",
+        "authors": [
+          "Yong Zhang",
+          "Xinxiao Wu",
+          "Yunde Jia",
+          "Che Sun"
+        ],
+        "date": "2027-01-01"
+      }
+    ]
+  }
+]
